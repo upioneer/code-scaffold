@@ -110,6 +110,38 @@ $cmd = 'export PATH="/usr/local/bin:$PATH"; vhs project_details/assets/demo.tape
 wsl bash -c $cmd
 ```
 
+## 8. Capture Sanitization (Fail-Closed PII Gate)
+
+Leaked usernames and paths in published captures are a repeat defect.
+Sanitization is therefore default-deny: every screenshot and recording is
+sanitized unless the user explicitly waives it for that release.
+
+* **PII inventory.** Treat as secrets: OS usernames, host and machine
+names, home paths (`C:\Users\<name>`, `/home/<name>`, `/mnt/c/Users/...`),
+cloud sync roots (OneDrive, Dropbox), WSL mount prefixes, email
+addresses, tokens and keys, avatar images, and window titles or prompts
+that render any of the above.
+* **Tape authoring rules.** All machine specific setup stays under `Hide`.
+Stage the binary to a neutral directory (`/tmp/vhs-demo`), `cd` there,
+`clear`, then launch via relative name only. Tapes MUST NEVER contain
+usernames, hostnames, or absolute local paths; the bump script PII gate
+fails the release otherwise.
+* **Mandatory byte scan.** Before embedding any `.gif` or `.png`, scan
+raw bytes for every needle: `%USERNAME%`, `%COMPUTERNAME%`, home path
+variants, `/mnt/`, `/home/`, `C:\`, `\Users\`, and `wsl.localhost` user
+segments. Any hit fails closed: stop, re-capture clean, never proceed.
+* **Visual verification.** Byte scans miss rendered text shaped by fonts.
+Open and read every screenshot: shell prompts, window chrome, error
+traces, file pickers, and browser chrome. Re-capture on any visible PII.
+* **Double gate.** Scan after harvest AND re-scan immediately before
+commit. Captures regenerate between steps; only the final bytes count.
+* **Waiver protocol.** Skipping sanitization requires an explicit
+per-release user waiver, recorded in the version readme. Silence,
+hurry, and prior waivers never count.
+* **Post-commit discovery.** A leak found after push stops all further
+work: report it, plan the scrub (fresh capture plus history rewrite only
+with explicit approval), never stay silent.
+
 ## Changelog
 * **v5** : Added strict aesthetic alignment instructions for generating ANSI Shadow font logos natively within TUI layouts.
 

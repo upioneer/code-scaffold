@@ -2,7 +2,7 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "tui-tools",
-  "version": "8",
+  "version": "9",
   "description": "Architectural playbook and tooling (including VHS integration) for building robust, instant-on, and visually stunning modern terminal splash screens and integrations.",
   "entryPoint": "./SKILL.md",
   "engines": {},
@@ -26,5 +26,5 @@
     "wsl-capture"
   ],
   "hasSandbox": false,
-  "integrity": "cs:sha256:15b1edb544c78ceb24305ed9f182c427d3bf4e055c08ff63c85535912dc72e55"
+  "integrity": "cs:sha256:8c7499fc264097aa4def69280cd9815918409048da78b63aed4c90471a928888"
 }

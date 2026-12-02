@@ -1,6 +1,6 @@
 # TUI Tools
 
-**Version:** 8
+**Version:** 9
 
 **Target:** `.skills/tui-tools`
 
@@ -19,11 +19,13 @@ Architectural playbook and tooling (including VHS integration) for building robu
 * Enforces strict terminal hygiene by checking for interactive TTYs, preventing ANSI garbage in piped outputs, and cleaning up the alternate screen buffer on exit.
 * Leverages the best modern CLI libraries including Ratatui (Rust), Bubble Tea / Lipgloss (Go), Rich / Textual (Python), and Ink / Clack (Node.js).
 * Automates robust, headless TUI recording and screenshotting using VHS tapes (`.tape`), producing pristine `.gif` and `.png` assets for CI/CD pipelines and version history docs.
+* Enforces fail-closed capture sanitization: PII inventory, tape authoring rules, mandatory byte scans plus visual reads, double gating, and explicit per-release waivers.
 
 ## Usage
 Agents can invoke this skill when a user requests a high-quality CLI application or modern terminal UI that requires a robust, flicker-free splash screen, or when the user requires automated screenshot documentation pipelines via VHS.
 
 ## Changelog
+* **v9** : Added fail-closed capture sanitization doctrine (PII inventory, tape authoring rules, byte scans, visual reads, double gating, waiver protocol, post-commit discovery)
 * **v8** : Applied the SkillForge Keyword Contract: discovery keywords standardized to the 15 to 30 term lexicon with the skill slug first, mirrored identically across the manifest, readme badge, SKILL frontmatter, and registry index
 * **v7** : Standardized ASCII art logo to uniform 6-line ANSI Shadow format.
 * **v6** : Enforced strict native FIGlet character geometry rules and uniform rectangular 2-character frame margins (`'  ' + line.padEnd(maxLen, ' ') + '  '`).

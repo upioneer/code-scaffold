@@ -79,6 +79,28 @@ A present tape makes media mandatory. If capture produces zero assets, the runne
 
 Agent sandbox users have no access to the host WSL service (`E_ACCESSDENIED` on every invocation, including `--list`). Capture must execute under the interactive user identity: either the user runs the capture command in their own terminal, or the agent runs it under a one time escalated approval. Diagnose first with `wsl --list`: access denied means identity, not a broken install.
 
+### 3.5 Capture sanitization gate (fail closed)
+
+Published captures with leaked usernames or paths are a repeat defect, so
+sanitization is default-deny: sanitize every screenshot and recording
+unless the user explicitly waives it for that release, with the waiver
+noted in the version readme.
+
+* **Needles:** OS username, hostname, home paths (`C:\Users\<name>`,
+`/home/<name>`, `/mnt/c/Users/...`), cloud sync roots, WSL user
+segments, emails, tokens, and avatar images.
+* **Tape rule:** machine specific setup under `Hide`, neutral staging
+directory, relative launch only. Tapes never contain usernames,
+hostnames, or absolute local paths.
+* **Byte scan:** after harvest AND immediately before commit, scan raw
+bytes of every `.gif` and `.png` for all needles. Any hit stops the
+release until a clean re-capture passes.
+* **Visual read:** open every screenshot and check prompts, window
+chrome, error traces, and file pickers for rendered PII that bytes miss.
+* **Post-commit discovery:** a leak found after push halts further work.
+Report it and plan the scrub (fresh capture plus history rewrite only
+with explicit approval). Never stay silent.
+
 ## 4. Tape Authoring Guide
 
 ```text
@@ -140,6 +162,7 @@ The bump script automatically prepares `project_details/changelog/v<VERSION>/`, 
 ## 7. Release Verification Checklist
 
 * Version folder exists with `readme.md` plus all four media assets.
+* Every media asset passed the section 3.5 byte scan plus visual read with zero PII hits, or carries an explicit per-release waiver noted in the version readme.
 * Version readme embeds each asset with relative paths.
 * Root `README.md` points at the new folder.
 * For web releases, the route manifest covers all three canonical slots, and any slideshow fallback for `demo.gif` is noted in the run output.
@@ -153,6 +176,7 @@ The bump script automatically prepares `project_details/changelog/v<VERSION>/`, 
 * **Recording:** every run records video and converts it with ffmpeg (`fps=10,scale=1200:-1`) into `demo.gif`. Validated chain: run recording to `.webm`, ffmpeg to gif. If no recording is produced at runtime, the runner builds `demo.gif` as a still slideshow from the three screenshots and says so in its output.
 * **Viewport matrix:** `--viewports both` adds `demo_main_mobile.png` (390x844) as extra responsive proof alongside the canonical four assets.
 * **Authenticated routes:** pass `--storage-state` with a pre authenticated browser state file. Never put credentials in the route manifest.
+* **Web capture sanitization:** the section 3.5 gate covers web media too. Additionally check screenshots for logged-in account names, avatars, personal bookmarks, and tokens in URLs or devtools. Scrub the profile or crop before embedding.
 * **Temp redirect:** agents without a writable system temp trigger an automatic redirect to a workspace local artifact dir. Same identity rule as section 3.4: diagnose first, then route execution through a capable identity.
 * **Same gate:** `demo.gif` plus all three slot screenshots, or a non zero exit. No partial web releases.
 
