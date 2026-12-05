@@ -1,7 +1,7 @@
 {
   "label": "Decipher Reverse Engineer Arsenal",
-  "description": "Reverse engineer any application, compiled binary, desktop bundle, mobile package, or managed runtime with verifiable evidence ledgers, parity loop similarity verdicts, and clean-room reconstruction.",
-  "version": "3",
+  "description": "Reverse engineer any application, binary, website, or frame-by-frame UI animation with verifiable evidence ledgers, virtual clock WebGL/WebGPU tracing, easing/spring curve fitting, and clean-room reconstruction.",
+  "version": "4",
   "target": ".skills/decipher",
   "hasSandbox": true,
   "logo": [

@@ -1,6 +1,6 @@
 ---
 ​‌‍name: decipher
-description: Trigger when the user wants to reverse engineer any application, binary, or system, reverse engineer native executables, reverse engineer Electron or JavaScript bundles, reverse engineer Android or iOS apps, diff two builds to pair changed functions, unpack single file executables or game archives, capture website behavior across viewports, build deterministic replay harnesses, or needs decompilation, disassembly, binary analysis, similarity verdicts, consent gated observation, or clean-room reconstruction.
+description: Trigger when the user wants to reverse engineer any application, binary, website, or animation, reverse engineer native executables, Electron or JavaScript bundles, Android or iOS apps, or frame-by-frame UI motion from live sites, screen recordings, MP4/WebM videos, GIFs, or Lottie files; extract motion specs, fit cubic-bezier and damped spring curves, trace WebGL/WebGPU/Canvas 2D shaders and uniform channels under a deterministic virtual clock, diff two builds to pair changed functions, unpack single file executables or game archives, capture website behavior and interactive states across viewports, build deterministic replay harnesses, verify mechanics sheets and accessibility floors, or need consent gated observation and clean-room reconstruction.
 keywords:
   - decipher
   - reverse-engineer
@@ -16,9 +16,8 @@ keywords:
   - reconstruction-ledger
   - evidence-provenance
   - clean-room-implementation
-  - frida-instrumentation
+  - runtime-instrumentation
   - wasm-decompilation
-  - go-pclntab
   - call-graph-analysis
   - dynamic-observation
   - binary-diffing
@@ -28,7 +27,11 @@ keywords:
   - replay-standin-harness
   - consent-gated-execution
   - similarity-verdicts
-  - versioned-case-files
+  - animation-reverse-engineering
+  - motion-spec-extraction
+  - easing-curve-fitting
+  - webgl-shader-tracing
+  - virtual-clock-capture
 ---
 
 # Decipher Reverse Engineer Arsenal & Binary Deconstruction Engine
@@ -257,6 +260,16 @@ decipher verify publisher ./installer.exe --check-hash --check-signature
 
 # 12. Run parity loop checks against a clean-room build
 decipher parity check --obligations=./obligations.json --impl=./src/clean_impl --round=3
+
+# 13. Capture website animation & WebGL/WebGPU channels with deterministic virtual clock
+decipher capture motion https://example.com --selector=".hero" --trigger=load --clock=virtual --seed=1 --gl --duration=3000
+
+# 14. Fit easing & spring physics curves from tracked DOM or GPU channel samples
+node .skills/decipher/scripts/fit_motion_curve.mjs --track=./case/ref/track.json --selector=".hero h1" --prop=translateY --compare=./case/clone-1/track.json
+
+# 15. Validate clean-room mechanics verification sheet & accessibility floor
+decipher verify mechanics ./app/mechanics.json --check-provenance
+decipher verify a11y-floor ./case/build/capture.json --require-alt --require-lang
 ```
 
 ---
@@ -340,6 +353,15 @@ The agent must request approval before each of the following, stating the action
 ### 12.4 Honest Effect Declarations
 * Every Decipher capability declares its effects up front: `reads-target`, `executes-target`, `contacts-network`, `writes-files`. The agent proves each planned action stays inside the granted mode before running it.
 
+### 12.5 Strict Clean-Room Tool Allowlist & Per-Run Mode Override
+* **Default-Deny Inside Inspection**: Every capability that reads a target's internal code, decompiled AST, unpacked archive members, bytecode, or DOM/script source is Deep-only by default.
+* **Clean-Room Allowlist**: In Visitor (Clean-Room) Mode, only external-observation and workspace-authoring capabilities execute:
+  * Session state, evidence ledger queries, hypotheses, findings, open unknowns, and executive report authoring.
+  * Website screenshots, visible multi-width layout outlines, interactive menu/dialog/tab state captures, pixel comparisons, and frame-by-frame rendered motion captures (without reading internal page scripts or source).
+  * Desktop window captures, external accessibility UI tree reads, and non-invasive connected-device screen/app-list inspection.
+  * Clean-room project scaffolding, build checks, asset generation under budget, and verification suites.
+* **Per-Run Mode Override & Refusal Diagnostics**: Operators may override observation mode for a single run (`--deep` or `--clean-room`) without mutating persisted project defaults. Refused Deep calls in Clean-Room mode fail explicitly with a `clean_room` reason code and exact remediation guidance rather than silently falling back to unverified guesses.
+
 ---
 
 ## 13. Unified Packed Executable & Archive Unpacking Seam
@@ -389,4 +411,136 @@ When two builds of the same program exist (old vs new, vendor vs patched, suspec
 * Every persisted case artifact (evidence bundles, ledgers, stand-ins, check rounds, transcripts) carries a `version` field. Readers migrate forward step by step; each migration is a small documented function from version N to N plus 1.
 * A file from a newer Decipher is never downgraded or overwritten: it opens read only for inspection, and every save is refused with an update message.
 * An unparseable file is quarantined beside the original (`.broken` suffix) and defaults are used; the original bytes are never deleted by the reader.
+
+---
+
+## 16. Frame-by-Frame Motion & Choreography Reverse Engineering
+
+Decipher reverse engineers UI animations, transitions, scroll choreography, micro-interactions, and 3D/canvas motion frame by frame, then proves the clean-room reconstruction moves identically against quantitative metrics and side-by-side contact sheets.
+
+### 16.1 Three Fidelity Tiers
+State the active fidelity tier up front; it governs every verification gate:
+
+| Fidelity Tier | Primary Intent | Must Match | May Differ |
+| :--- | :--- | :--- | :--- |
+| `motion-faithful` (default) | Clone how the target feels and moves | Trigger, sequence/order, stagger gap (<= 40 ms), start/end/duration timing (<= 80 ms), easing family (RMSE <= 0.05 or meanAbsDiff <= 5% travel), direction and distance (<= 10% relative to element size), layout proportions, zero motion on static siblings | Copy, colors, fonts, images, brand details |
+| `pixel-faithful` | 1:1 visual and kinetic match | Everything above plus loaded fonts (`document.fonts.ready`), sizes, colors, spacing, radii, shadows, and assets; mean frame mismatch <= 2%, worst frame <= 5%, at-rest frames <= 0.5% | Only explicit operator overrides |
+| `mixed` | Clone core motion with new additions | Cloned region passes its target tier via `--region` isolation | Additions live in isolated blocks and must not alter cloned timing |
+
+### 16.2 Multi-Source Motion Ingestion
+* **Live Websites**: Captures fixed-viewport video, numbered PNG frames, CSS `@keyframes`, Web Animations API (`document.getAnimations()`), computed node styles (`transform-origin`, `overflow`, `z-index`, loaded font families), detected motion runtimes, and per-frame DOM `track.json` (`x`, `y`, `w`, `h`, `opacity`, `transform`).
+* **Videos & Screen Recordings (MP4 / MOV / WebM)**: First probes at 2 fps to determine the exact trim window and crop out browser chrome, cursors, and recorder overlays; then extracts at 25 to 30 fps. Converts Retina/zoomed video pixel distances back to CSS pixels using `distance_css = distance_video * (ref_viewport_width / crop_width)`.
+* **Animated GIFs & Lottie Files**: Extracts GIFs at native frame rate (treating exporter-quantized delays as +/- 1 frame uncertainty). Parses Lottie `.json` payloads directly (`fr` fps, `ip`/`op` frame bounds, `ks` bezier keyframe tracks) before synthesis.
+
+### 16.3 Deterministic Virtual Clock & Seeded RNG (`--clock virtual --seed N`)
+* Virtualizes `performance.now`, `Date`, timers, `requestAnimationFrame` (steady `--raf-hz`, default 60 Hz), CSS/WAAPI timelines, `<video>`, `Event.timeStamp`, and `Math.random` across both the main thread and Web Workers (`OffscreenCanvas`).
+* Eliminates software-GL frame drops and stochastic drift, reducing the reference capture noise floor to **0%**: repeated captures are byte-identical so every measured difference belongs solely to the clean-room build.
+
+### 16.4 Choreographed Multi-Trigger Capture Matrix
+Always capture the reference and clean-room clone with identical `--viewport`, `--selector`, `--trigger`, `--duration`, `--fps`, `--clock`, `--seed`, and scroll/pointer paths:
+
+| Trigger / Option | Usage Pattern | Verification Rule |
+| :--- | :--- | :--- |
+| `load` | Entrance and mount sequences | Align `triggerFrame` to navigation start; use `--wait-before` if warm-state differs |
+| `scroll` | Scroll-into-view (`--scroll-ms`, `--scroll-steps`) or scroll-linked (`--scroll-to N`) | Compare scroll-linked motion against `scrollY` position, not wall-clock seconds |
+| `hover` / `leave` | Pointer enter (`--hover-at x,y`) and exit (`--pre-hover`) | Verify both enter curve and reverse hover-out duration |
+| `move` | Pointer-follow glow, 3D card tilt, spotlight (`--path "x1,y1;x2,y2"`) | Replay identical normalized pointer coordinates and leg durations |
+| `drag` | Carousel, slider, or globe inertia/fling (`--path`) | Release pointer while moving so fling velocity matches |
+| `click` | Menus, tabs, accordions, state toggles (`--pre-js` setup) | Reset or pre-stage state identically before trigger |
+| `none` | Infinite marquees, skeleton pulses, ambient loops | Capture 2 to 3 full periods and measure cycle length from activity curve |
+| `--playback-rate 0.25` | Slows CSS/WAAPI timelines 4x for high-resolution sampling | Combine with `--clock virtual` when JS timelines run concurrently |
+| `--reduced-motion reduce` | Captures accessible reduced-motion fallback path | Implement `@media (prefers-reduced-motion: no-preference)` parity |
+
+### 16.5 The Motion Spec Contract (`spec.md`)
+Before writing code, synthesize a structured Motion Spec:
+1. **Static Structure Table**: Element role/selector, rest bounding box `(x, y, w, h)`, `z-index`, `overflow` clipping, `transform-origin`.
+2. **Timeline Table**: Row per animated element/channel (`# | element | property | from -> to | start ms | duration ms | easing | stagger/repeat | evidence source`). Any unresolved `?` means frame inspection is incomplete.
+3. **Style Facts & Additions**: Fonts, colors, radii, shadows, asset URLs, and scoped additions for `mixed` fidelity.
+
+### 16.6 Mathematical Easing & Spring Physics Curve Fitting
+Execute `node .skills/decipher/scripts/fit_motion_curve.mjs` on tracked DOM or GPU channel series to solve best-fit cubic-bezier curves by RMSE and detect overshoot (> 2% flags spring or back easing):
+* **Analytical Damped Spring Conversion** (for `mass = 1`):
+  * Damping ratio from fractional overshoot `o`: `zeta = -ln(o) / sqrt(pi^2 + ln(o)^2)` (10% overshoot -> `zeta ~= 0.59`; 5% -> `0.69`; 20% -> `0.46`).
+  * Natural frequency from settle time `T_s`: `omega = 4 / (zeta * T_s)`.
+  * Spring constants: `stiffness = omega^2 * mass`, `damping = 2 * zeta * omega * mass`.
+* **Frame-Rate-Independent Lag**: Convert per-frame pointer lag `x += (target - x) * k` into `x += (target - x) * (1 - (1 - k)^(dt / 16.67))`.
+* **Cross-Stack Mapping**: Translate fitted curves cleanly into the target project's existing animation stack (CSS `@keyframes` / `linear()` sampled curve, WAAPI, React spring/motion properties, or timeline engines) without injecting unrequested dependencies.
+
+### 16.7 Frame-by-Frame Verification Loop & Diagnostic Matrix
+Each refinement round runs `capture -> compare -> contact sheets (ref | clone | diff) -> curve diff`, fixing one root cause per round (max 5 rounds before residual escalation):
+* **Stochastic Density Check (`--blur R`)**: For particle fields and noise grain whose random call order cannot be mirrored bit-for-bit, apply a box blur (radius 4 to 8 px) to verify spatial density, color, and motion timing, reporting both sharp and blurred mismatch.
+
+| Measured Failure Symptom | Probable Root Cause | Deterministic Fix |
+| :--- | :--- | :--- |
+| Entire motion shifted by constant `offset` | Trigger latency or missing initial delay | Adjust base delay or `--wait-before`; do not rely on auto-align |
+| Clone finishes early with front-loaded activity bars | Easing curve too aggressive (expo vs quint) or visible duration used | Apply `fit_motion_curve.mjs` fitted duration and easing family |
+| High pixel mismatch during at-rest frames | Fallback font metrics, viewport crop drift, or missing shadows | Load exact fonts (`document.fonts.ready`) and match crop/padding |
+| Reference overshoots target while clone stops flat | Bezier used in place of damped spring or back easing | Switch to damped spring (`stiffness`/`damping`) or `cubic-bezier` overshoot |
+| Activity appears on elements that stay still in ref | Stray transition or unintended hover state | Clear pointer away from hover targets and remove stray transitions |
+| Final frames diverge slightly | Missing `animation-fill-mode: forwards` or transform order mismatch | Set `forwards` fill and split `translate`, `scale`, `rotate` order |
+| Scroll trigger fires too early or too late | `IntersectionObserver` threshold mismatch | Set threshold from reference `y / viewport_height` at motion start |
+
+---
+
+## 17. Canvas 2D, WebGL, WebGPU & 3D Scene-Graph Trace Pipeline
+
+When target behavior renders inside a `<canvas>`, Decipher instruments the graphics context under `--clock virtual --gl [--gl-buffers N] [--assets]` to extract exact shaders, constants, draw structure, and animated channels.
+
+### 17.1 Extracted Graphics Artifacts
+* **Context & Renderer Inventory**: Drawing-buffer dimensions, CSS dimensions, device pixel ratio cap, `antialias`, `alpha`, `premultipliedAlpha`, `outputColorSpace`, `toneMapping`, `toneMappingExposure`, and clear color/alpha.
+* **Shader & Buffer Sources**: Compiled GLSL vertex/fragment shaders, WGSL compute/render modules, user-authored shader snippets, extracted scene JSON, textures, models, and optional binary vertex/index buffer dumps.
+* **Render Pass & Cadence Graph**: Per-frame draw call sequence (`draws.json`) exposing render targets (`framebuffer -> texture -> screen` post-processing chains), primitive types, vertex counts, instance counts, and sub-60Hz render cadence (e.g., 0.5 draws/frame).
+* **Canvas 2D Call Stream**: Periodic frame draw lists (`arc`, `fillStyle`, transforms) and call counts per frame.
+
+### 17.2 Five Animated GPU Channel Archetypes
+Every time-varying uniform, camera transform, or material property in `gl-track.json` classifies into one of five archetypes:
+1. **`clock`**: Monotonic drift (`u_time` +1000/s or rotation +0.3 rad/s); drive directly from elapsed ms.
+2. **`transition`**: Rest-to-rest tween; fit start, duration, and easing with `fit_motion_curve.mjs --channel`.
+3. **`there-and-back`**: Rises and returns once (hover or pointer pass); split at the peak (`--from-ms` / `--to-ms`) and fit both halves.
+4. **`oscillation`**: Periodic wave; extract `periodMs`, amplitude, and waveform from shader/script.
+5. **`steps`**: Discrete jumps; map directly to state-machine or timeline thresholds.
+
+### 17.3 Blend State Mapping & GPU Parity Gate
+* Map traced WebGL blend states (`SRC_ALPHA, ONE_MINUS_SRC_ALPHA`, premultiplied `ONE, ONE_MINUS_SRC_ALPHA`, additive `ONE, ONE`, multiply `DST_COLOR, ONE_MINUS_SRC_ALPHA`, `depthWrite`, face culling) directly to clean-room material configurations.
+* **GPU Parity Criteria**: Every animated channel matches kind, start/end within 80 ms, and mean error <= 5% of reference range, alongside identical canvas attributes, renderer color settings, and draw pass structure.
+
+---
+
+## 18. Investigation Memory, Domain Surface Expansion & Anti-Regression Gates
+
+### 18.1 Structured Investigation Memory
+To prevent context drift across long reverse-engineering engagements, Decipher maintains five structured session artifacts inside the case directory:
+* **Hypotheses (`recorded`, `verified`, `refuted`)**: Explicit testable claims linked to target addresses or selectors before running expensive checks.
+* **Verified Findings**: Confirmed observations promoted from hypotheses with SHA-256 evidence references.
+* **Open Unknowns**: Unresolved questions that must either be verified or surfaced in the final handoff report; never silently dropped.
+* **Investigation Journal & Multi-Session Handoffs**: Timestamped exploration log and resumable handoff briefs so another agent or engineer can continue cleanly.
+
+### 18.2 Expanded Domain & Protocol Surfaces
+* **Interactive Web & JS Correlation**: Captures interactive UI state transitions (menus, dialogs, tabs), lists node event listeners, measures runtime JS code coverage, maps static bundle modules to executed runtime frames, discovers in-page WebMCP tool contracts, and inspects Electron security fuses.
+* **Desktop & Connected Device External Observation**: Reads and scripts desktop accessibility UI trees and captures non-invasive device screenshots/package lists in Clean-Room mode, reserving full APK/IPA/HarmonyOS/Java/Objective-C/Swift app-graph extraction for consented Deep mode.
+* **Game Content & Mechanics Verification Sheets**: Extracts engine pak/IoStore/asset containers and managed/IL2CPP symbol tables. Records reverse-engineered gameplay constants in `app/mechanics.json` (`version`, `values[]` with `name`, `group`, `value`, `unit`, and either `source` address/function or `"estimated": true`) alongside `app/MECHANICS.md`. Note: validating the sheet confirms provenance metadata only; whether the running clean-room build actually exercises those constants remains an explicit Unknown until verified by runtime measurement.
+* **Network, Firmware, Data & AI Formats**: Captures PCAP protocol overviews and decoded packet fields, extracts firmware images, decodes radio recordings, inspects SQLite schemas, compares WebAssembly module export/import interfaces, and audits AI model weight headers (architecture tags, tensor manifests, quantization metadata).
+
+### 18.3 Hardened Build & Anti-Regression Gates
+* **Accessibility Floor (`a11y_floor`)**: Evaluated against the reconstructed build's own capture regardless of whether the original passed: every visible control must have an accessible name, every image must carry an `alt` attribute (empty string permitted for decorative assets), and `<html lang>` must be set.
+* **Kept-Check Digest Caching**: Computes a composite fingerprint over build files, target kind, stack, observation mode, locale, and active plugins. An all-passing check round is reused when the fingerprint is unchanged; failed rounds are never cached.
+* **Carry-Over Preservation, Pinned Builds & Asset Budgets**: Preserves already-verified pages and modules across targeted refine rounds, pins known-good builds for side-by-side comparison, enforces explicit generation budgets for replacement images or 3D models, and respects the user's existing project stack before introducing any new framework.
+
+---
+
+## 19. Cross-Skill Code Scaffold Synergy Matrix
+
+Decipher coordinates directly with sibling Code Scaffold skills for end-to-end reverse engineering and clean-room reconstruction:
+
+| Partner Skill | Synergy Role with Decipher |
+| :--- | :--- |
+| `playwright` | Drives scripted multi-viewport, scroll, hover, drag, and interactive UI state captures for behavioral parity loops |
+| `stealth-browser` | Executes protected or anti-bot guarded target captures when standard headless capture is blocked |
+| `ui-primitives` | Rebuilds extracted DOM motion specs, stagger timelines, and damped spring configs into Code Scaffold UI components |
+| `kinetic-canvas` | Ports traced GLSL/WGSL shaders, uniform channels, and post-processing chains into clean-room WebGL/WebGPU React canvases |
+| `playcanvas-engine` | Reconstructs extracted 3D scene hierarchies, materials, blend states, and skeletal animation clips |
+| `mxc` | Provides default-deny sandboxed process containers for consented Deep-mode binary execution and dynamic tracing |
+| `open-weight-warden` | Performs static safety, Jinja2 AST, and deserialization security audits on AI model weights surfaced by Decipher |
+| `ghostimprint` | Embeds cryptographic provenance markers and forensic verification metadata across clean-room builds and audit reports |
+| `codebase-memory-mcp` | Indexes recovered source trees, decompiled module graphs, and cross-build symbol maps for fast agent querying |
 

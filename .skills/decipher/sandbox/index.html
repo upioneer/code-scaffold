@@ -450,6 +450,159 @@
       overflow: hidden;
     }
 
+    /* Motion & Curve Verifier */
+    .motion-wrap {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .motion-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      padding: 12px 16px;
+      border-radius: 8px;
+    }
+
+    .motion-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .motion-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .motion-controls select {
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .motion-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+
+    .motion-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .motion-card h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .motion-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stage-lane {
+      background: var(--code-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 10px;
+      position: relative;
+      height: 104px;
+      overflow: hidden;
+    }
+
+    .stage-lane-label {
+      font-size: 10px;
+      font-family: monospace;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stage-track {
+      position: relative;
+      height: 44px;
+      background: rgba(148, 163, 184, 0.08);
+      border-radius: 6px;
+      border: 1px dashed var(--panel-border);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .stage-puck {
+      width: 32px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: 700;
+      will-change: transform, opacity;
+    }
+
+    .stage-puck.ref {
+      background: rgba(56, 189, 248, 0.25);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .stage-puck.clone {
+      background: rgba(52, 211, 153, 0.25);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--code-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .metric-box .k { color: var(--text-muted); display: block; font-size: 10px; }
+    .metric-box .v { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--text); }
+
+    .mode-pill-clean { border-color: var(--success) !important; color: var(--success) !important; }
+    .mode-pill-deep { border-color: var(--warning) !important; color: var(--warning) !important; }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -487,6 +640,9 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="btn mode-pill-clean" id="modeToggleBtn" title="Toggle Observation Mode">
+        <span id="modeIcon">🛡️</span> <span id="modeLabel">Visitor (Clean-Room)</span>
+      </button>
       <button class="btn" id="themeToggleBtn">
         <span id="themeIcon">☀️</span> Light Theme
       </button>
@@ -523,6 +679,10 @@
           <button class="artifact-btn" data-artifact="android">
             <strong>classes.dex (Target APK)</strong>
             <span class="type-badge">Dalvik Executable / Smali Bytecode</span>
+          </button>
+          <button class="artifact-btn" data-artifact="motion">
+            <strong>hero_orbit.canvas (Motion+GL)</strong>
+            <span class="type-badge">Virtual Clock / WebGL2 Shader Trace</span>
           </button>
         </div>
       </div>
@@ -581,6 +741,9 @@
         </button>
         <button class="tab-btn" data-tab="report">
           <span>📊</span> Executive Audit Report
+        </button>
+        <button class="tab-btn" data-tab="motion">
+          <span>🎞️</span> Motion & Curve Verifier
         </button>
       </div>
 
@@ -674,6 +837,69 @@
           <div id="reportContentContainer" style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"></div>
         </div>
       </div>
+
+      <!-- Tab 6: Motion & Curve Verifier -->
+      <div class="tab-panel" id="tabMotion">
+        <div class="motion-wrap">
+          <div class="motion-toolbar">
+            <div class="motion-controls">
+              <label>
+                Preset:
+                <select id="motionPresetSelect">
+                  <option value="expo">EaseOutExpo Stagger (700ms)</option>
+                  <option value="spring">Damped Spring Overshoot (10% / 600ms)</option>
+                  <option value="lag">WebGL Pointer Lag (k=0.12 @ 60Hz)</option>
+                  <option value="scroll">Scroll-Linked Parallax (0..600px)</option>
+                </select>
+              </label>
+              <label>
+                Clone Curve:
+                <select id="cloneModeSelect">
+                  <option value="match">Exact Spec Match</option>
+                  <option value="linear">Linear Fallback (Drift)</option>
+                  <option value="underdamped">Over-Aggressive Spring</option>
+                </select>
+              </label>
+              <label>
+                Timing Drift:
+                <input type="range" id="driftRange" min="0" max="140" step="10" value="0">
+                <span id="driftReadout" style="font-family: monospace;">0 ms</span>
+              </label>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn primary" id="motionPlayBtn">▶ Play 60 Hz</button>
+              <input type="range" id="clockScrubber" min="0" max="1000" step="16" value="450" style="width: 130px;">
+              <span id="clockReadout" style="font-family: monospace; font-size: 12px;">450 ms</span>
+            </div>
+          </div>
+
+          <div class="motion-grid">
+            <div class="motion-card">
+              <h4>
+                <span>Trajectory & Activity Curve Comparator (Virtual Clock Seed #1)</span>
+                <span class="status-badge closed" id="motionVerdictBadge">PASS</span>
+              </h4>
+              <canvas id="motionCurveCanvas" width="680" height="250" style="width: 100%; height: 250px; background: var(--code-bg); border: 1px solid var(--panel-border); border-radius: 6px;"></canvas>
+              <div class="motion-stage">
+                <div class="stage-lane">
+                  <div class="stage-lane-label"><span>REFERENCE CAPTURE</span><span id="refValLabel">0.00</span></div>
+                  <div class="stage-track"><div class="stage-puck ref" id="refPuck">REF</div></div>
+                </div>
+                <div class="stage-lane">
+                  <div class="stage-lane-label"><span>CLEAN-ROOM CLONE</span><span id="cloneValLabel">0.00</span></div>
+                  <div class="stage-track"><div class="stage-puck clone" id="clonePuck">CLONE</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="motion-card">
+              <h4><span>Fitted Curve & Parity Metrics</span><span class="tag">SIMILARITY GATE</span></h4>
+              <div class="metric-grid" id="motionMetricGrid"></div>
+              <div style="background: var(--code-bg); border: 1px solid var(--panel-border); border-radius: 6px; padding: 10px; font-size: 11px; color: var(--text-muted); line-height: 1.5;" id="motionDiagnosticBox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -686,7 +912,8 @@
     const state = {
       artifact: 'native',
       tab: 'decompiler',
-      theme: 'dark'
+      theme: 'dark',
+      observationMode: 'visitor'
     };
 
     // Artifact Catalog Database
@@ -922,6 +1149,72 @@
           "  return /^[0-9]{6}$/.test(pin);",
           "}"
         ]
+      },
+      motion: {
+        name: 'hero_orbit.canvas (Motion+GL)',
+        sha256: 'ef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcd',
+        format: 'WebGL2 Shader + DOM Track Capture',
+        arch: 'Virtual Clock 60 Hz / Seed 1',
+        disasm: [
+          "// Traced GLSL Fragment Shader (p3-orbit_glow.frag)",
+          "// Virtual Clock: --clock virtual --seed 1 --gl",
+          "precision highp float;",
+          "uniform float u_time;",
+          "uniform float u_hover;     // channel: transition [0.0 -> 1.0, 420ms]",
+          "uniform float u_glowPower; // constant: 3.86",
+          "varying vec2 vUv;",
+          "void main() {",
+          "  float pulse = 0.5 + 0.5 * sin(u_time * 0.002);",
+          "  float ring = smoothstep(0.42, 0.39, length(vUv - 0.5));",
+          "  vec3 col = mix(vec3(0.08, 0.14, 0.24), vec3(0.22, 0.74, 0.97), u_hover);",
+          "  gl_FragColor = vec4(col * (ring + pulse * 0.15) * u_glowPower, 1.0);",
+          "}"
+        ],
+        decomp: [
+          "// Recovered Motion Spec (spec.md) & Fitted Curves",
+          "// Source: track.json + gl-track.json -> fit_motion_curve.mjs",
+          "",
+          "Fidelity: motion-faithful (timing <= 80ms, RMSE <= 0.05)",
+          "Channel u_time   : clock (+1000.0/s, deterministic RAF 60Hz)",
+          "Channel u_hover  : transition 0 -> 1 | start 120ms | dur 420ms",
+          "                   bestFit: easeOutExpo cubic-bezier(0.16, 1, 0.3, 1)",
+          "DOM .hero h1     : translateY(32px -> 0), opacity(0 -> 1)",
+          "                   stagger: +90ms | spring overshoot: 9.8% (zeta 0.59)",
+          "Blend State      : NormalBlending (SRC_ALPHA, ONE_MINUS_SRC_ALPHA)"
+        ],
+        obligations: [
+          { id: "motion.hero.easing_expo", title: "Match easeOutExpo 700ms entrance within 80ms", cases: "load_trigger, virtual_clock", authority: "process-observation", status: "closed" },
+          { id: "gpu.uniform.hover_tween", title: "Replicate u_hover transition channel (<5% mean err)", cases: "hover_enter, hover_leave", authority: "runtime-trace", status: "closed" },
+          { id: "a11y.floor.controls", title: "Pass Accessibility Floor (named controls, alt, lang)", cases: "desktop, tablet, phone", authority: "static-artifact", status: "closed" }
+        ],
+        cleanroom: [
+          "// Clean-Room Frame-Rate Independent Lag + Motion Controller",
+          "export function stepLag(current: number, target: number, k60: number, dtMs: number): number {",
+          "  const alpha = 1 - Math.pow(1 - k60, dtMs / 16.6667);",
+          "  return current + (target - current) * alpha;",
+          "}",
+          "",
+          "export const HERO_SPRING = {",
+          "  stiffness: 123.37,",
+          "  damping: 13.33,",
+          "  mass: 1",
+          "} as const;"
+        ],
+        wellDone: [
+          "Captured byte-identical reference frames at 60 Hz using Virtual Clock and Seed 1.",
+          "Extracted GLSL shaders, fixed uniforms (u_glowPower=3.86), and blend state cleanly.",
+          "Fitted DOM and GPU transition curves via fit_motion_curve.mjs with RMSE 0.008."
+        ],
+        whatFailed: [
+          "Offscreen worker telemetry ran on wall clock and required deterministic main-thread sync."
+        ],
+        openConcerns: [
+          "Webfont fallback changes rest-frame pixel mismatch in pixel-faithful mode if self-hosted font is omitted."
+        ],
+        recommendations: [
+          "Keep motion-faithful region isolation (--region) around hero canvas during mixed additions.",
+          "Verify Accessibility Floor (named controls, image alt tags, html lang) on final bundle."
+        ]
       }
     };
 
@@ -1084,10 +1377,12 @@
           <h4 style="color: var(--accent); font-size: 13px; text-transform: uppercase; margin-bottom: 8px;">Executive Summary</h4>
           <p style="font-size: 13px; color: var(--text);">
             Static and structural deconstruction finalized for <strong>${art.name}</strong> (${art.format}). 
-            Extracted cryptographic operations, function control flow graphs, and verified behavioral contracts.
+            Extracted cryptographic operations, function control flow graphs, kinetic motion specs, and verified behavioral contracts.
           </p>
-          <div style="margin-top: 10px; font-size: 12px; color: var(--text-muted); display: flex; gap: 16px;">
+          <div style="margin-top: 10px; font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 16px;">
             <span>Architecture: <strong style="color: var(--text);">${art.arch}</strong></span>
+            <span>Mode: <strong style="color: ${state.observationMode === 'visitor' ? 'var(--success)' : 'var(--warning)'};">${state.observationMode === 'visitor' ? 'Visitor (Clean-Room)' : 'Deep (Consented)'}</strong></span>
+            <span>A11y Floor: <strong style="color: var(--success);">PASS</strong></span>
             <span>SHA-256: <code style="color: var(--accent);">${art.sha256.slice(0, 12)}...</code></span>
             <span>Obligations: <strong style="color: var(--success);">${art.obligations.length} Tracked</strong></span>
           </div>
@@ -1290,6 +1585,203 @@ ${data.recommendations.map((rec, i) => `${i + 1}. **Action Item** : ${rec}`).joi
       showToast('Switched to Executive Audit Report');
     });
 
+    // Observation Mode Toggle (Visitor Clean-Room vs Consented Deep Mode)
+    const modeToggleBtn = document.getElementById('modeToggleBtn');
+    const modeIcon = document.getElementById('modeIcon');
+    const modeLabel = document.getElementById('modeLabel');
+    modeToggleBtn.addEventListener('click', () => {
+      state.observationMode = state.observationMode === 'visitor' ? 'deep' : 'visitor';
+      const isVisitor = state.observationMode === 'visitor';
+      modeToggleBtn.classList.toggle('mode-pill-clean', isVisitor);
+      modeToggleBtn.classList.toggle('mode-pill-deep', !isVisitor);
+      modeIcon.textContent = isVisitor ? '🛡️' : '🔓';
+      modeLabel.textContent = isVisitor ? 'Visitor (Clean-Room)' : 'Deep (Consented)';
+      renderReport();
+      showToast(isVisitor ? 'Switched to Visitor Clean-Room Allowlist' : 'Deep Mode enabled for current session');
+    });
+
+    // Motion & Curve Verifier Engine
+    const motionPresetSelect = document.getElementById('motionPresetSelect');
+    const cloneModeSelect = document.getElementById('cloneModeSelect');
+    const driftRange = document.getElementById('driftRange');
+    const driftReadout = document.getElementById('driftReadout');
+    const clockScrubber = document.getElementById('clockScrubber');
+    const clockReadout = document.getElementById('clockReadout');
+    const motionPlayBtn = document.getElementById('motionPlayBtn');
+    const motionCanvas = document.getElementById('motionCurveCanvas');
+    const motionMetricGrid = document.getElementById('motionMetricGrid');
+    const motionVerdictBadge = document.getElementById('motionVerdictBadge');
+    const motionDiagnosticBox = document.getElementById('motionDiagnosticBox');
+    const refPuck = document.getElementById('refPuck');
+    const clonePuck = document.getElementById('clonePuck');
+    const refValLabel = document.getElementById('refValLabel');
+    const cloneValLabel = document.getElementById('cloneValLabel');
+
+    let motionPlaying = false;
+    let motionRaf = null;
+
+    function evalBezier(x1, y1, x2, y2, t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      let lo = 0, hi = 1, u = t;
+      for (let i = 0; i < 24; i++) {
+        u = (lo + hi) * 0.5;
+        const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u ** 2 * x2 + u ** 3;
+        if (x < t) lo = u; else hi = u;
+      }
+      return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u ** 2 * y2 + u ** 3;
+    }
+
+    function evalPreset(preset, tMs) {
+      if (preset === 'expo') {
+        const u = Math.max(0, Math.min(1, (tMs - 150) / 700));
+        return evalBezier(0.16, 1, 0.3, 1, u);
+      }
+      if (preset === 'spring') {
+        if (tMs < 100) return 0;
+        const sec = (tMs - 100) / 1000;
+        const zeta = 0.59, omega = 11.3;
+        const omegaD = omega * Math.sqrt(1 - zeta * zeta);
+        return 1 - Math.exp(-zeta * omega * sec) * (Math.cos(omegaD * sec) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(omegaD * sec));
+      }
+      if (preset === 'lag') {
+        const k = 0.12;
+        const step = Math.max(0, tMs - 100) / 16.6667;
+        return 1 - Math.pow(1 - k, step);
+      }
+      const u = Math.max(0, Math.min(1, (tMs - 100) / 800));
+      return evalBezier(0.33, 1, 0.68, 1, u);
+    }
+
+    function evalClone(preset, cloneMode, driftMs, tMs) {
+      const shifted = tMs - driftMs;
+      if (cloneMode === 'match') return evalPreset(preset, shifted);
+      if (cloneMode === 'linear') {
+        const u = Math.max(0, Math.min(1, (shifted - 150) / 700));
+        return u;
+      }
+      if (shifted < 100) return 0;
+      const sec = (shifted - 100) / 1000;
+      const zeta = 0.36, omega = 13.5;
+      const omegaD = omega * Math.sqrt(1 - zeta * zeta);
+      return 1 - Math.exp(-zeta * omega * sec) * (Math.cos(omegaD * sec) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(omegaD * sec));
+    }
+
+    function renderMotionVerifier() {
+      const preset = motionPresetSelect.value;
+      const cloneMode = cloneModeSelect.value;
+      const driftMs = Number(driftRange.value);
+      const nowMs = Number(clockScrubber.value);
+      driftReadout.textContent = `${driftMs} ms`;
+      clockReadout.textContent = `${nowMs} ms`;
+
+      const ctx = motionCanvas.getContext('2d');
+      const W = motionCanvas.width, H = motionCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 42, padR = 16, padT = 18, padB = 56;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (plotH * g) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      }
+
+      const samples = [];
+      let sqErr = 0, sumAbs = 0;
+      for (let t = 0; t <= 1000; t += 16) {
+        const r = evalPreset(preset, t);
+        const c = evalClone(preset, cloneMode, driftMs, t);
+        samples.push({ t, r, c });
+        sqErr += (r - c) ** 2;
+        sumAbs += Math.abs(r - c);
+      }
+      const rmse = Math.sqrt(sqErr / samples.length);
+      const meanErrPct = (sumAbs / samples.length) * 100;
+
+      const yOf = (v) => padT + plotH * (1 - Math.min(1.25, Math.max(-0.05, v)) / 1.25);
+      const xOf = (t) => padL + (t / 1000) * plotW;
+
+      // Activity curve bars at bottom
+      for (let i = 1; i < samples.length; i++) {
+        const vr = Math.abs(samples[i].r - samples[i - 1].r);
+        const x = xOf(samples[i].t);
+        const bh = Math.min(30, vr * 240);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fillRect(x - 2, H - 14 - bh, 4, bh);
+      }
+
+      // Reference curve
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      samples.forEach((s, i) => (i === 0 ? ctx.moveTo(xOf(s.t), yOf(s.r)) : ctx.lineTo(xOf(s.t), yOf(s.r))));
+      ctx.stroke();
+
+      // Clone curve
+      const passed = driftMs <= 80 && meanErrPct <= 5.0 && cloneMode === 'match';
+      ctx.strokeStyle = passed ? '#34d399' : '#f87171';
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      samples.forEach((s, i) => (i === 0 ? ctx.moveTo(xOf(s.t), yOf(s.c)) : ctx.lineTo(xOf(s.t), yOf(s.c))));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Virtual clock playhead
+      const px = xOf(nowMs);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+
+      // Stage pucks
+      const rNow = evalPreset(preset, nowMs);
+      const cNow = evalClone(preset, cloneMode, driftMs, nowMs);
+      refPuck.style.transform = `translateX(${(rNow * 170).toFixed(1)}px)`;
+      clonePuck.style.transform = `translateX(${(cNow * 170).toFixed(1)}px)`;
+      refValLabel.textContent = rNow.toFixed(3);
+      cloneValLabel.textContent = cNow.toFixed(3);
+
+      motionVerdictBadge.textContent = passed ? 'PASS' : 'FAIL';
+      motionVerdictBadge.className = `status-badge ${passed ? 'closed' : 'active'}`;
+
+      const family = preset === 'spring' ? 'spring (zeta 0.59)' : preset === 'lag' ? 'lag (k=0.12)' : preset === 'scroll' ? 'easeOutCubic' : 'easeOutExpo';
+      motionMetricGrid.innerHTML = `
+        <div class="metric-box"><span class="k">Fitted Family</span><span class="v">${family}</span></div>
+        <div class="metric-box"><span class="k">Timing Error</span><span class="v">${driftMs} ms (<=80)</span></div>
+        <div class="metric-box"><span class="k">Curve RMSE</span><span class="v">${rmse.toFixed(4)}</span></div>
+        <div class="metric-box"><span class="k">Mean Abs Diff</span><span class="v">${meanErrPct.toFixed(2)}% (<=5%)</span></div>
+      `;
+      motionDiagnosticBox.textContent = passed
+        ? 'All motion-faithful parity criteria satisfied under Virtual Clock (60 Hz, Seed 1). Zero residual drift.'
+        : `Parity gate failed: ${driftMs > 80 ? 'timing offset exceeds 80 ms threshold; ' : ''}${cloneMode !== 'match' ? 'easing/damping family diverges from reference curve.' : ''}`;
+    }
+
+    [motionPresetSelect, cloneModeSelect, driftRange, clockScrubber].forEach((el) => {
+      el.addEventListener('input', renderMotionVerifier);
+    });
+
+    motionPlayBtn.addEventListener('click', () => {
+      motionPlaying = !motionPlaying;
+      motionPlayBtn.textContent = motionPlaying ? '⏸ Pause' : '▶ Play 60 Hz';
+      if (motionPlaying) {
+        const step = () => {
+          if (!motionPlaying) return;
+          let t = Number(clockScrubber.value) + 16;
+          if (t > 1000) t = 0;
+          clockScrubber.value = String(t);
+          renderMotionVerifier();
+          motionRaf = requestAnimationFrame(step);
+        };
+        motionRaf = requestAnimationFrame(step);
+      } else if (motionRaf) {
+        cancelAnimationFrame(motionRaf);
+      }
+    });
+
     document.getElementById('copyMarkdownReportBtn').addEventListener('click', () => {
       const md = buildMarkdownReport();
       navigator.clipboard.writeText(md).then(() => {
@@ -1304,6 +1796,7 @@ ${data.recommendations.map((rec, i) => `${i + 1}. **Action Item** : ${rec}`).joi
     // Launch
     renderCurrentArtifact();
     renderReport();
+    renderMotionVerifier();
   </script>
 </body>
 </html>

@@ -54,6 +54,22 @@ export function generateReport(options = {}) {
       { mode: 'Visitor', scope: 'Static artifacts and recorded captures only', grantedBy: 'operator', status: 'GRANTED' },
       { mode: 'Deep', scope: 'Loopback replay harness execution (case folder only)', grantedBy: 'operator', status: 'GRANTED' },
       { mode: 'Deep', scope: 'Live target execution with network contact', grantedBy: 'operator', status: 'DENIED' }
+    ],
+    fidelityTier = 'motion-faithful',
+    observationMode = 'Clean-Room (Visitor Default)',
+    motionVerdicts = [
+      { element: 'section.hero h1', property: 'translateY+opacity', timingErrorMs: 18, easingRef: 'easeOutExpo (700ms)', easingClone: 'easeOutExpo (700ms)', mismatchMeanPct: 0.4, mismatchBlurPct: 0.2, passed: true },
+      { element: 'section.hero .card', property: 'spring-tilt', timingErrorMs: 24, easingRef: 'spring (zeta 0.59)', easingClone: 'spring (stiffness 123, damping 13.3)', mismatchMeanPct: 1.1, mismatchBlurPct: 0.4, passed: true }
+    ],
+    gpuChannels = [
+      { channel: 'u_time', kind: 'clock', range: '+1000/s', timingErrorMs: 0, meanErrorPct: 0.0, passed: true },
+      { channel: 'u_hover', kind: 'transition', range: '0 -> 1', timingErrorMs: 16, meanErrorPct: 1.4, passed: true }
+    ],
+    a11yFloor = { enabled: true, unnamedControls: 0, imagesWithoutAlt: 0, langSet: true, passed: true },
+    hypotheses = [
+      { id: 'hyp.salt_offset', claim: 'Salt resides at static offset 0x140045820', status: 'VERIFIED', evidenceRef: 'ev_static_01' },
+      { id: 'hyp.hero_easing', claim: 'Hero entrance uses easeOutExpo 700ms with 90ms stagger', status: 'VERIFIED', evidenceRef: 'ev_motion_02' },
+      { id: 'hyp.replay_window', claim: 'Server enforces 300s nonce replay window', status: 'OPEN', evidenceRef: 'unknown_03' }
     ]
   } = options;
 
@@ -139,7 +155,31 @@ ${consentLog.map(c => `* **${c.mode} Mode** : ${c.scope} (granted by ${c.granted
 
 ---
 
-## 8. Provenance & Official Source Links
+## 8. Kinetic Motion & GPU Shader Channel Parity
+
+* **Active Fidelity Tier** : \`${fidelityTier}\`
+* **Observation Mode** : \`${observationMode}\`
+* **Accessibility Floor** : ${a11yFloor.enabled ? (a11yFloor.passed ? '**PASS** (0 unnamed controls, 0 missing alt attributes, document lang set)' : `**FAIL** (${a11yFloor.unnamedControls} unnamed controls, ${a11yFloor.imagesWithoutAlt} missing alt, langSet=${a11yFloor.langSet})`) : 'DISABLED'}
+
+### Motion Spec Verdicts
+| Element | Property | Timing Err | Ref Easing | Clone Easing | Mismatch (Mean / Blur) | Verdict |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+${motionVerdicts.map(m => `| \`${m.element}\` | \`${m.property}\` | ${m.timingErrorMs} ms | ${m.easingRef} | ${m.easingClone} | ${m.mismatchMeanPct}% / ${m.mismatchBlurPct}% | **${m.passed ? 'PASS' : 'FAIL'}** |`).join('\n')}
+
+### WebGL / WebGPU Channel Parity
+| Channel | Archetype | Range | Timing Err | Mean Error | Verdict |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+${gpuChannels.map(g => `| \`${g.channel}\` | \`${g.kind}\` | ${g.range} | ${g.timingErrorMs} ms | ${g.meanErrorPct}% | **${g.passed ? 'PASS' : 'FAIL'}** |`).join('\n')}
+
+---
+
+## 9. Investigation Hypothesis Ledger
+
+${hypotheses.map(h => `* **${h.id}** [${h.status}] : ${h.claim} (ref: \`${h.evidenceRef}\`)`).join('\n')}
+
+---
+
+## 10. Provenance & Official Source Links
 
 * **Skill Source Repository** : [https://github.com/upioneer/code-scaffold/tree/main/.skills/decipher](${repoUrl})
 * **Skill Technical Specification** : [https://github.com/upioneer/code-scaffold/blob/main/.skills/decipher/SKILL.md](${skillMdUrl})
@@ -158,7 +198,7 @@ ${consentLog.map(c => `* **${c.mode} Mode** : ${c.scope} (granted by ${c.granted
   <meta name="author" content="Code Scaffold Decipher Engine (https://github.com/upioneer/code-scaffold)">
   <meta name="creator" content="upioneer/code-scaffold/.skills/decipher">
   <meta name="publisher" content="upioneer">
-  <meta name="generator" content="Code Scaffold v7.36.0 (https://github.com/upioneer/code-scaffold)">
+  <meta name="generator" content="Code Scaffold Decipher v4 (https://github.com/upioneer/code-scaffold)">
   <meta name="description" content="Decipher reverse engineer, binary deconstruction, and clean-room parity report for ${targetName}">
   <meta name="keywords" content="reverse engineer, reverse engineering, binary analysis, decompilation, decipher, code scaffold">
   
@@ -524,6 +564,46 @@ ${consentLog.map(c => `* **${c.mode} Mode** : ${c.scope} (granted by ${c.granted
       <h2>🔐 Observation Consent Log</h2>
       <div class="card-list">
         ${consentLog.map(c => `<div class="item-card ${c.status === 'GRANTED' ? 'success' : 'danger'}"><strong>${c.mode} Mode</strong> : ${c.scope} (granted by ${c.grantedBy}, <strong>${c.status}</strong>)</div>`).join('\n        ')}
+      </div>
+
+      <h2>🎞️ Motion, GPU Shader & Accessibility Floor Verdicts (${fidelityTier})</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Element / Channel</th>
+            <th>Property / Kind</th>
+            <th>Timing Err</th>
+            <th>Curve / Range</th>
+            <th>Mismatch</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${motionVerdicts.map(m => `<tr>
+            <td style="font-family: monospace; color: var(--accent);">${m.element}</td>
+            <td style="font-family: monospace;">${m.property}</td>
+            <td style="font-family: monospace;">${m.timingErrorMs} ms</td>
+            <td>${m.easingRef} -> ${m.easingClone}</td>
+            <td style="font-family: monospace;">${m.mismatchMeanPct}% (blur ${m.mismatchBlurPct}%)</td>
+            <td><span class="badge ${m.passed ? 'closed' : 'active'}">${m.passed ? 'PASS' : 'FAIL'}</span></td>
+          </tr>`).join('\n          ')}
+          ${gpuChannels.map(g => `<tr>
+            <td style="font-family: monospace; color: var(--accent);">${g.channel}</td>
+            <td style="font-family: monospace;">gpu:${g.kind}</td>
+            <td style="font-family: monospace;">${g.timingErrorMs} ms</td>
+            <td style="font-family: monospace;">${g.range}</td>
+            <td style="font-family: monospace;">${g.meanErrorPct}%</td>
+            <td><span class="badge ${g.passed ? 'closed' : 'active'}">${g.passed ? 'PASS' : 'FAIL'}</span></td>
+          </tr>`).join('\n          ')}
+        </tbody>
+      </table>
+      <div class="item-card ${a11yFloor.passed ? 'success' : 'danger'}" style="margin-top: 10px;">
+        <strong>Accessibility Floor</strong> : ${a11yFloor.passed ? 'PASS (all visible controls named, alt attributes present, document lang declared)' : `FAIL (${a11yFloor.unnamedControls} unnamed controls, ${a11yFloor.imagesWithoutAlt} missing alt)`}
+      </div>
+
+      <h2>🧭 Investigation Hypothesis Ledger</h2>
+      <div class="card-list">
+        ${hypotheses.map(h => `<div class="item-card ${h.status === 'VERIFIED' ? 'success' : 'warning'}"><strong>${h.id}</strong> [${h.status}] : ${h.claim} (<code>${h.evidenceRef}</code>)</div>`).join('\n        ')}
       </div>
 
       <h2>🚀 Recommendations & Next Steps</h2>
