@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_docker_skill",
-  "version": "3",
-  "description": "Comprehensive container engineering arsenal featuring the Ephemeral Swapper Protocol for in-place zero-downtime updates, BuildKit cache optimization, and sidecar diagnostic injection.",
+  "version": "4",
+  "description": "Comprehensive Docker Engine and Docker Sandboxes engineering arsenal featuring microVM AI agent isolation with the sbx CLI, local and cloud sandboxes, Kits v3, declarative sbxenv.yaml environments, host-side credential proxy and MCP gateway, network and Cedar governance policies, the TypeScript Sandboxes SDK, the Ephemeral Swapper Protocol, BuildKit optimization, and sidecar diagnostics.",
   "entryPoint": "./SKILL.md",
   "engines": {
     "node": ">=18.0.0"
@@ -16,6 +16,17 @@
   "category": "DevOps & Infrastructure",
   "keywords": [
     "docker",
+    "docker-sandboxes",
+    "sbx-cli",
+    "microvm-isolation",
+    "ai-agent-sandboxes",
+    "cloud-sandboxes",
+    "sandbox-kits",
+    "sbxenv",
+    "mcp-gateway",
+    "network-policy",
+    "credential-proxy",
+    "sandboxes-sdk",
     "container-engine",
     "ephemeral-swapper",
     "in-place-updates",
@@ -32,8 +43,9 @@
     "healthchecks",
     "container-networking",
     "rolling-updates",
-    "container-debugging"
+    "container-debugging",
+    "gpu-passthrough"
   ],
   "hasSandbox": false,
-  "integrity": "cs:sha256:27487df9a744910e8596a312caab0a1111d44ffcf068fd422ccb57adb7926bd7"
+  "integrity": "cs:sha256:62d0b73534782320122a778002c1f96218021ebb54889f7fa98ad3d45fea05f9"
 }

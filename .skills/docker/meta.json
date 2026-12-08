@@ -1,7 +1,7 @@
 {
   "label": "Docker Engine",
-  "description": "Comprehensive container engineering arsenal featuring the Ephemeral Swapper Protocol for in-place zero-downtime updates, BuildKit cache optimization, and sidecar diagnostic injection.",
-  "version": "3",
+  "description": "Comprehensive Docker Engine and Docker Sandboxes engineering arsenal featuring microVM AI agent isolation with the sbx CLI, local and cloud sandboxes, Kits v3, declarative sbxenv.yaml environments, host-side credential proxy and MCP gateway, network and Cedar governance policies, the TypeScript Sandboxes SDK, the Ephemeral Swapper Protocol, BuildKit optimization, and sidecar diagnostics.",
+  "version": "4",
   "target": ".skills/docker",
   "hasSandbox": false,
   "logo": [

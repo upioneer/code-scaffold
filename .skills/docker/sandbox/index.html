@@ -37,7 +37,7 @@
                 </div>
                 <h1 class="text-xl font-black uppercase tracking-widest text-white">Docker Engine</h1>
             </div>
-            <span class="px-3 py-1 bg-cyan-500/10 text-cyan-400 text-xs font-bold rounded-full border border-cyan-500/30 uppercase tracking-widest hidden sm:inline-block">v1</span>
+            <span class="px-3 py-1 bg-cyan-500/10 text-cyan-400 text-xs font-bold rounded-full border border-cyan-500/30 uppercase tracking-widest hidden sm:inline-block">v4</span>
         </div>
     </header>
 
@@ -61,12 +61,22 @@
             </div>
             
             <p id="desc" class="text-lg md:text-xl text-slate-400 leading-relaxed opacity-0 translate-y-4">
-                Comprehensive container engineering arsenal featuring the Ephemeral Swapper Protocol for in-place zero-downtime updates, BuildKit cache optimization, and sidecar diagnostic injection.
+                Comprehensive Docker Engine and Docker Sandboxes engineering arsenal featuring microVM AI agent isolation with the sbx CLI, local and cloud sandboxes, Kits v3, declarative sbxenv.yaml environments, host-side credential proxy and MCP gateway, network and Cedar governance policies, the TypeScript Sandboxes SDK, the Ephemeral Swapper Protocol, BuildKit optimization, and sidecar diagnostics.
             </p>
         </section>
 
         <!-- Feature Grid -->
-        <section id="features" class="grid md:grid-cols-3 gap-6 opacity-0 translate-y-8">
+        <section id="features" class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 opacity-0 translate-y-8">
+            <div class="glass-panel p-6 rounded-xl space-y-3">
+                <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400 font-bold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-white">Docker Sandboxes &amp; Kits v3</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Runs AI coding agents in isolated local microVMs or Cloud Sandboxes via the sbx CLI, Kits v3 workloads/mixins, sbxenv.yaml, and the @docker/sandboxes SDK.
+                </p>
+            </div>
+
             <div class="glass-panel p-6 rounded-xl space-y-3">
                 <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400 font-bold">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -91,9 +101,9 @@
                 <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400 font-bold">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                 </div>
-                <h3 class="text-lg font-bold text-white">Sidecar Diagnostics</h3>
+                <h3 class="text-lg font-bold text-white">Governance, MCP &amp; Sidecars</h3>
                 <p class="text-sm text-slate-400 leading-relaxed">
-                    Inspects distroless and stripped production containers non-invasively by joining network and process namespaces with ephemeral troubleshooting tooling.
+                    Enforces host-proxy credential injection, L4/L7 network and Cedar MCP policies, and non-invasive sidecar namespace diagnostics.
                 </p>
             </div>
         </section>

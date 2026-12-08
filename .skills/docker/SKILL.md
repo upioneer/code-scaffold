@@ -1,8 +1,19 @@
 ---
 ​‌‍name: Docker Engine
-description: Comprehensive container engineering arsenal featuring the Ephemeral Swapper Protocol for in-place zero-downtime updates, BuildKit cache optimization, and sidecar diagnostic injection.
+description: Comprehensive Docker Engine and Docker Sandboxes engineering arsenal featuring microVM AI agent isolation with the sbx CLI, local and cloud sandboxes, Kits v3, declarative sbxenv.yaml environments, host-side credential proxy and MCP gateway, network and Cedar governance policies, the TypeScript Sandboxes SDK, the Ephemeral Swapper Protocol, BuildKit optimization, and sidecar diagnostics.
 keywords:
   - docker
+  - docker-sandboxes
+  - sbx-cli
+  - microvm-isolation
+  - ai-agent-sandboxes
+  - cloud-sandboxes
+  - sandbox-kits
+  - sbxenv
+  - mcp-gateway
+  - network-policy
+  - credential-proxy
+  - sandboxes-sdk
   - container-engine
   - ephemeral-swapper
   - in-place-updates
@@ -20,25 +31,26 @@ keywords:
   - container-networking
   - rolling-updates
   - container-debugging
+  - gpu-passthrough
 ---
 
-# Docker Engine Engineering Skill
+# Docker Engine & Docker Sandboxes Engineering Skill
 
-You are equipped with the Docker Engine engineering skill, an enterprise-grade container engineering arsenal designed for autonomous container lifecycle management, in-place zero-downtime container upgrades, modern BuildKit cache optimizations, and non-invasive runtime diagnostics.
+You are equipped with the Docker Engine and Docker Sandboxes engineering skill: an enterprise container and AI agent sandbox engineering arsenal covering autonomous container lifecycle management, in-place zero-downtime upgrades, BuildKit cache optimization, non-invasive sidecar diagnostics, and full-stack isolated AI agent execution via `sbx` local microVMs, Cloud Sandboxes, Kits v3, declarative `sbxenv.yaml` environments, host-side MCP and credential proxies, governance policies, and the `@docker/sandboxes` TypeScript SDK.
 
 ## 1. Core Architecture and Philosophy
-Modern container virtualization must balance rapid deployment cycles with zero-downtime operational reliability. This skill provides definitive design patterns, scripts, and architectural blueprints for:
-* **Autonomous In-Place Container Upgrades:** Executing self-updates from within running containers without external supervisors or orchestrators.
-* **BuildKit High-Velocity Caching:** Eliminating redundant package downloads across builds using persistent cache mounts and multi-stage pipelines.
-* **Minimalist Attack Surfaces:** Leveraging scratch and distroless runtime bases to eliminate package managers, shells, and unnecessary attack vectors.
-* **Sidecar Diagnostic Injection:** Troubleshooting stripped or distroless containers by attaching ephemeral sidecars into shared kernel namespaces without modifying production images.
+Modern container and agentic virtualization must balance rapid execution with strict operational boundaries. This skill provides definitive patterns, scripts, and architectural blueprints for:
+* **Autonomous In-Place Container Upgrades:** Executing self-updates from within running containers without external supervisors via the Ephemeral Swapper Protocol.
+* **BuildKit High-Velocity Caching:** Eliminating redundant downloads across builds using persistent cache mounts, build secrets, heredocs, and multi-stage distroless builds.
+* **Sidecar Diagnostic Injection:** Troubleshooting stripped or distroless containers by attaching ephemeral sidecars into shared kernel namespaces.
+* **MicroVM AI Agent Sandboxing (`sbx`):** Running autonomous coding agents inside isolated hypervisor microVMs (local or Docker-managed cloud) with private Docker Engines, host-proxy credential masking, network/MCP governance, and reusable Kits v3.
 
 ## 2. The Ephemeral Swapper Protocol (In-Place Self-Updates)
-Self-updating a running Docker container from within its own application process is traditionally constrained by two core dilemmas:
-* **The Self-Destruction Paradox:** An application inside Container A cannot stop Container A without terminating its own execution process before it can start Container B.
-* **The Port Collision Dilemma:** If Container A attempts to start updated Container B before stopping itself, the host engine rejects the operation with a port collision error because Container A continues binding host network ports.
+Self-updating a running Docker container from within its own application process is constrained by two dilemmas:
+* **The Self-Destruction Paradox:** Container A cannot stop Container A without terminating its own process before starting Container B.
+* **The Port Collision Dilemma:** Container A cannot start Container B on the same host ports while Container A still binds them.
 
-The **Ephemeral Swapper Protocol** solves this problem via an out-of-process, dependency-free broker container communicating over the Docker Engine Unix Domain Socket (`/var/run/docker.sock`).
+The **Ephemeral Swapper Protocol** resolves both via an out-of-process, dependency-free broker container communicating over `/var/run/docker.sock`.
 
 ```mermaid
 sequenceDiagram
@@ -65,68 +77,39 @@ sequenceDiagram
 ```
 
 ### Multi-Tier Capability Detection Model
-Environments vary across rootless runtimes, restricted container profiles, and edge devices. You must implement a 3-tier capability detection model before attempting upgrades:
-* **Tier 1: Direct Engine Socket (`docker_socket`):**
-  * *Trigger:* Unix Domain Socket `/var/run/docker.sock` is accessible and returns HTTP 200 on `GET http://localhost/_ping`.
-  * *Execution:* Fully autonomous in-place container swap.
-* **Tier 2: Host Trigger File Watcher (`trigger_file`):**
-  * *Trigger:* Docker socket is unavailable, but the persistent host volume mount (such as `/app/data`) is writable.
-  * *Execution:* Semi-autonomous. The container writes an instruction payload to `.update_trigger`. An external host watcher script, systemd path unit, or cron job detects the file, runs `docker compose pull && docker compose up -d`, and cleans up the trigger file.
-* **Tier 3: Out-of-Band Fallback (`manual`):**
-  * *Trigger:* Neither socket nor persistent trigger storage is available.
-  * *Execution:* Explanatory. The container outputs tailored copy-paste terminal instructions for the operator.
+* **Tier 1: Direct Engine Socket (`docker_socket`):** `/var/run/docker.sock` responds HTTP 200 on `GET http://localhost/_ping`; enables fully autonomous in-place swaps.
+* **Tier 2: Host Trigger File Watcher (`trigger_file`):** Socket unavailable, but persistent host volume (e.g., `/app/data`) is writable; container writes `.update_trigger` for an external host watcher running `docker compose pull && docker compose up -d`.
+* **Tier 3: Out-of-Band Fallback (`manual`):** Neither socket nor trigger volume is available; output tailored copy-paste terminal instructions.
 
-### Step-by-Step Swapper Algorithm
-1. **Self-Identity Discovery:** Retrieve the container hostname inside the container (`socket.gethostname()`), which maps to Docker's 12-character short container ID.
-2. **Semantic Version Safety Gate:** Validate that the target version is strictly newer than the currently running version to prevent accidental rollbacks or redundant restarts.
-3. **Image Pull:** Dispatch an asynchronous pull request (`POST /images/create?fromImage={target}`) directly over the Unix socket using raw HTTP. Allow a generous timeout (120 to 180 seconds).
-4. **State Extraction & Volume Synthesis:** Fetch container inspection metadata (`GET /containers/{id}/json`). Clone environment variables, commands, entrypoints, and labels (specifically all `com.docker.compose.*` labels to maintain project identity). Synthesize all active mounts and host binds into `HostConfig.Binds`.
-5. **Namespace Decoupling:** Rename the running container (`POST /containers/{id}/rename?name={name}-retiring-{timestamp}`) to immediately free the canonical container name while continuing to serve active user requests.
-6. **Next-Generation Container Instantiation:** Create the replacement container in the `created` (stopped) state using the target image and cloned configuration.
-7. **Ephemeral Swapper Launch:** Instantiate a detached micro-container using the target image or minimal alpine base with `AutoRemove=True`, mounted to `/var/run/docker.sock`. The swapper sleeps for 1.5 seconds to permit the running container to send a 200 OK response to the UI, stops the retired container (releasing host ports), starts the new container, and deletes the retired container with `v=false` (preserving all persistent data volumes).
-
-### Security Hardening & Guardrails
-* **Socket Proxy Least Privilege:** When deploying in multi-tenant environments, route Docker socket traffic through a restricted socket proxy. Allow only `CONTAINERS=1` and `IMAGES=1` with `POST` access, while denying volume creation, raw execution hooks, and host filesystem mounts.
-* **Volume Preservation (`v=false`):** Never set `v=true` when deleting retired containers. Setting `v=true` instructs Docker to prune anonymous volumes, which causes catastrophic data loss for databases and persistent application state.
-* **Upgrade Endpoint Authentication:** Restrict endpoints that trigger container upgrades to authenticated administrators with cryptographic session validation.
+### Step-by-Step Swapper Algorithm & Security Hardening
+1. **Self-Identity Discovery:** Read container hostname (`socket.gethostname()`), mapping to Docker's 12-character short ID.
+2. **Semantic Version Safety Gate:** Verify target version is strictly newer than the running version.
+3. **Image Pull:** `POST /images/create?fromImage={target}` over raw Unix socket HTTP (120 to 180s timeout).
+4. **State Extraction & Volume Synthesis:** Fetch `GET /containers/{id}/json`; clone env vars, commands, entrypoints, `com.docker.compose.*` labels, and active mounts into `HostConfig.Binds`.
+5. **Namespace Decoupling:** Rename running container (`POST /containers/{id}/rename?name={name}-retiring-{timestamp}`).
+6. **Next-Generation Instantiation:** Create replacement container in `created` state with cloned config.
+7. **Ephemeral Swapper Launch:** Start detached `AutoRemove=True` micro-container with `/var/run/docker.sock` mounted; sleep 1.5s so the UI receives 200 OK, stop old container, start new container, and delete old container with `v=false` (never `v=true`, which prunes anonymous volumes!).
+* **Socket Proxy Least Privilege:** In multi-tenant deployments, restrict socket proxies to `CONTAINERS=1` and `IMAGES=1` (`POST` enabled) and require cryptographic admin authentication on upgrade endpoints.
 
 ## 3. Advanced BuildKit & Modern Image Engineering
-When authoring Dockerfiles and configuring build pipelines, always leverage modern BuildKit directives to minimize build times and runtime image size:
 
-### High-Velocity Cache Mounts
-Cache mounts persist toolchain and package manager state across builds without saving intermediate cache bloat into published image layers:
+### High-Velocity Cache Mounts & Build Secrets
 * **Python Pip:** `RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt`
 * **Node.js NPM:** `RUN --mount=type=cache,target=/root/.npm npm ci`
 * **Rust Cargo:** `RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/app/target cargo build --release`
 * **Go Modules:** `RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build go build -o app .`
 * **Debian/Ubuntu APT:** `RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt,sharing=locked apt-get update && apt-get install -y --no-install-recommends <pkgs>`
+* **Build Secrets (Never `--build-arg`):** `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm publish` invoked with `docker build --secret id=npmrc,src=.npmrc .`.
 
-### Build-Time Secret Injection
-Never pass sensitive credentials as build arguments (`--build-arg`) because arguments are permanently recorded in image history and layer metadata:
-* **Usage:** `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm publish`
-* **Invocation:** `docker build --secret id=npmrc,src=.npmrc .`
-
-### Dockerfile Heredocs
-Eliminate fragile backslash chains (`&& \`) by using Dockerfile heredocs:
+### Dockerfile Heredocs, Distroless Multi-Stage & Buildx Bake
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM alpine:3.20
-RUN <<EOF
-set -e
-apk update
-apk add --no-cache curl ca-certificates
-rm -rf /var/cache/apk/*
-EOF
-```
-
-### Distroless & Scratch Multi-Stage Strategies
-Separate compilation environments from runtime artifacts. Compile binaries in complete toolchain containers, then copy only the stripped binary into a distroless or scratch container:
-```dockerfile
-# Multi-stage compilation with distroless runtime
 FROM rust:1.80-alpine AS builder
 WORKDIR /src
 COPY . .
-RUN cargo build --release
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --release
 
 FROM gcr.io/distroless/static-debian12:nonroot
 WORKDIR /app
@@ -134,32 +117,114 @@ COPY --from=builder /src/target/release/server /app/server
 USER nonroot:nonroot
 ENTRYPOINT ["/app/server"]
 ```
-
-### Declarative Multi-Architecture Builds (Buildx Bake)
-Use declarative bake files (`docker-bake.hcl`) to compile multi-platform images (`linux/amd64`, `linux/arm64`) concurrently with shared remote caching backends.
+Use `docker-bake.hcl` for concurrent multi-architecture (`linux/amd64`, `linux/arm64`) builds with shared remote caching.
 
 ## 4. Non-Invasive Runtime Diagnostics (Sidecar Namespace Injection)
-Production and distroless containers lack shells, package managers, and debugging utilities. Rather than installing diagnostic tools into production images, inject an ephemeral debugging container into the target container's shared Linux kernel namespaces:
-
-* **Target Network Diagnostics:** Attach to the target container's network stack to inspect live traffic:
-  `docker run --rm -it --net=container:<target-container-id> nicolaka/netshoot`
-* **Process & IPC Inspection:** Attach to both network and process namespaces to analyze processes, open file descriptors, and system calls:
-  `docker run --rm -it --net=container:<target-container-id> --pid=container:<target-container-id> alpine:latest sh`
-* **Live Dynamic Resource Clamping:** Adjust CPU and memory constraints on running containers without restart:
-  `docker update --cpus 2.0 --memory 1024m <container-id>`
+* **Network Stack Inspection:** `docker run --rm -it --net=container:<target-id> nicolaka/netshoot`
+* **Process & IPC Inspection:** `docker run --rm -it --net=container:<target-id> --pid=container:<target-id> alpine:latest sh`
+* **Live Resource Clamping:** `docker update --cpus 2.0 --memory 1024m <target-id>`
 
 ## 5. Storage Lifecycle & Hygiene Management
-To prevent host storage exhaustion on edge nodes and continuous integration runners:
-* **Dangling Image Pruning:** Execute automated cleanup calls:
-  `docker image prune -f --filter "dangling=true"`
-* **Build Cache Pruning:** Clear stale BuildKit cache layers:
-  `docker builder prune -f --keep-storage 5GB`
+* **Dangling Image Pruning:** `docker image prune -f --filter "dangling=true"`
+* **Build Cache Pruning:** `docker builder prune -f --keep-storage 5GB`
 
-## 6. Bundled Automation Scripts
-The skill includes reference scripts in the `scripts/` directory:
-* `container-swapper.py`: Complete, dependency-free Python implementation of the Ephemeral Swapper Protocol using standard library HTTP over the Unix socket.
-* `probe-docker-capabilities.sh`: Shell script for 3-tier capability detection on Linux/macOS hosts.
-* `probe-docker-capabilities.ps1`: PowerShell script for 3-tier capability detection on Windows/PowerShell hosts.
+## 6. Docker Sandboxes (`sbx`) Architecture & Five-Layer Isolation
+
+Docker Sandboxes run AI coding agents inside isolated **microVMs** (local hypervisor VMs or Docker-managed Cloud Sandboxes) using the standalone `sbx` CLI (Docker Desktop / host Docker Engine is NOT required for `sbx`).
+
+```mermaid
+flowchart TB
+  subgraph host["Host System (Trust Boundary)"]
+    proxy["Host Egress Proxy (Network Policy + Credential Injection)"]
+    secrets["Host Secret Store (Keychain / Cred Manager / 0700 File)"]
+    mcp["Host MCP Gateway (Remote + Local Stdio)"]
+    proxy <--> secrets
+  end
+  subgraph vm["Sandbox microVM (Dedicated Kernel)"]
+    agent["AI Agent (non-root with sudo)"]
+    dind["Private Sandbox Docker Engine (/var/lib/docker)"]
+    ws["Workspace (Direct RW / --clone RO source / Mountless)"]
+    agent -->|"docker build / compose up"| dind
+    agent -->|"HTTPS with proxy-managed sentinel"| proxy
+    agent -->|"MCP endpoint"| mcp
+  end
+```
+
+### Five Isolation Layers (Local Sandboxes)
+1. **Hypervisor Isolation:** Dedicated Linux kernel per sandbox (Apple Silicon Virtualization on macOS 14+, Windows 11 `HypervisorPlatform`, Linux KVM + `kvm` group on Ubuntu 24.04+). Clipboard image paste (`clipboard.imagePaste`), host browser (`browser.enabled`), and FUSE (`sandbox.fuse`) are explicitly gated.
+2. **Network Isolation:** All outbound TCP (and experimental UDP) passes through the host proxy governed by default-deny network policies (`allow-all`, `balanced`, `deny-all`, plus L7 HTTP method/path rules). ICMP is always blocked.
+3. **Docker Engine Isolation:** Each VM runs a private Docker Engine; the agent cannot touch the host Docker daemon.
+4. **Workspace Isolation:** Choose **Direct mount** (default for `sbx run`, live RW), **Clone mode** (`--clone`, host Git root mounted RO at `/run/sandbox/source`, private RW clone inside VM, host fetches via `sandbox-<name>` remote), or **Mountless** (`sbx create` without path -> `/home/agent/workspace`).
+5. **Credential Isolation:** Agents see a sentinel (`proxy-managed` or `sbx-cs-<rand>`); the host proxy injects real API keys/OAuth tokens only on matching outbound HTTPS requests.
+
+### Installation & First-Run Bootstrap
+* **macOS:** `brew trust docker/tap && brew install docker/tap/sbx`
+* **Windows:** `Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All` (elevated) and `winget install -h Docker.sbx`
+* **Ubuntu:** `curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh && sudo apt install docker-sbx` (or `SBX=1` with Docker Engine) + `sudo usermod -aG kvm $USER`
+* **Sign In & Init Policy:** `sbx login` (or `echo "$DOCKER_PAT" | sbx login --username <id> --password-stdin` in CI) and `sbx policy init balanced`.
+
+## 7. Local & Cloud Sandbox Operations, Agents & Declarative Workflows
+
+### Core `sbx` CLI Verbs
+* **Lifecycle:** `sbx run [--name N] [--clone] [--rm] [-d] [-p host:sbx] <agent> [ws...] [-- args]`, `sbx create`, `sbx ls`, `sbx inspect`, `sbx exec [-it] <name> <cmd>`, `sbx cp`, `sbx stop`, `sbx rm [--force] [--all]`, `sbx prune`, `sbx tui` (or bare `sbx`).
+* **Networking & Ports:** `sbx port publish/ls/unpublish`; reach host services from inside a sandbox via `host.docker.internal` after `sbx policy allow network localhost:<port>`.
+* **Shared Skills (Experimental):** `sbx skills add|ls|update|rm|import`, `--skills=off|readonly|readwrite` (`skills.defaultMode`).
+
+### Supported Built-In Agents (All 10 Resolve to v3 Workloads)
+| Agent | Command | Auth (`sbx secret set ...`) | Default Launch & Key Feature |
+| :--- | :--- | :--- | :--- |
+| Claude Code | `claude` | `anthropic` or `/login` | `claude --dangerously-skip-permissions`; supports `claude.remoteControl`, `claude.chrome`, `sbx/claude-sessions:1.0.0` |
+| Codex | `codex` | `openai` or `openai --oauth` | `codex --dangerously-bypass-approvals-and-sandbox`; supports `sbx/codex-sessions:1.0.0` |
+| Copilot | `copilot` | `github --command 'gh auth token'` | `copilot --yolo` |
+| Cursor | `cursor` | `cursor` or interactive OAuth | `cursor-agent --yolo` |
+| Devin | `devin` | Interactive sign-in (proxy-reused) | `devin --permission-mode dangerous --respect-workspace-trust=false` |
+| Docker Agent | `docker-agent` | Multi-provider (`openai`, `anthropic`, etc.) | `docker-agent run --yolo` |
+| Droid | `droid` | `droid` or interactive OAuth | `droid` (no implicit flags) |
+| Kiro | `kiro` | Interactive device flow (`kiro-cli login`) | `kiro-cli chat --trust-all-tools` |
+| OpenCode | `opencode` | Multi-provider, `github`, or `set-custom` (Zen) | `opencode` TUI (`Ctrl+T` variant cycle) |
+| Shell | `shell` | Pre-store secrets before launch | `bash -l` (agentless environment) |
+
+### Host-Side Credentials & Declarative `sbxenv.yaml`
+* **Secrets:** `sbx secret set <service>` (11 built-in services: `anthropic`, `cursor`, `droid`, `github`, `google`, `groq`, `mistral`, `nebius`, `openai`, `openrouter`, `xai`), `--ref 'op://...'` / `--ref 'arn:aws:secretsmanager:...'`, `--command 'gh auth token'`, `sbx secret import --all`, `sbx secret set-custom --host ... --env ... --header ... --value-stdin`, `sbx secret set --registry ghcr.io --password-stdin`.
+* **Declarative Environments (`sbx env`, Experimental):** Author `sbxenv.yaml` (outside mounted workspaces!) with `schemaVersion: "1"`, `agent`, `kits`, `workspace`, `additionalWorkspaces`, `sandboxOptions`, `secrets`, `bindings`, `registries`, `mcp.servers`, `ports`, and host `lifecycle` hooks (`initialize`, `postCreate`, `preRemove`). Run `sbx env plan|create|run|exec|rm`.
+* **Local Models & GPU (Experimental):** Enable `platform.allowExperimentalFeatures` + `feature.model` for `sbx run --model gemma4 [--provider ollama | openai] [--variant high] [--overflow-provider ...] claude` (`llmman`); enable `feature.sandbox-gpu` with VFIO + `nerdbox-nvidia-bundle.erofs` on `x86_64` Linux for `sbx run --gpu`.
+
+### Cloud Sandboxes (`sbx --cloud`), Schedules, `sbx move` & SDK
+* **Cloud Mode (`sbx` v0.45+):** Add `--cloud` to `diagnose`, `create`, `run`, `attach` (`Ctrl+\`), `ls`, `inspect`, `exec`, `cp`, `stop`, `rm`, `port publish` (public HTTPS URLs), `volume create` (requires `--on-timeout delete`), `ttl` (default 1h, max 24h), `template save/load`, `setup ssh` (`<id>@sbx_cloud`), `secret`, `policy` (L4 only), `env`, and `schedule` (`sbx --cloud schedule create|run|runs|update|rm`). Sizes: `micro` (1/2G), `small` (2/4G), `medium` (4/8G), `large` (8/16G), `xl` (16/32G).
+  * **Cloud Caveat:** In-sandbox `docker exec` / Compose healthchecks can hit the VM filesystem instead of the container filesystem.
+* **Cross-Backend Migration:** `sbx move <name> --to cloud|local [--name dest] [--ttl 2h --on-timeout stop]` snapshots the filesystem (omitting `--cloud`; architectures must match; secrets and host mounts do not transfer).
+* **TypeScript SDK (`@docker/sandboxes`) & REST API:** Install `@docker/sandboxes` (Node 20+), authenticate via `oauth()`, `pat({ username, personalAccessToken })` (`sandbox:use` scope), or `bearer()`, and manage sandboxes against `https://connect.docker.com/sandboxes` (`client.kits.launchAndWait('shell')`, `sandbox.processes.run()`, `refresh()`, `delete({ force: true })`) with `Idempotency-Key` and `If-Match` etag concurrency control.
+
+## 8. Customization (Kits v3 & v2), MCP Gateway, Integrations & Governance
+
+### Kits v3 (`# syntax=docker/sandbox-kit:3`, `schemaVersion: "3"`)
+* **Kinds:** `workload` (agent/shell + launch contract `com.docker.sandbox/sbx@1`), `mixin` (layered via `--kit`), and `set` (publishes pinned component digests). V2 (`spec.yaml`, `schemaVersion: "2"`) remains supported for legacy kits but cannot mix with v3.
+* **Capabilities:** `network-policy@1`/`@2`, `credential@1`, `lifecycle@1` (`install`, `files`, `startup`), `agent-context@1`/`@2`, `agent-skills@1`/`agent-skill@1`, `port@1`, `volume@1`, `host-mount@1`, `resources@1`, `long-running@1`, `git-identity@1`, `ssh-agent@1`, `privileged@1`, `kit-registry@1`, `api@1`.
+* **Build, Publish & Sign:** `docker buildx build ./my-kit -f ./my-kit/my-kit.yaml --platform linux/amd64,linux/arm64 -t docker.io/<NS>/<KIT>:1.0.0 --push`, signed/verified with Sigstore (`sbx kit sign` / `sbx kit verify`), governed by `kit.allowedSources` and `kit.requireSignature`.
+* **Saved Templates:** `sbx template save|load|ls|rm|prune` (never bake plaintext credentials into templates).
+
+### Local MCP Gateway & SSH Integrations
+* **MCP Gateway (`sbx mcp`):** Register remote HTTP servers (`--url`, `--header 'Authorization: Bearer ${key}'` + `sbx secret set mcp:<name>:<key>`, `--client-id`, `--scope`) or host stdio servers (`--local --url` or `--command`, running on host outside microVM isolation). Choose static (`--static-mcp a,b` or `none`) or dynamic discovery (`mcp-find`, `mcp-add`, `mcp-config-set`), and hot-swap with `sbx mcp load` / `unload`.
+* **SSH Editor & App Integrations (`sbx setup ssh`):** Connect VS Code, Cursor, Claude Desktop, ChatGPT, Orca, or T3 Code to `<name>.sbx` via local daemon `ProxyCommand` (no in-VM SSH daemon). Use `sbx setup ssh --auto-create` on macOS/Windows for `codex.sbx` and `claude.sbx`.
+
+### Governance, Diagnostics & Recovery
+* **Network & Org Policies (`sbx policy`):** `init allow-all|balanced|deny-all`, `allow|deny network`, L7 HTTP rules (`--method`, `--path`, `--query`), `approval ls|inspect|respond`, `check network`, `log`, `refresh`, `reset`. Organization governance overrides local/kit allow rules (local/kit deny rules still apply) and enforces filesystem mount rules and Cedar MCP policies (`register`, `invokeTool`, `invokePrimordial`, `readResource`, `getPrompt`, `@requireApproval`).
+* **Diagnostics & Cleanup:** `sbx diagnose [--json | --format github-issue | --upload]`, `sbx df [--verbose]`, `sbx daemon logs [--follow]`, `sbx daemon restart`, `sbx reset --preserve-secrets`.
+
+## 9. Modular Reference Playbooks & Bundled Automation Scripts
+
+Consult the deep reference guides in `.skills/docker/references/` whenever implementing or troubleshooting specific modules:
+* [sandboxes-agents-and-workflows.md](references/sandboxes-agents-and-workflows.md): All 10 built-in agents, argument forwarding, workspace/clone/worktree Git modes, port publishing, `host.docker.internal`, shared `sbx skills`, and CI automation (`v0.48.0+` schema).
+* [sandboxes-configuration-and-env.md](references/sandboxes-configuration-and-env.md): Host-proxy credential injection, 11 built-in services, `--ref`/`--command` dynamic secrets, `set-custom`, complete `sbxenv.yaml` schema, `llmman`/Ollama models, NVIDIA VFIO GPU passthrough, upstream proxies, and complete `sbx settings` key reference.
+* [sandboxes-kits-v3-and-v2.md](references/sandboxes-kits-v3-and-v2.md): Authoring, building, signing, and debugging Kits v3 workloads/mixins/sets, complete capability matrix, custom base image contract, Kits v2, and `sbx template` workflows.
+* [sandboxes-cloud-and-sdk.md](references/sandboxes-cloud-and-sdk.md): Cloud Sandboxes (`sbx --cloud`), compute sizes, TTL/volumes, cloud schedules (`sbx --cloud schedule`), `sbx move`, TypeScript `@docker/sandboxes` SDK, direct REST API, idempotency, etags, and quotas.
+* [sandboxes-mcp-and-integrations.md](references/sandboxes-mcp-and-integrations.md): Local MCP gateway (`sbx mcp`), OAuth/header secrets, static vs. dynamic primordial tools, and SSH editor/desktop integrations (`sbx setup ssh`).
+* [sandboxes-governance-and-troubleshooting.md](references/sandboxes-governance-and-troubleshooting.md): Local/org network & L7 HTTP rules, approval queues, filesystem rules, Cedar MCP policies, and troubleshooting playbooks (TLS CA, ARM64 page size, disk sizing, WSL clone fix, state reset).
+
+### Bundled Automation Scripts (`scripts/`)
+* `container-swapper.py`: Dependency-free Python Ephemeral Swapper Protocol over `/var/run/docker.sock`.
+* `probe-docker-capabilities.sh` / `probe-docker-capabilities.ps1`: 3-tier Docker Engine socket/trigger/manual capability detection.
+* `probe-sbx-capabilities.sh` / `probe-sbx-capabilities.ps1`: Docker Sandboxes (`sbx`) CLI, daemon, and hypervisor/KVM readiness probe.
 * `docker-bake.hcl`: Reference Buildx Bake configuration for multi-architecture builds.
 
 * **Architectural Compliance**: When synthesizing or scaffolding project code, align generated components with Code Scaffold architectural specification standards.
