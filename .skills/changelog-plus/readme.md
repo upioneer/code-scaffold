@@ -1,38 +1,35 @@
 # Changelog Plus
 
-**Version:** 6
+**Version:** 7
 
 **Target:** `.skills/changelog-plus`
 
 **Category:** Publishing & Documentation
 
-**Keywords:** `changelog-plus`, `release-notes`, `version-history`, `immutable-history`, `terminal-capture`, `tape-recorder`, `release-automation`, `web-capture`, `viewport-matrix`, `route-manifest`, `changelog-generator`, `release-history`, `vhs-capture`, `screenshot-automation`, `readme-sync`, `git-tags`
+**Keywords:** `changelog-plus`, `release-notes`, `version-history`, `decision-records`, `page-map`, `immutable-history`, `architecture-decisions`, `why-x-over-y`, `system-topology`, `blast-radius`, `failure-modes`, `dependency-mapping`, `validation-probes`, `degraded-mode`, `operational-runbook`, `public-repo-redaction`, `disclosure-tiers`, `terminal-capture`, `tape-recorder`, `release-automation`, `web-capture`, `viewport-matrix`, `route-manifest`, `changelog-generator`, `screenshot-automation`, `readme-sync`
 
 ## Description
-Automated immutable release history pipeline that authors versioned changelog folders, captures headless terminal and web application media with mandatory failure gates, and synchronizes the root README for every release.
+Automated immutable release history, architectural decision ledger (why X over Y), and living operational page map pipeline that authors versioned changelog folders, captures headless terminal and web media with mandatory failure gates, tracks component blast radius and health probes with public safe disclosure controls, and synchronizes the root README on every release.
 
 ## Capabilities & Use Cases
-* Authors self contained versioned history folders (`readme.md` plus `demo.gif` and splash, main, and final screenshots) under a configurable changelog root that defaults to `project_details/changelog`.
-* Prompts once at initialization for output directory preference and persists the choice, with parameter, environment, file, and default resolution on every run.
-* Enforces release order of operations: fresh compile, tape capture, harvest, verify, single deployment commit, root README sync.
-* Runs headless terminal capture through a WSL POSIX PTY bridge on Windows, with path translation, ephemeral bridge scripts, and static binary dependency guidance.
-* Fails releases loudly on capture failure: zero assets means non zero exit, never a silent skip or an uncommitted media gap.
-* Diagnoses agent sandbox identity limits (no host WSL access) and routes capture through the user identity or escalated approval.
-* Provides tape authoring patterns (`Require`, `Hide`/`Show`, explicit `Sleep`, `Output`, `Screenshot`) plus a starter template and a generalized cross platform runner.
-* Captures web applications through declarative route manifests (`splash`, `main`, `final` slots with click, fill, and wait actions), reusing the Playwright skill module and helpers with zero new browser dependencies.
-* Converts run recordings to `demo.gif` with ffmpeg, adds mobile viewport proof shots, and supports authenticated routes via browser state files.
-* Defines honest fallbacks: still slideshow for `demo.gif` when no recording is produced, explicit user waiver when media is skipped.
-* Ships a declarative capture workflow template that runs the slot contract through the Playwright Plus dispatcher for fully replayable releases.
-* Gates every release on capture sanitization: PII byte scans plus visual reads on terminal and web media, with explicit per-release waivers.
-* Provides a universal adaptable version bump script template with multi stack manifest detection and baked in user interview protocols.
+* Authors self contained versioned history folders (`readme.md`, `demo.gif`, splash, main, and final screenshots, plus release decision and topology deltas) under a configurable changelog root defaulting to `project_details/changelog`.
+* Maintains a living append only architectural decision ledger (`decisions.md`) capturing structured `DEC` records explaining why option X beat rejected alternatives (Y and Z), including context drivers, tradeoffs, confirmation probes, and measurable revisit triggers.
+* Maintains a six section living operational page map (`page-map.md`) documenting what the application does, its full page and route inventory mapped to capture slots, upstream/downstream integration criticality (`P0 Hard`, `P1 Degraded`, `P2 Optional`), and `.env.example` config keys.
+* Prompts once at initialization and before releases for output directory preference plus repository disclosure tier (`public-safe`, `internal-team`, or `local-ops` split overlay) to prevent leaking internal hosts, IPs, org identifiers, or credentials to public repositories.
+* Enforces 100% blast radius mapping for every `P0` and `P1` dependency alongside positive health validation probes ("silence is not health") and step by step degraded mode navigation, recovery replay, and rollback criteria.
+* Ships ready to adapt templates (`decisions.template.md`, `page-map.template.md`, `release-readme.template.md`, `bump_version.ps1`, `routes.example.json`, `capture-web.yaml`) plus an automated validator (`scripts/validate-release-docs.cjs`) with fail closed schema and redaction checks.
+* Executes four dimension pre bump agent interviews (changelog draft, semver justification, decision harvest, and page map disclosure check) inside the universal version bump routine.
+* Runs headless terminal capture through a WSL POSIX PTY bridge on Windows and declarative web application capture via Playwright route manifests (`desktop`, `mobile`, or `both` viewports, ffmpeg gif conversion, authenticated state files).
+* Enforces fail closed media sanitization (byte scans plus visual reads) and zero asset capture gates before allowing any release commit or root README synchronization.
 
 ## Usage
-Agents can invoke this skill when cutting a release that needs immutable, media backed version history, when wiring automated terminal or web capture into a version bump routine, or when a user asks where release history should live and how it stays tamper evident.
+Invoke Changelog Plus when initializing project release documentation (`scripts/init-changelog-plus.ps1`), mapping an application's screens and failure modes into `page-map.md`, recording why architectural choice X beat alternative Y in `decisions.md`, or cutting a release with media capture and automated validation (`node .skills/changelog-plus/scripts/validate-release-docs.cjs --decisions project_details/changelog/decisions.md --page-map project_details/changelog/page-map.md --disclosure public-safe`).
 
 ## Changelog
-* **v6** : Added fail-closed capture sanitization gate (needles, tape rules, double byte scans, visual reads, web profile checks, waiver protocol) plus checklist enforcement
+* **v7** : Added structured architectural decision ledger (why X over Y with rejected alternatives, tradeoffs, confirmation probes, and revisit triggers), living six section operational page map with public safe vs internal disclosure interviews and fail closed leak scanning, P0 and P1 blast radius coverage enforcement, positive validation probes, degraded mode navigation playbooks, starter templates, and automated document validator
+* **v6** : Added fail closed capture sanitization gate (needles, tape rules, double byte scans, visual reads, web profile checks, waiver protocol) plus checklist enforcement
 * **v5** : Applied the SkillForge Keyword Contract: discovery keywords standardized to the 15 to 30 term lexicon with the skill slug first, mirrored identically across the manifest, readme badge, SKILL frontmatter, and registry index
-* **v4** : Added universal adaptable version bump script template with multi stack manifest synchronization and baked in user interview protocols.
-* **v3** : Added the declarative capture workflow template backed by the Playwright Plus dispatcher.
-* **v2** : Added first class web application capture with route manifests, run recording to gif conversion, viewport matrix proof, and a maintained selftest.
-* **v1** : Initial implementation of the immutable release history pipeline with headless capture, failure gates, and directory preference init.
+* **v4** : Added universal adaptable version bump script template with multi stack manifest synchronization and baked in user interview protocols
+* **v3** : Added the declarative capture workflow template backed by the Playwright Plus dispatcher
+* **v2** : Added first class web application capture with route manifests, run recording to gif conversion, viewport matrix proof, and a maintained selftest
+* **v1** : Initial implementation of the immutable release history pipeline with headless capture, failure gates, and directory preference init

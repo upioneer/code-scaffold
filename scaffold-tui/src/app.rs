@@ -356,7 +356,7 @@ impl App {
                 WizardState::AgentPersona => (" Step 3: Agent Persona (Conditional) ", "Select the primary focus for the Agent. This will tailor testing guidelines and instructions.\nPress [Enter] or [Tab] to proceed to Contributing Template.\nPress [Shift+Tab] to go back.".to_string()),
                 WizardState::ContributingTemplate => (" Step 4: Contributing Template (Conditional) ", "Select an open-source or proprietary PR contribution policy.\nPress [Enter] or [Tab] to proceed to Skills.\nPress [Shift+Tab] to go back.".to_string()),
                 WizardState::Skills => {
-                    let mut text = "Select the domain skills you need. GitHub, Firebase, and Vercel carry their own configuration and seed .env defaults on deploy.\nPress [Enter] or [Tab] to proceed to Licensing.\nPress [Shift+Tab] to go back.".to_string();
+                    let mut text = "Select the domain skills you need (Changelog Plus is enabled by default as Recommended). GitHub, Firebase, and Vercel carry their own configuration and seed .env defaults on deploy.\nPress [Enter] or [Tab] to proceed to Licensing.\nPress [Shift+Tab] to go back.".to_string();
                     if let Some(idx) = self.workspace.state.selected() {
                         let visible = self.workspace.visible_indices();
                         if idx < visible.len() {

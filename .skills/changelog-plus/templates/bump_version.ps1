@@ -10,17 +10,18 @@ param(
 )
 
 # -----------------------------------------------------------------------------
-# UNIVERSAL VERSION BUMP & IMMUTABLE CHANGELOG PIPELINE
+# UNIVERSAL VERSION BUMP, DECISIONS & IMMUTABLE CHANGELOG PIPELINE
 # -----------------------------------------------------------------------------
 # AGENT PROTOCOL:
 # 1. Scope & Reasoning Interview: Before executing this script, proactively
-#    prompt the user with a drafted changelog summary outlining what changes
-#    are being bundled, and provide explicit reasoning for the semver bump type
-#    (Major +1.0.0, Minor +0.1.0, or Patch +0.0.1). Wait for user approval.
-# 2. Project Tailoring: Adapt the package file detection below to your specific
-#    project layout (e.g. package.json, Cargo.toml, pyproject.toml, etc.).
-# 3. History Documentation: After running this script, you MUST author or update
-#    project_details/changelog/v<VERSION>/readme.md before executing git commit.
+#    prompt the user with:
+#    - Drafted changelog summary outlining bundled changes
+#    - Explicit reasoning for semver bump (Major +1.0.0, Minor +0.1.0, Patch +0.0.1)
+#    - Harvested Why-X-over-Y decisions (DEC-NNN entries or explicit none)
+#    - Page Map & Disclosure Tier confirmation (public-safe vs internal-team/local-ops)
+# 2. Project Tailoring: Adapt manifest detection below to your repo layout.
+# 3. History Documentation: After running this script, author or update
+#    decisions.md, page-map.md, and v<VERSION>/readme.md BEFORE git commit.
 # -----------------------------------------------------------------------------
 
 # Ensure script runs from repository root
@@ -73,7 +74,7 @@ foreach ($cp in $cargoCandidates) {
     }
 }
 if ((Test-Path "Cargo.lock") -or (Test-Path "scaffold-tui\Cargo.lock")) {
-    if (Get-Command cargo -ErrorAction SilentlyContinue -and -not $DryRun) {
+    if ((Get-Command cargo -ErrorAction SilentlyContinue) -and (-not $DryRun)) {
         Write-Host " -> Synchronizing Cargo.lock..." -ForegroundColor Cyan
         cargo update --workspace 2>$null
     }
@@ -119,7 +120,7 @@ Write-Host " -> Target release documentation directory: $changelogDir" -Foregrou
 # 3. Media Capture Pipeline (Terminal TUI via VHS or Web via Playwright)
 if (-not $SkipMedia -and -not $DryRun) {
     $tapePath = "project_details/assets/demo.tape"
-    if (-not (Test-Path $tapePath) -and (Test-Path "demo.tape")) {
+    if ((-not (Test-Path $tapePath)) -and (Test-Path "demo.tape")) {
         $tapePath = "demo.tape"
     }
 
@@ -153,7 +154,7 @@ if (-not $SkipMedia -and -not $DryRun) {
     $webManifest = "project_details/changelog/routes.json"
     if (Test-Path $webManifest) {
         $webScript = ".skills/changelog-plus/scripts/capture-web.cjs"
-        if (Test-Path $webScript -and (Get-Command node -ErrorAction SilentlyContinue)) {
+        if ((Test-Path $webScript) -and (Get-Command node -ErrorAction SilentlyContinue)) {
             Write-Host " -> Executing Web Application Capture from $webManifest..." -ForegroundColor Cyan
             node $webScript --routes-file $webManifest --out $changelogDir
             if ($LASTEXITCODE -ne 0) {
@@ -164,5 +165,23 @@ if (-not $SkipMedia -and -not $DryRun) {
     }
 }
 
+# 4. Validate Living Architecture Ledgers (if present)
+$validatorScript = ".skills/changelog-plus/scripts/validate-release-docs.cjs"
+$decFile = Join-Path $changelogRoot "decisions.md"
+$mapFile = Join-Path $changelogRoot "page-map.md"
+if ((-not $DryRun) -and (Test-Path $validatorScript) -and (Get-Command node -ErrorAction SilentlyContinue)) {
+    $valArgs = @()
+    if (Test-Path $decFile) { $valArgs += @("--decisions", $decFile) }
+    if (Test-Path $mapFile) { $valArgs += @("--page-map", $mapFile) }
+    if ($valArgs.Count -gt 0) {
+        Write-Host " -> Validating living decisions & page-map ledgers..." -ForegroundColor Cyan
+        & node $validatorScript @valArgs
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "Living release documentation validation failed with exit code $LASTEXITCODE."
+            exit $LASTEXITCODE
+        }
+    }
+}
+
 Write-Host "Version bump to v$versionClean completed successfully!" -ForegroundColor Green
-Write-Host "IMPORTANT: Create or update '$changelogDir/readme.md' and synchronize root README screenshots before committing." -ForegroundColor Yellow
+Write-Host "IMPORTANT: Update '$changelogDir/readme.md' (including Decisions & Page Map Delta), '$decFile', '$mapFile', and root README screenshots before committing." -ForegroundColor Yellow

@@ -595,9 +595,10 @@ impl Workspace {
                             }
                         }
                     }
+                    let is_default_skill = name.eq_ignore_ascii_case("changelog-plus");
                     items.push(WorkspaceItem {
                         label: name,
-                        selected: false,
+                        selected: is_default_skill,
                         category: Category::AgentSkills,
                         description: desc,
                         version: vers,
@@ -1608,9 +1609,11 @@ impl Workspace {
             }
         } else {
             for item in &mut self.items {
-                item.selected = item.category == Category::Artifacts
+                item.selected = (item.category == Category::Artifacts
                     && (item.label.eq_ignore_ascii_case("readme.md")
-                        || item.label.eq_ignore_ascii_case("agent.md"));
+                        || item.label.eq_ignore_ascii_case("agent.md")))
+                    || (item.category == Category::AgentSkills
+                        && item.label.eq_ignore_ascii_case("changelog-plus"));
             }
         }
     }
@@ -2073,7 +2076,7 @@ impl Component for Workspace {
 
             let line = if is_row_highlighted {
                 let rec_str = if item.is_recommended() {
-                    " ★ Rec"
+                    " ★ Recommended"
                 } else {
                     ""
                 };
@@ -2089,7 +2092,7 @@ impl Component for Workspace {
                 )];
                 if item.is_recommended() {
                     spans.push(Span::styled(
-                        " ★ Rec",
+                        " ★ Recommended",
                         Style::default()
                             .fg(theme.accent)
                             .bg(theme.bg)
@@ -2169,12 +2172,13 @@ mod tests {
             .map(|i| i.label.as_str())
             .collect();
 
-        // Either default artifacts or empty if dummy payload loaded no templates
+        // Either default artifacts/skills or empty if dummy payload loaded no templates
         for label in &selected_labels {
             assert!(
                 label.eq_ignore_ascii_case("readme.md")
                     || label.eq_ignore_ascii_case("agent.md")
                     || label.eq_ignore_ascii_case(".gitignore")
+                    || label.eq_ignore_ascii_case("changelog-plus")
             );
         }
 
@@ -2219,6 +2223,18 @@ mod tests {
         };
         assert!(rec_skill.is_recommended());
 
+        let rec_changelog = WorkspaceItem {
+            label: "changelog-plus".into(),
+            selected: true,
+            category: Category::AgentSkills,
+            description: None,
+            version: Some("7".into()),
+            exists_in_target: false,
+            target_version: None,
+            logo: None,
+        };
+        assert!(rec_changelog.is_recommended());
+
         let non_rec_skill = WorkspaceItem {
             label: "docker".into(),
             selected: false,
@@ -2230,6 +2246,49 @@ mod tests {
             logo: None,
         };
         assert!(!non_rec_skill.is_recommended());
+    }
+
+    #[test]
+    fn test_changelog_plus_default_enabled_and_recommended() {
+        let payload_dir = create_test_dir("payload_changelog");
+        let target_dir = create_test_dir("target_changelog");
+        fs::create_dir_all(payload_dir.join(".skills").join("changelog-plus")).unwrap();
+        fs::create_dir_all(payload_dir.join(".skills").join("docker")).unwrap();
+
+        let mut workspace = Workspace::new(payload_dir.clone());
+        let clp = workspace
+            .items
+            .iter()
+            .find(|i| i.category == Category::AgentSkills && i.label == "changelog-plus")
+            .unwrap();
+        assert!(clp.selected);
+        assert!(clp.is_recommended());
+
+        let docker = workspace
+            .items
+            .iter()
+            .find(|i| i.category == Category::AgentSkills && i.label == "docker")
+            .unwrap();
+        assert!(!docker.selected);
+        assert!(!docker.is_recommended());
+
+        workspace.detect_installed(target_dir.to_str().unwrap());
+        let clp_after = workspace
+            .items
+            .iter()
+            .find(|i| i.category == Category::AgentSkills && i.label == "changelog-plus")
+            .unwrap();
+        assert!(clp_after.selected);
+
+        let docker_after = workspace
+            .items
+            .iter()
+            .find(|i| i.category == Category::AgentSkills && i.label == "docker")
+            .unwrap();
+        assert!(!docker_after.selected);
+
+        let _ = fs::remove_dir_all(&payload_dir);
+        let _ = fs::remove_dir_all(&target_dir);
     }
 
     #[test]

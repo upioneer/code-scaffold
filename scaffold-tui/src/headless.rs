@@ -14,7 +14,9 @@ pub fn print_headless_help(payload_dir: std::path::PathBuf) {
         let entry = json!({
             "label": item.label,
             "description": item.description.as_deref().unwrap_or(""),
-            "version": item.version.as_deref().unwrap_or("")
+            "version": item.version.as_deref().unwrap_or(""),
+            "recommended": item.is_recommended(),
+            "default": item.selected
         });
         match item.category {
             Category::AgentPersona => personas.push(entry),
@@ -32,7 +34,7 @@ pub fn print_headless_help(payload_dir: std::path::PathBuf) {
             "--target": "REQUIRED. Absolute path to the deployment directory.",
             "--personas": "OPTIONAL. Comma-separated labels of Agent Personas.",
             "--artifacts": "OPTIONAL. Comma-separated labels of Core Artifacts.",
-            "--skills": "OPTIONAL. Comma-separated labels of Agent Skills.",
+            "--skills": "OPTIONAL. Comma-separated labels of Agent Skills (defaults to 'changelog-plus' when omitted).",
             "--license": "OPTIONAL. License label (e.g. 'MIT').",
             "--contributing": "OPTIONAL. Contributing template label (e.g. 'open-source').",
             "--json-output": "OPTIONAL. Outputs execution results in machine-readable JSON.",
@@ -59,6 +61,7 @@ pub async fn run_headless(
     let mut arg_skills = Vec::new();
     let mut arg_license = String::new();
     let mut arg_contributing = String::new();
+    let mut skills_specified = false;
     let mut json_output = false;
     let mut dry_run = false;
 
@@ -91,9 +94,11 @@ pub async fn run_headless(
             }
             "--skills" => {
                 if i + 1 < args.len() {
+                    skills_specified = true;
                     arg_skills = args[i + 1]
                         .split(',')
                         .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
                         .collect();
                     i += 1;
                 }
@@ -119,6 +124,10 @@ pub async fn run_headless(
             _ => {}
         }
         i += 1;
+    }
+
+    if !skills_specified {
+        arg_skills = vec!["changelog-plus".to_string()];
     }
 
     if target.is_empty() {
