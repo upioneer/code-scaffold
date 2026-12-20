@@ -1,0 +1,15 @@
+{
+  "label": "ReliefForge Studio",
+  "description": "Parametric slat wall art, interlocking waffle sculpture, Z-stacked contour, and CNC 2.5D/3D relief fabrication studio with baked-in machine profiles, bed vs blank nesting, Cut #0 kerf coupons, pack/piece BOM budgeting, and live-refreshing 3D HTML preview.",
+  "version": "1",
+  "target": ".skills/reliefforge",
+  "hasSandbox": true,
+  "logo": [
+    "  ██████╗ ███████╗██╗     ██╗███████╗███████╗  ",
+    "  ██╔══██╗██╔════╝██║     ██║██╔════╝██╔════╝  ",
+    "  ██████╔╝█████╗  ██║     ██║█████╗  █████╗    ",
+    "  ██╔══██╗██╔══╝  ██║     ██║██╔══╝  ██╔══╝    ",
+    "  ██║  ██║███████╗███████╗██║███████╗██║       ",
+    "  ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝╚══════╝╚═╝       "
+  ]
+}

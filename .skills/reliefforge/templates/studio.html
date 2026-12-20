@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Code Scaffold Specification Schema: https://code-scaffold.com/spec/v1 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReliefForge Studio | Code Scaffold</title>
+  <meta name="description" content="Interactive parametric slat, waffle, contour, and CNC relief fabrication workbench with machine constraints, custom machines, Metric/SAE units, bed vs blank nesting, multi-currency BOM pack pricing, and live preview.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg0: #020617;
+      --bg1: #0b1220;
+      --panel: #0f172a;
+      --panel2: #111c33;
+      --line: #1e293b;
+      --line2: #334155;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: #fbbf24;
+      --brass-dark: #451a03;
+      --green: #10b981;
+      --red: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100vh;
+      background: radial-gradient(circle at top right, #0e1e36 0%, var(--bg0) 48%);
+      color: var(--ink); font: 13.5px/1.45 var(--sans);
+      overflow-x: hidden;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(2, 6, 23, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 18px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #22d3ee 55%, #f59e0b);
+      display: grid; place-items: center; color: #020617; font-weight: 900; font-family: var(--mono);
+      font-size: 13px; box-shadow: 0 0 18px rgba(34,211,238,0.28);
+    }
+    .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }
+    .brand h1 .tag {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 2px 7px; border-radius: 999px; background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35);
+    }
+    .brand small { display: block; color: var(--muted); font-size: 11.5px; }
+    .brand-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .util-select {
+      width: auto; min-width: 92px; padding: 4px 8px; border-radius: 7px;
+      border: 1px solid var(--line2); background: var(--panel); color: var(--ink);
+      font: 600 11.5px var(--mono); cursor: pointer;
+    }
+    .unit-switch {
+      display: inline-flex; border: 1px solid var(--line2); border-radius: 7px;
+      overflow: hidden; background: var(--bg0); padding: 2px; gap: 2px;
+    }
+    .unit-switch button {
+      border: none; background: transparent; color: var(--muted); padding: 3px 9px;
+      font: 700 11px var(--mono); cursor: pointer; border-radius: 5px; letter-spacing: 0.05em;
+      transition: background 0.14s, color 0.14s;
+    }
+    .unit-switch button.active {
+      background: var(--amber); color: #090e1a;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font: 11px var(--mono); border: 1px solid var(--line2); background: var(--panel); color: var(--muted);
+    }
+    .sync-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .sync-pill.live { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.1); }
+    .sync-pill.live .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .sync-pill.sandbox { border-color: rgba(34,211,238,0.45); color: var(--cyan); background: var(--cyan-dim); }
+    .sync-pill.sandbox .dot { background: var(--cyan); }
+    .spec-strip {
+      display: flex; gap: 8px; padding: 7px 18px; border-top: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.72); overflow-x: auto; font: 11px var(--mono); white-space: nowrap;
+    }
+    .spec-chip {
+      padding: 3px 9px; border-radius: 6px; background: var(--bg1); border: 1px solid var(--line); color: var(--muted);
+    }
+    .spec-chip b { color: var(--ink); font-weight: 600; }
+    .spec-chip.warn { border-color: rgba(245,158,11,0.55); color: var(--amber-soft); background: rgba(245,158,11,0.08); }
+    .spec-chip.ok { border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .spec-chip.bad { border-color: rgba(244,63,94,0.55); color: #fda4af; }
+
+    /* Calibrated Machinist Drafting-Rail Tab Navigation */
+    .tabs {
+      position: relative;
+      display: flex; gap: 8px; padding: 10px 18px 13px;
+      background:
+        repeating-linear-gradient(90deg, rgba(148,163,184,0.22) 0 1px, transparent 1px 12px) left bottom / 100% 5px no-repeat,
+        repeating-linear-gradient(90deg, rgba(148,163,184,0.42) 0 1px, transparent 1px 60px) left bottom / 100% 8px no-repeat,
+        linear-gradient(180deg, rgba(11,18,32,0.88), rgba(6,11,22,0.96));
+      border-top: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      position: relative;
+      appearance: none;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 7px 14px 7px 8px;
+      border: none;
+      background: #0d1526;
+      color: var(--muted);
+      cursor: pointer;
+      font: 600 12px var(--sans);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      outline: none;
+      transition: background 0.16s, color 0.16s, transform 0.14s;
+    }
+    .tab-btn::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      border: 1px solid rgba(51,65,85,0.75);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+    .tab-btn .idx {
+      display: inline-grid; place-items: center;
+      width: 22px; height: 22px;
+      font: 700 10.5px var(--mono);
+      background: #172338; color: #7e93b0;
+      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+      transition: background 0.16s, color 0.16s;
+    }
+    .tab-btn:hover { color: var(--ink); background: #132038; transform: translateY(-1px); }
+    .tab-btn:hover .idx { color: var(--cyan); background: #1c2d4a; }
+    .tab-btn.active {
+      background: linear-gradient(155deg, #1b2842 0%, #111a2e 100%);
+      color: #f8fafc;
+      transform: translateY(-1px);
+    }
+    .tab-btn.active::before {
+      border-color: rgba(245,158,11,0.75);
+    }
+    .tab-btn.active .idx {
+      background: linear-gradient(140deg, #fbbf24, #d97706);
+      color: #090e1a;
+      box-shadow: 0 0 10px rgba(245,158,11,0.35);
+    }
+    .tab-btn .caret {
+      display: none;
+      position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid var(--amber);
+    }
+    .tab-btn.active .caret { display: block; }
+
+    main { max-width: 1460px; margin: 0 auto; padding: 16px 18px 28px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    .grid-even { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 1120px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .grid-even, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, rgba(17,28,51,0.75), rgba(15,23,42,0.92));
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--cyan); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .card h3 { margin: 12px 0 6px; font-size: 13px; color: var(--ink); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: flex; justify-content: flex-start; align-items: center; gap: 4px;
+      font-size: 11.5px; color: var(--muted); margin-bottom: 4px;
+    }
+    .field label > .val, .field label > .row { margin-left: auto; }
+    .field label span.val { color: var(--amber-soft); font-family: var(--mono); }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line2);
+      background: var(--bg0); color: var(--ink); font: 12.5px var(--sans);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      appearance: none; border: 1px solid rgba(34,211,238,0.45); background: rgba(34,211,238,0.14);
+      color: var(--cyan); padding: 7px 12px; border-radius: 7px; cursor: pointer;
+      font: 600 12px var(--sans); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: rgba(34,211,238,0.24); }
+    .btn.sm { padding: 4px 9px; font-size: 11px; }
+    .btn.amber { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.14); color: var(--amber-soft); }
+    .btn.green { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.14); color: #6ee7b7; }
+    .btn.danger { border-color: rgba(244,63,94,0.5); background: rgba(244,63,94,0.12); color: #fda4af; }
+    .btn.ghost { border-color: var(--line2); background: var(--bg1); color: var(--ink); }
+    .custom-machine-box {
+      border: 1px dashed rgba(245,158,11,0.55); border-radius: 10px;
+      background: rgba(15,23,42,0.85); padding: 11px; margin-bottom: 12px;
+    }
+    .custom-machine-box h4 {
+      margin: 0 0 8px; font: 700 11.5px var(--mono); color: var(--amber-soft);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
+    @media (max-width: 1050px) { .mode-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .mode-grid { grid-template-columns: 1fr; } }
+    .mode-card {
+      border: 1px solid var(--line2); border-radius: 11px; overflow: hidden; cursor: pointer;
+      background: var(--bg1); transition: 0.16s; display: flex; flex-direction: column;
+    }
+    .mode-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .mode-card.active {
+      border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 8px 24px rgba(245,158,11,0.16);
+    }
+    .mode-art { width: 100%; background: #0b1220; border-bottom: 1px solid var(--line); }
+    .mode-art svg { display: block; width: 100%; height: auto; }
+    .mode-body { padding: 10px 11px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .mode-body b { font-size: 12.8px; color: var(--ink); }
+    .mode-body small { font-size: 11px; color: var(--amber-soft); font-family: var(--mono); }
+    .mode-body p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+    .stage-wrap {
+      position: relative; border-radius: 11px; overflow: hidden; border: 1px solid var(--line2);
+      background: radial-gradient(circle at 50% 18%, #15223a 0%, #050a16 70%);
+    }
+    canvas#view3d { width: 100%; height: 500px; display: block; cursor: grab; touch-action: none; }
+    canvas#view3d:active { cursor: grabbing; }
+    .stage-hud {
+      position: absolute; top: 10px; left: 10px; right: 10px; display: flex;
+      justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap;
+    }
+    .hud-pill {
+      pointer-events: auto; font: 11px var(--mono); padding: 4px 9px; border-radius: 7px;
+      background: rgba(2,6,23,0.78); border: 1px solid var(--line2); color: var(--ink);
+    }
+    .svg-frame {
+      width: 100%; min-height: 440px; border: 1px solid var(--line2); border-radius: 10px;
+      background: #070d1a; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 8px;
+    }
+    .svg-frame svg { max-width: 100%; height: auto; border-radius: 6px; }
+    .alert {
+      padding: 8px 11px; border-radius: 8px; font-size: 12px; margin-bottom: 8px;
+      border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.1); color: #fde68a;
+    }
+    .alert.ok { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.1); color: #a7f3d0; }
+    .alert.bad { border-color: rgba(244,63,94,0.55); background: rgba(244,63,94,0.11); color: #fecdd3; }
+    .kpi {
+      background: var(--bg1); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+    }
+    .kpi small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi strong { font: 700 20px var(--mono); color: var(--ink); display: block; margin-top: 2px; }
+    .kpi span { font-size: 11px; color: var(--muted); }
+    .budget-bar {
+      height: 12px; border-radius: 999px; background: var(--bg0); border: 1px solid var(--line2);
+      overflow: hidden; margin: 8px 0;
+    }
+    .budget-fill { height: 100%; transition: width 0.25s ease; }
+    .tool-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tool-checks label {
+      display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 7px;
+      background: var(--bg1); border: 1px solid var(--line); font-size: 11.5px; cursor: pointer;
+    }
+    .seg-toggle { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; background: var(--bg0); }
+    .seg-toggle button {
+      border: none; background: transparent; color: var(--muted); padding: 6px 12px;
+      font: 600 11.5px var(--sans); cursor: pointer;
+    }
+    .seg-toggle button.active { background: rgba(245,158,11,0.16); color: var(--amber-soft); }
+    table.bom { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.bom th, table.bom td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    table.bom th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    table.bom td.num { text-align: right; font-family: var(--mono); }
+    details.faq {
+      border: 1px solid var(--line); border-radius: 9px; background: var(--bg1);
+      padding: 10px 13px; margin-bottom: 9px;
+    }
+    details.faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+    details.faq p { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; }
+    footer {
+      border-top: 1px solid var(--line); padding: 14px 18px; color: var(--muted); font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(2,6,23,0.85);
+    }
+    .lock-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg1);
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .lock-banner.locked { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.08); }
+    .li-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .li-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .li-row {
+      border: 1px solid var(--line2); border-radius: 9px; background: var(--bg1);
+      padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .li-top { display: grid; grid-template-columns: 1fr 112px 28px; gap: 6px; align-items: center; }
+    .li-bot { display: grid; grid-template-columns: 70px 66px 1fr auto; gap: 6px; align-items: center; }
+    .li-row input, .li-row select { padding: 5px 7px; font-size: 11.5px; }
+    .li-total { font: 700 12px var(--mono); color: var(--amber-soft); text-align: right; white-space: nowrap; }
+    .li-del {
+      appearance: none; width: 26px; height: 26px; padding: 0; border-radius: 6px;
+      border: 1px solid rgba(244,63,94,0.45); background: rgba(244,63,94,0.12);
+      color: #fda4af; font: 700 14px/1 var(--mono); cursor: pointer; display: grid; place-items: center;
+    }
+    .li-del:hover { background: rgba(244,63,94,0.28); color: #fff; }
+    .li-cat-badge {
+      display: inline-block; padding: 1px 6px; border-radius: 4px;
+      font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: 0.04em;
+      background: #172338; color: #93c5fd; border: 1px solid var(--line2); margin-left: 5px;
+    }
+    .li-cat-badge.travel { color: #fde68a; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); }
+    .li-cat-badge.labor { color: #c4b5fd; border-color: rgba(167,139,250,0.45); background: rgba(167,139,250,0.1); }
+    .li-cat-badge.overhead { color: #67e8f9; border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.1); }
+    .li-cat-badge.hardware { color: #a7f3d0; border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.1); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark">RF</div>
+        <div>
+          <h1>ReliefForge Studio <span class="tag">v1</span></h1>
+          <small>Parametric Slat, Waffle, Contour &amp; CNC Relief Workbench &middot; Powered by <a href="https://code-scaffold.com" target="_blank" rel="noopener">Code Scaffold</a></small>
+        </div>
+      </div>
+      <div class="brand-actions">
+        <div class="unit-switch" role="group" aria-label="Unit system">
+          <button id="unitMetricBtn" class="active" type="button">MM</button>
+          <button id="unitSaeBtn" type="button">SAE</button>
+        </div>
+        <select id="topCurrencySelect" class="util-select" aria-label="Currency"></select>
+        <span id="syncPill" class="sync-pill sandbox"><span class="dot"></span><span id="syncText">Standalone Sandbox</span></span>
+        <a id="altViewLink" class="btn ghost" href="./sandbox/" style="display:none">Standalone Sandbox</a>
+        <button id="copySpecBtn" class="btn" type="button">Copy project.fab.json</button>
+      </div>
+    </div>
+    <div id="specStrip" class="spec-strip"></div>
+    <nav class="tabs" role="tablist" aria-label="Studio sections">
+      <button class="tab-btn active" data-tab="setup" role="tab"><span class="idx">01</span>Workshop &amp; Setup<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="view3d" role="tab"><span class="idx">02</span>3D Studio<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="blueprint" role="tab"><span class="idx">03</span>Blueprint &amp; Cuts<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="bom" role="tab"><span class="idx">04</span>BOM &amp; Budget<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="faq" role="tab"><span class="idx">05</span>Shop Guide<span class="caret"></span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: WORKSHOP & SETUP -->
+    <section id="tab-setup" class="tab-pane active">
+      <div class="card" style="margin-bottom:16px">
+        <h2>
+          <span>Fabrication Mode Selection (Paired Visual Reference)</span>
+          <span class="muted">Click any mode to update 3D geometry, 2D blueprint, cut sheets &amp; BOM</span>
+        </h2>
+        <div id="modeGrid" class="mode-grid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2><span>First-Time Workshop &amp; Tool Inventory</span></h2>
+          <div id="lockBanner" class="lock-banner">
+            <div>
+              <strong id="lockLabel" style="font-size:12.5px">Inventory Unlocked</strong>
+              <div class="muted" style="font-size:11px">Lock to reuse your machine, blanks &amp; tools across projects.</div>
+            </div>
+            <div class="row">
+              <button id="toggleLockBtn" class="btn green" type="button">Lock Inventory</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Project Name</label>
+            <input id="projectName" type="text">
+          </div>
+          <div class="field">
+            <label>
+              <span>Primary Machine (Usable Work Area)</span>
+              <span class="row" style="gap:4px">
+                <button id="addCustomMachineBtn" class="btn sm amber" type="button">+ Custom</button>
+                <button id="deleteCustomMachineBtn" class="btn sm danger" type="button" style="display:none">Delete</button>
+              </span>
+            </label>
+            <select id="machineSelect"></select>
+            <div id="machineNote" class="muted" style="margin-top:4px"></div>
+          </div>
+
+          <div id="customMachinePanel" class="custom-machine-box" style="display:none">
+            <h4>
+              <span>Add Custom Machine</span>
+              <button id="cancelCustomMachineBtn" class="btn sm ghost" type="button">Close</button>
+            </h4>
+            <div class="row-2">
+              <div class="field">
+                <label>Machine Name</label>
+                <input id="cmName" type="text" placeholder="e.g. Shop 60W CO2">
+              </div>
+              <div class="field">
+                <label>Process Type</label>
+                <select id="cmProcess">
+                  <option value="laser_diode">Diode Laser</option>
+                  <option value="laser_co2" selected>CO2 Laser</option>
+                  <option value="cnc">CNC Router</option>
+                  <option value="fdm">3D Printer</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label><span>Bed Width (<span class="unit-lbl">mm</span>)</span></label>
+                <input id="cmBedX" type="number" step="0.1" min="1">
+              </div>
+              <div class="field">
+                <label><span>Bed Depth (<span class="unit-lbl">mm</span>)</span></label>
+                <input id="cmBedY" type="number" step="0.1" min="1">
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label><span>Max Cut / Z (<span class="unit-lbl">mm</span>)</span></label>
+                <input id="cmMaxCut" type="number" step="0.1" min="0">
+              </div>
+              <div class="field">
+                <label><span>Clamp Margin (<span class="unit-lbl">mm</span>)</span></label>
+                <input id="cmMargin" type="number" step="0.1" min="0">
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label id="cmKerfLabel"><span>Default Kerf (<span class="unit-lbl">mm</span>)</span></label>
+                <input id="cmKerfOrBit" type="number" step="0.005" min="0">
+              </div>
+              <div class="field">
+                <label>Export Format</label>
+                <select id="cmFormat">
+                  <option value="svg">SVG (LightBurn / Glowforge)</option>
+                  <option value="dxf">DXF (CNC CAM)</option>
+                  <option value="stl">STL (3D Printer)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:8px;font-size:11.5px">
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input id="cmPassthrough" type="checkbox"> Passthrough Slot</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input id="cmClearAcrylic" type="checkbox" checked> Cuts Clear Acrylic</label>
+            </div>
+            <button id="saveCustomMachineBtn" class="btn green" type="button" style="width:100%;justify-content:center">Save &amp; Select Custom Machine</button>
+          </div>
+
+          <div class="field">
+            <label>Stock Blank Size Preset (Often Smaller Than Bed!)</label>
+            <select id="blankPresetSelect"></select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label><span>Blank Width (<span class="unit-lbl">mm</span>)</span> <span class="val" id="blankXAlt"></span></label>
+              <input id="blankX" type="number" step="0.01" min="1">
+            </div>
+            <div class="field">
+              <label><span>Blank Height (<span class="unit-lbl">mm</span>)</span> <span class="val" id="blankYAlt"></span></label>
+              <input id="blankY" type="number" step="0.01" min="1">
+            </div>
+          </div>
+          <div class="field">
+            <label>Intended Material</label>
+            <select id="materialSelect"></select>
+            <div id="materialRangeNote" class="muted" style="margin-top:4px"></div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label><span>Caliper Thickness (<span class="unit-lbl">mm</span>)</span></label>
+              <input id="measuredThickness" type="number" step="0.005" min="0.02">
+            </div>
+            <div class="field">
+              <label id="kerfLabel">Laser Kerf (mm)</label>
+              <input id="kerfOrBit" type="number" step="0.001" min="0">
+            </div>
+          </div>
+          <h3>Companion Shop Tools</h3>
+          <div id="toolChecks" class="tool-checks"></div>
+          <div class="row" style="margin-top:12px">
+            <button id="exportProfileBtn" class="btn ghost" type="button">Export Profile JSON</button>
+            <label class="btn ghost" style="margin:0;cursor:pointer">Import Profile JSON<input id="importProfileInput" type="file" accept=".json" style="display:none"></label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <h2><span>Machine Bed vs. Stock Blank Envelope</span><span id="tileBadge" class="muted"></span></h2>
+            <div id="envelopeSvgWrap" class="svg-frame" style="min-height:290px"></div>
+            <div id="setupWarnings" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <h2><span>Active Material Rules &amp; Tiling Strategy</span></h2>
+            <div id="materialAdvice" class="grid-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3D STUDIO PREVIEW -->
+    <section id="tab-view3d" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h2><span>Parametric &amp; Studio Controls</span></h2>
+          <div class="field">
+            <label>Subject Preset</label>
+            <select id="subjectSelect">
+              <option value="radial_ripple">Radial Acoustic Ripple</option>
+              <option value="f1_aero_wake">F1 Aero Wake Silhouette</option>
+              <option value="parametric_dune">Parametric Wave Dunes</option>
+              <option value="topographic_ridge">Topographic Mountain Ridge</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Orientation</label>
+              <select id="orientationSelect">
+                <option value="vertical">Vertical Slats</option>
+                <option value="horizontal">Horizontal Slats</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Joinery Style</label>
+              <select id="joinerySelect">
+                <option value="slotted_backer">Slotted Backer</option>
+                <option value="comb_rails">Hidden Comb Rails</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Finish Preview</label>
+            <select id="finishSelect">
+              <option value="raw_birch_char">Raw Birch + Laser Char</option>
+              <option value="monochrome_matte">Monochromatic Matte Paint</option>
+              <option value="walnut_black">Walnut on Matte Black</option>
+              <option value="edge_lit_acrylic">Edge-Lit Cast Acrylic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Piece Width <span class="val" id="pieceWVal"></span></label>
+            <input id="pieceW" type="range" min="180" max="1200" step="10">
+          </div>
+          <div class="field">
+            <label>Piece Height <span class="val" id="pieceHVal"></span></label>
+            <input id="pieceH" type="range" min="140" max="760" step="10">
+          </div>
+          <div class="field">
+            <label>Slat / Layer Count <span class="val" id="slatCountVal"></span></label>
+            <input id="slatCount" type="range" min="14" max="80" step="1">
+          </div>
+          <div class="field">
+            <label>Min Spine Depth <span class="val" id="minSpineVal"></span></label>
+            <input id="minSpine" type="range" min="8" max="28" step="1">
+          </div>
+          <div class="field">
+            <label>Peak Relief Depth <span class="val" id="maxReliefVal"></span></label>
+            <input id="maxRelief" type="range" min="20" max="90" step="1">
+          </div>
+          <div class="field">
+            <label>Aero Wave Blend <span class="val" id="waveBlendVal"></span></label>
+            <input id="waveBlend" type="range" min="0" max="1" step="0.05">
+          </div>
+          <h3>Lighting &amp; Inspection</h3>
+          <div class="field">
+            <label>Exploded Assembly <span class="val" id="explodeVal"></span></label>
+            <input id="explodeSlider" type="range" min="0" max="1" step="0.02" value="0">
+          </div>
+          <div class="field">
+            <label>Raking Light Azimuth <span class="val" id="lightAzVal"></span></label>
+            <input id="lightAz" type="range" min="-75" max="75" step="1">
+          </div>
+          <div class="field">
+            <label>Raking Light Elevation <span class="val" id="lightElVal"></span></label>
+            <input id="lightEl" type="range" min="8" max="78" step="1">
+          </div>
+          <div class="row">
+            <button id="parallaxBtn" class="btn ghost" type="button">Walk-By Parallax: Off</button>
+            <button id="resetCamBtn" class="btn ghost" type="button">Reset Camera</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>Interactive 3D Raking-Light Studio</span><span id="modeTitleHud" class="muted"></span></h2>
+          <div class="stage-wrap">
+            <canvas id="view3d" width="960" height="500"></canvas>
+            <div class="stage-hud">
+              <div class="hud-pill">Drag to orbit &middot; Scroll to zoom</div>
+              <div id="readabilityHud" class="hud-pill"></div>
+            </div>
+          </div>
+          <div id="view3dAlerts" style="margin-top:10px"></div>
+          <div class="muted" style="margin-top:6px">
+            Tip: Run <code>python scripts/blender_preview.py --manifest build/manifest.json --out renders/</code> locally for ray-traced Cycles contact sheets &amp; macro char edge previews.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2D BLUEPRINT & CUT SHEETS -->
+    <section id="tab-blueprint" class="tab-pane">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <div class="seg-toggle">
+            <button id="btnBlueprintView" class="active" type="button">2D Engineering Blueprint</button>
+            <button id="btnSheetView" type="button">Nested Cut Sheets</button>
+          </div>
+          <div class="row" id="sheetControls" style="display:none">
+            <select id="sheetSelect" style="width:auto;min-width:210px"></select>
+            <button id="dlSvgBtn" class="btn" type="button">Download SVG</button>
+            <button id="dlDxfBtn" class="btn amber" type="button">Download DXF</button>
+          </div>
+          <div class="row" id="blueprintLegend">
+            <span class="spec-chip">Outer Cut <b style="color:#f8fafc">C00</b></span>
+            <span class="spec-chip">Score / ID <b style="color:#60a5fa">C01</b></span>
+            <span class="spec-chip">Inner Slot First <b style="color:#f87171">C02</b></span>
+          </div>
+        </div>
+        <div id="blueprintWrap" class="svg-frame" style="min-height:500px"></div>
+        <div id="blueprintAudit" class="grid-4" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BOM, BUDGET & ASSEMBLY -->
+    <section id="tab-bom" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h2><span>Pricing &amp; Budget Planner</span></h2>
+          <div class="field">
+            <label>Currency</label>
+            <select id="bomCurrencySelect"></select>
+          </div>
+          <h3>Primary Slat / Layer Stock</h3>
+          <div class="field">
+            <div class="seg-toggle" style="width:100%">
+              <button id="primModePiece" type="button" style="flex:1">Per Piece</button>
+              <button id="primModePack" type="button" style="flex:1" class="active">Per Pack (+ Qty)</button>
+            </div>
+          </div>
+          <div id="primPieceRow" class="field" style="display:none">
+            <label><span>Price per Single Blank (<span class="cur-sym">$</span>)</span></label>
+            <input id="primPiecePrice" type="number" step="0.01" min="0">
+          </div>
+          <div id="primPackRow" class="row-2">
+            <div class="field">
+              <label><span>Pack Price (<span class="cur-sym">$</span>)</span></label>
+              <input id="primPackPrice" type="number" step="0.01" min="0">
+            </div>
+            <div class="field">
+              <label>Qty per Pack</label>
+              <input id="primPackQty" type="number" step="1" min="1">
+            </div>
+          </div>
+
+          <h3>Backer Board Stock</h3>
+          <div class="field">
+            <label style="justify-content:flex-start;gap:8px;cursor:pointer">
+              <input id="backerSeparate" type="checkbox">
+              <span>Use separate material / pricing for backer sheets</span>
+            </label>
+          </div>
+          <div id="backerPriceBox" style="display:none">
+            <div class="field">
+              <label>Backer Material</label>
+              <select id="backerMatSelect"></select>
+            </div>
+            <div class="field">
+              <div class="seg-toggle" style="width:100%">
+                <button id="backModePiece" type="button" style="flex:1" class="active">Per Piece</button>
+                <button id="backModePack" type="button" style="flex:1">Per Pack (+ Qty)</button>
+              </div>
+            </div>
+            <div id="backPieceRow" class="field">
+              <label><span>Backer Price per Piece (<span class="cur-sym">$</span>)</span></label>
+              <input id="backPiecePrice" type="number" step="0.01" min="0">
+            </div>
+            <div id="backPackRow" class="row-2" style="display:none">
+              <div class="field">
+                <label><span>Backer Pack Price (<span class="cur-sym">$</span>)</span></label>
+                <input id="backPackPrice" type="number" step="0.01" min="0">
+              </div>
+              <div class="field">
+                <label>Backer Qty / Pack</label>
+                <input id="backPackQty" type="number" step="1" min="1">
+              </div>
+            </div>
+          </div>
+
+          <h3>Additional Line Items (Business &amp; Shop Costs)</h3>
+          <div class="li-presets">
+            <button class="btn sm ghost" type="button" data-li-preset="finish">+ Glue &amp; Finish</button>
+            <button class="btn sm ghost" type="button" data-li-preset="hardware">+ Hardware</button>
+            <button class="btn sm amber" type="button" data-li-preset="travel">+ Fuel / Distance</button>
+            <button class="btn sm ghost" type="button" data-li-preset="labor">+ Shop / Labor</button>
+            <button class="btn sm ghost" type="button" data-li-preset="overhead">+ Packaging / Ship</button>
+            <button class="btn sm green" type="button" data-li-preset="custom">+ Custom Item</button>
+          </div>
+          <div id="lineItemsEditor" class="li-list"></div>
+          <div class="field">
+            <label><span>Target Project Budget (<span class="cur-sym">$</span>)</span></label>
+            <input id="targetBudget" type="number" step="1" min="1">
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <h2><span>Cost Summary &amp; Budget Gauge</span><span id="budgetBadge" class="spec-chip"></span></h2>
+            <div class="grid-4">
+              <div class="kpi"><small>Out-of-Pocket</small><strong id="kpiOop">$0.00</strong><span>Full packs to buy</span></div>
+              <div class="kpi"><small>Prorated Used</small><strong id="kpiPro">$0.00</strong><span>Exact sheets consumed</span></div>
+              <div class="kpi"><small>Total Sheets</small><strong id="kpiSheets">0</strong><span id="kpiPacksSub"></span></div>
+              <div class="kpi"><small>Est. Weight</small><strong id="kpiWeight">0 kg</strong><span id="kpiWeightAlt"></span></div>
+            </div>
+            <div class="budget-bar"><div id="budgetFill" class="budget-fill"></div></div>
+            <div id="budgetCaption" class="muted"></div>
+            <div id="budgetHints" style="margin-top:10px"></div>
+            <table class="bom" style="margin-top:12px">
+              <thead><tr><th>Line Item</th><th>Basis</th><th style="text-align:right">Qty</th><th style="text-align:right">Prorated</th><th style="text-align:right">Out-of-Pocket</th><th style="width:30px"></th></tr></thead>
+              <tbody id="bomBody"></tbody>
+            </table>
+            <div class="row" style="margin-top:8px;justify-content:flex-end">
+              <button id="bomQuickAddBtn" class="btn sm green" type="button">+ Add Line Item</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2><span>Assembly Sequence &amp; Finishing Recipe</span></h2>
+            <div id="assemblyInfo" class="grid-even"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FAQ & SHOP GUIDE -->
+    <section id="tab-faq" class="tab-pane">
+      <div class="card">
+        <h2><span>Frequently Asked Questions &amp; Fabrication Rules</span></h2>
+        <details class="faq" open>
+          <summary>Why are Machine Bed Size and Stock Blank Size tracked separately?</summary>
+          <p>A laser bed might be 600 x 305 mm (23.6 x 12 in), while your project uses 12 x 12 in (304.8 x 304.8 mm) blanks from a multi-pack. ReliefForge always nests parts inside <code>min(usable_bed, stock_blank) - 2 x clamp_margin</code> and draws both rectangles on every cut sheet so nothing ever clips off the wood.</p>
+        </details>
+        <details class="faq">
+          <summary>How do I switch between Metric (mm/kg/m) and SAE (in/lb/ft)?</summary>
+          <p>Use the <b>MM / SAE</b> switch in the top header. Every dimension, slider readout, blueprint annotation, weight, and cut length updates immediately, while internal geometry and SVG/DXF cut coordinates stay canonical millimeters so laser and CNC software scale accurately.</p>
+        </details>
+        <details class="faq">
+          <summary>Can I add my own custom laser cutter or CNC router?</summary>
+          <p>Yes. Click <b>+ Custom</b> beside the Machine dropdown in Tab 01 to define your exact usable bed width/depth, Z/max cut limit, clamp margin, default kerf or endmill diameter, export format, and acrylic/passthrough flags. Custom machines save directly inside <code>project.fab.json</code>, <code>workshop.profile.json</code>, and browser <code>localStorage</code> when locked.</p>
+        </details>
+        <details class="faq">
+          <summary>How does Cut #0 (Kerf &amp; Fit Calibration Coupon) save money?</summary>
+          <p>Nominal "3 mm" Baltic birch regularly measures anywhere from 2.80 to 3.15 mm (0.110 to 0.124 in), and kerf shifts with lens focus and humidity. Cut Sheet 00 takes under 60 seconds on a scrap corner and gives you 9 slots from -0.20 to +0.20 mm. Plug the winning press-fit offset into Setup before cutting Sheets 01..N.</p>
+        </details>
+        <details class="faq">
+          <summary>How do Price per Pack and Prorated Cost help with budget decisions?</summary>
+          <p>Buying 10-packs of 12 x 12 birch creates step-function spending: going from 11 sheets down to 10 sheets eliminates an entire pack. The BOM supports popular currencies (USD default, CAD, EUR, GBP, AUD, NZD, MXN, CHF, JPY, SEK) and tracks both <b>Out-of-Pocket Total</b> (checkout spend including spare blanks) and <b>Prorated Cost</b> (exact material inside the piece).</p>
+        </details>
+        <details class="faq">
+          <summary>When should I choose Slotted Backer vs. Hidden Rear Comb Rails?</summary>
+          <p><b>Slotted Backer</b> gives effortless dead-straight tab-and-slot alignment and works best when the piece fits on one blank (or cleanly tiled puzzle plates). <b>Hidden Rear Comb Rails</b> cut sheet consumption significantly, stay invisible behind the minimum spine depth, and scale effortlessly past any single laser bed.</p>
+        </details>
+        <details class="faq">
+          <summary>What changes automatically when I switch from a Laser to a CNC Router?</summary>
+          <p>CNC routers cannot cut razor-sharp square inner corners because round endmills leave fillets. ReliefForge automatically switches to DXF export, adds circular <b>dogbone corner reliefs</b> sized to your bit diameter on every internal mortise slot/notch, and enforces larger clamp margins.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>ReliefForge Studio &middot; Part of the <a href="https://code-scaffold.com" target="_blank" rel="noopener">Code Scaffold</a> Skills Library</span>
+    <span>Zero-backend static CDN compatible &middot; Local live auto-refresh via <code>studio_server.py</code></span>
+  </footer>
+
+  <script>
+    const IS_STATIC_SANDBOX = false;
+    const EMBEDDED_PROFILES = {"schemaVersion":"1","updated":"2026-12-20","units":"mm","currencies":[{"code":"USD","symbol":"$","label":"US Dollar","decimals":2},{"code":"CAD","symbol":"CA$","label":"Canadian Dollar","decimals":2},{"code":"EUR","symbol":"€","label":"Euro","decimals":2},{"code":"GBP","symbol":"£","label":"British Pound","decimals":2},{"code":"AUD","symbol":"A$","label":"Australian Dollar","decimals":2},{"code":"NZD","symbol":"NZ$","label":"New Zealand Dollar","decimals":2},{"code":"MXN","symbol":"MX$","label":"Mexican Peso","decimals":2},{"code":"CHF","symbol":"CHF ","label":"Swiss Franc","decimals":2},{"code":"JPY","symbol":"¥","label":"Japanese Yen","decimals":0},{"code":"SEK","symbol":"kr ","label":"Swedish Krona","decimals":2}],"machines":[{"id":"xtool-s1-40w","name":"xTool S1 (40W Diode)","vendor":"xTool","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":498,"bed_y_mm":319,"z_mm":125,"clamp_margin_mm":5,"passthrough":true,"default_kerf_mm":0.14,"default_bit_mm":0,"max_cut_wood_mm":18,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":420,"notes":"Usable enclosed bed 498x319 mm. Optional conveyor feeder extends length. 455 nm blue diode cannot cut clear or white acrylic."},{"id":"xtool-s1-20w","name":"xTool S1 (20W Diode)","vendor":"xTool","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":498,"bed_y_mm":319,"z_mm":125,"clamp_margin_mm":5,"passthrough":true,"default_kerf_mm":0.12,"default_bit_mm":0,"max_cut_wood_mm":10,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":300,"notes":"Single-pass clean cuts on 3 mm basswood/birch; multi-pass recommended for 6 mm."},{"id":"xtool-m1-ultra","name":"xTool M1 Ultra (20W Diode)","vendor":"xTool","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":300,"bed_y_mm":300,"z_mm":125,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.12,"default_bit_mm":0,"max_cut_wood_mm":10,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":280,"notes":"Compact 300x300 mm craft bed. Keep 12x12 in blanks trimmed to 295 mm max or clip to usable area."},{"id":"xtool-d1-pro-20w","name":"xTool D1 Pro (20W Diode)","vendor":"xTool","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":430,"bed_y_mm":390,"z_mm":50,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.12,"default_bit_mm":0,"max_cut_wood_mm":10,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":300,"notes":"Open gantry frame 430x390 mm. Add honeycomb tray and enclosure for fume extraction."},{"id":"glowforge-aura","name":"Glowforge Aura (6W Diode)","vendor":"Glowforge","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":305,"bed_y_mm":305,"z_mm":50,"clamp_margin_mm":5,"passthrough":true,"default_kerf_mm":0.12,"default_bit_mm":0,"max_cut_wood_mm":3.5,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"glowforge","speed_mm_min":160,"notes":"12x12 in usable bed. Export SVG at 96 DPI with explicit mm viewBox. Best on 3 mm basswood."},{"id":"creality-falcon2-40w","name":"Creality Falcon2 (40W Diode)","vendor":"Creality","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":400,"bed_y_mm":415,"z_mm":55,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.15,"default_bit_mm":0,"max_cut_wood_mm":20,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":420,"notes":"Switchable 22W/40W beam profile. Air assist recommended for clean slat front edges."},{"id":"ortur-lm3-20w","name":"Ortur Laser Master 3 (20W)","vendor":"Ortur","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":400,"bed_y_mm":400,"z_mm":60,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.12,"default_bit_mm":0,"max_cut_wood_mm":10,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":300,"notes":"Open-frame 400x400 mm gantry. Confirm optical focus before cutting multi-sheet runs."},{"id":"atomstack-a40-pro","name":"Atomstack A40 Pro (40W Diode)","vendor":"Atomstack","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":400,"bed_y_mm":400,"z_mm":50,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.15,"default_bit_mm":0,"max_cut_wood_mm":18,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":400,"notes":"400x400 mm usable area. Standard LightBurn color layer order cuts inner slots first."},{"id":"wecreat-vision-40w","name":"WeCreat Vision (40W Diode)","vendor":"WeCreat","category":"Diode & Desktop Lasers","process":"laser_diode","bed_x_mm":420,"bed_y_mm":290,"z_mm":140,"clamp_margin_mm":5,"passthrough":true,"default_kerf_mm":0.14,"default_bit_mm":0,"max_cut_wood_mm":15,"cuts_clear_acrylic":false,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":380,"notes":"Enclosed desktop auto-lift chassis, 420x290 mm usable area."},{"id":"gweike-cloud-pro","name":"Gweike Cloud Pro (50W CO2)","vendor":"Gweike","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":510,"bed_y_mm":300,"z_mm":51,"clamp_margin_mm":5,"passthrough":false,"default_kerf_mm":0.16,"default_bit_mm":0,"max_cut_wood_mm":12,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":750,"notes":"Desktop 50W CO2 glass tube. Cuts clear acrylic cleanly with polished edges."},{"id":"xtool-p2s-55w","name":"xTool P2 / P2S (55W CO2)","vendor":"xTool","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":600,"bed_y_mm":305,"z_mm":71,"clamp_margin_mm":5,"passthrough":true,"default_kerf_mm":0.16,"default_bit_mm":0,"max_cut_wood_mm":18,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":900,"notes":"Usable bed 600x305 mm (approx 23.6x12 in). Built-in passthrough slot and conveyor option."},{"id":"glowforge-plus-40w","name":"Glowforge Plus (40W CO2)","vendor":"Glowforge","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":495,"bed_y_mm":279,"z_mm":50,"clamp_margin_mm":5,"passthrough":false,"default_kerf_mm":0.17,"default_bit_mm":0,"max_cut_wood_mm":10,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"glowforge","speed_mm_min":600,"notes":"Printable area ~19.5x11 in (495x279 mm) even though 20x12 blanks physically fit."},{"id":"glowforge-pro-45w","name":"Glowforge Pro (45W CO2)","vendor":"Glowforge","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":495,"bed_y_mm":279,"z_mm":50,"clamp_margin_mm":5,"passthrough":true,"default_kerf_mm":0.17,"default_bit_mm":0,"max_cut_wood_mm":12,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"glowforge","speed_mm_min":680,"notes":"Includes 20 in front-to-back passthrough slot (6.35 mm max height). Requires 96 DPI SVG."},{"id":"omtech-k40","name":"OMTech K40+ (40W CO2)","vendor":"OMTech","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":300,"bed_y_mm":200,"z_mm":50,"clamp_margin_mm":5,"passthrough":false,"default_kerf_mm":0.16,"default_bit_mm":0,"max_cut_wood_mm":6,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":520,"notes":"Compact 300x200 mm desktop CO2. Auto-tiles larger wall pieces onto modular backer plates."},{"id":"omtech-50w","name":"OMTech 50W (500x300 CO2)","vendor":"OMTech","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":500,"bed_y_mm":300,"z_mm":200,"clamp_margin_mm":6,"passthrough":true,"default_kerf_mm":0.18,"default_bit_mm":0,"max_cut_wood_mm":10,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":850,"notes":"Classic 20x12 cabinet CO2 with Ruida controller and pass-through doors."},{"id":"omtech-60w-af2028","name":"OMTech 60W AF2028 (700x500 CO2)","vendor":"OMTech","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":700,"bed_y_mm":500,"z_mm":200,"clamp_margin_mm":8,"passthrough":true,"default_kerf_mm":0.18,"default_bit_mm":0,"max_cut_wood_mm":12,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1050,"notes":"Shop-scale 20x28 in bed ideal for full-width slat reliefs and minimal tiling."},{"id":"omtech-80w-af2435","name":"OMTech 80W AF2435 (900x600 CO2)","vendor":"OMTech","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":900,"bed_y_mm":600,"z_mm":220,"clamp_margin_mm":8,"passthrough":true,"default_kerf_mm":0.2,"default_bit_mm":0,"max_cut_wood_mm":18,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1250,"notes":"Large 24x35 in cabinet bed. Easily cuts 6 mm MDF and birch sheets fast."},{"id":"thunder-bolt","name":"Thunder Bolt (30W RF CO2)","vendor":"Thunder Laser","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":508,"bed_y_mm":305,"z_mm":120,"clamp_margin_mm":5,"passthrough":false,"default_kerf_mm":0.13,"default_bit_mm":0,"max_cut_wood_mm":9,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":950,"notes":"Fine-spot RF metal tube produces crisp tight kerf (~0.13 mm) on delicate slats."},{"id":"thunder-nova-24","name":"Thunder Nova 24 (60W CO2)","vendor":"Thunder Laser","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":600,"bed_y_mm":400,"z_mm":200,"clamp_margin_mm":6,"passthrough":true,"default_kerf_mm":0.16,"default_bit_mm":0,"max_cut_wood_mm":12,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1200,"notes":"Workhorse 600x400 mm LightBurn-native CO2 bed."},{"id":"thunder-nova-35","name":"Thunder Nova 35 (80W CO2)","vendor":"Thunder Laser","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":900,"bed_y_mm":600,"z_mm":230,"clamp_margin_mm":8,"passthrough":true,"default_kerf_mm":0.18,"default_bit_mm":0,"max_cut_wood_mm":18,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1400,"notes":"Production 900x600 mm CO2 with high-flow air assist for low-char edges."},{"id":"epilog-fusion-edge-12","name":"Epilog Fusion Edge 12 (CO2)","vendor":"Epilog","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":610,"bed_y_mm":305,"z_mm":178,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.14,"default_bit_mm":0,"max_cut_wood_mm":12,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1350,"notes":"24x12 in precision RF CO2 bed."},{"id":"epilog-fusion-edge-24","name":"Epilog Fusion Edge 24 (CO2)","vendor":"Epilog","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":610,"bed_y_mm":610,"z_mm":254,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.14,"default_bit_mm":0,"max_cut_wood_mm":12,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1350,"notes":"24x24 in gallery-grade engraving and cutting bed."},{"id":"epilog-fusion-edge-36","name":"Epilog Fusion Edge 36 (CO2)","vendor":"Epilog","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":914,"bed_y_mm":610,"z_mm":254,"clamp_margin_mm":8,"passthrough":false,"default_kerf_mm":0.16,"default_bit_mm":0,"max_cut_wood_mm":16,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1500,"notes":"36x24 in full wall-piece single-bed capacity."},{"id":"trotec-speedy-300","name":"Trotec Speedy 300 (60W CO2)","vendor":"Trotec","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":726,"bed_y_mm":432,"z_mm":200,"clamp_margin_mm":6,"passthrough":false,"default_kerf_mm":0.14,"default_bit_mm":0,"max_cut_wood_mm":12,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1550,"notes":"High-speed sealed ceramic CO2; 726x432 mm usable bed."},{"id":"boss-ls-1630","name":"Boss LS-1630 (65W CO2)","vendor":"Boss Laser","category":"CO2 & Shop Lasers","process":"laser_co2","bed_x_mm":762,"bed_y_mm":406,"z_mm":215,"clamp_margin_mm":6,"passthrough":true,"default_kerf_mm":0.18,"default_bit_mm":0,"max_cut_wood_mm":15,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1100,"notes":"16x30 in workbed with four-way pass-through capability."},{"id":"shapeoko-5-pro-4x2","name":"Shapeoko 5 Pro 4x2 (CNC)","vendor":"Carbide 3D","category":"CNC Routers","process":"cnc","bed_x_mm":1237,"bed_y_mm":623,"z_mm":102,"clamp_margin_mm":18,"passthrough":true,"default_kerf_mm":0,"default_bit_mm":3.175,"max_cut_wood_mm":45,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":1800,"notes":"48.7x24.53 in ball-screw bed. Automatically injects dogbone corner reliefs for 1/8 in endmills."},{"id":"shapeoko-5-pro-4x4","name":"Shapeoko 5 Pro 4x4 (CNC)","vendor":"Carbide 3D","category":"CNC Routers","process":"cnc","bed_x_mm":1237,"bed_y_mm":1237,"z_mm":102,"clamp_margin_mm":18,"passthrough":true,"default_kerf_mm":0,"default_bit_mm":6.35,"max_cut_wood_mm":45,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":2200,"notes":"48.7x48.7 in bed; handles full 4x4 half-sheets and tiled 4x8 panels."},{"id":"onefinity-woodworker","name":"Onefinity Woodworker (CNC)","vendor":"Onefinity","category":"CNC Routers","process":"cnc","bed_x_mm":816,"bed_y_mm":816,"z_mm":133,"clamp_margin_mm":18,"passthrough":true,"default_kerf_mm":0,"default_bit_mm":3.175,"max_cut_wood_mm":50,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":1800,"notes":"Approx 32x32 in rigid rail cutting area. Ideal for 2.5D bas-reliefs and thick birch slats."},{"id":"onefinity-journeyman","name":"Onefinity Journeyman (CNC)","vendor":"Onefinity","category":"CNC Routers","process":"cnc","bed_x_mm":1225,"bed_y_mm":819,"z_mm":160,"clamp_margin_mm":18,"passthrough":true,"default_kerf_mm":0,"default_bit_mm":6.35,"max_cut_wood_mm":55,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":2100,"notes":"48.25x32.25 in bed. Zero-char carved hardwood wall art and interlocking waffle sculptures."},{"id":"onefinity-foreman","name":"Onefinity Foreman (CNC)","vendor":"Onefinity","category":"CNC Routers","process":"cnc","bed_x_mm":1225,"bed_y_mm":1225,"z_mm":160,"clamp_margin_mm":18,"passthrough":true,"default_kerf_mm":0,"default_bit_mm":6.35,"max_cut_wood_mm":55,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":2400,"notes":"Full 4x4 ft architectural relief capacity with Z-20 clearance."},{"id":"x-carve-1000","name":"Inventables X-Carve 1000mm (CNC)","vendor":"Inventables","category":"CNC Routers","process":"cnc","bed_x_mm":750,"bed_y_mm":750,"z_mm":65,"clamp_margin_mm":18,"passthrough":false,"default_kerf_mm":0,"default_bit_mm":3.175,"max_cut_wood_mm":25,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":1400,"notes":"750x750 mm hobby CNC work envelope. Use tabs on thin slats to prevent chatter."},{"id":"longmill-mk2-30x30","name":"LongMill MK2 30x30 (CNC)","vendor":"Sienci Labs","category":"CNC Routers","process":"cnc","bed_x_mm":762,"bed_y_mm":762,"z_mm":114,"clamp_margin_mm":18,"passthrough":true,"default_kerf_mm":0,"default_bit_mm":3.175,"max_cut_wood_mm":38,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":1700,"notes":"30x30 in lead-screw router. Great for both 2D slotted ribs and 3D carved panels."},{"id":"genmitsu-4040-pro","name":"Genmitsu 4040-PRO (CNC)","vendor":"SainSmart","category":"CNC Routers","process":"cnc","bed_x_mm":400,"bed_y_mm":400,"z_mm":78,"clamp_margin_mm":14,"passthrough":false,"default_kerf_mm":0,"default_bit_mm":3.175,"max_cut_wood_mm":20,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":1000,"notes":"Compact desktop 400x400 mm CNC. Auto-tiles multi-panel reliefs."},{"id":"carvera-desktop","name":"Makera Carvera Desktop (CNC)","vendor":"Makera","category":"CNC Routers","process":"cnc","bed_x_mm":360,"bed_y_mm":240,"z_mm":130,"clamp_margin_mm":10,"passthrough":false,"default_kerf_mm":0,"default_bit_mm":3.175,"max_cut_wood_mm":25,"cuts_clear_acrylic":true,"export_format":"dxf","svg_dpi":96,"layer_palette":"cnc_cam","speed_mm_min":1100,"notes":"Enclosed ATC desktop CNC ideal for precision small-scale reliefs and aluminum accents."},{"id":"shaper-origin","name":"Shaper Origin (Handheld CNC)","vendor":"Shaper","category":"CNC Routers","process":"cnc","bed_x_mm":3000,"bed_y_mm":1500,"z_mm":43,"clamp_margin_mm":20,"passthrough":true,"default_kerf_mm":0,"default_bit_mm":6.35,"max_cut_wood_mm":38,"cuts_clear_acrylic":true,"export_format":"svg","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1500,"notes":"Handheld optical-tracking router with effectively full-sheet 4x8 capacity via domino tape."},{"id":"bambu-p1s-x1c","name":"Bambu Lab P1S / X1C / A1 (3D Printer)","vendor":"Bambu Lab","category":"Companion 3D Printers","process":"fdm","bed_x_mm":256,"bed_y_mm":256,"z_mm":256,"clamp_margin_mm":4,"passthrough":false,"default_kerf_mm":0.2,"default_bit_mm":0,"max_cut_wood_mm":0,"cuts_clear_acrylic":false,"export_format":"stl","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1200,"notes":"Companion printer for modular slat tiles, glue-up alignment jigs, and hidden wall cleats."},{"id":"prusa-mk4s","name":"Prusa MK4S (3D Printer)","vendor":"Prusa","category":"Companion 3D Printers","process":"fdm","bed_x_mm":250,"bed_y_mm":210,"z_mm":220,"clamp_margin_mm":4,"passthrough":false,"default_kerf_mm":0.2,"default_bit_mm":0,"max_cut_wood_mm":0,"cuts_clear_acrylic":false,"export_format":"stl","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1100,"notes":"Companion printer for custom mounting brackets, corner jigs, and miniature scale maquettes."},{"id":"voron-24-350","name":"Voron 2.4 350 (3D Printer)","vendor":"Voron","category":"Companion 3D Printers","process":"fdm","bed_x_mm":350,"bed_y_mm":350,"z_mm":350,"clamp_margin_mm":5,"passthrough":false,"default_kerf_mm":0.2,"default_bit_mm":0,"max_cut_wood_mm":0,"cuts_clear_acrylic":false,"export_format":"stl","svg_dpi":96,"layer_palette":"lightburn","speed_mm_min":1300,"notes":"Large 350x350 mm CoreXY build plate for tiled sculptural panels and wide assembly jigs."}],"companion_tools":[{"id":"digital_calipers","label":"Digital Calipers","benefit":"Measures real stock thickness before cutting mortises."},{"id":"table_saw","label":"Table Saw / Miter Saw","benefit":"Builds hardwood perimeter frames & mitered shadow boxes."},{"id":"track_saw","label":"Track Saw","benefit":"Breaks down full 4x8 ft plywood/MDF sheets into blank sizes."},{"id":"router_table","label":"Plunge Router / Table","benefit":"Cuts clean keyhole hanger slots and rabbeted frames."},{"id":"orbital_sander","label":"Orbital / Detail Sander","benefit":"Removes laser char quickly before primer & matte paint."},{"id":"hvlp_sprayer","label":"HVLP / Spray Booth","benefit":"Even monochromatic gallery coatings between deep fins."},{"id":"bar_clamps","label":"Bar / Corner Clamps","benefit":"Holds multi-blank tiled backers dead flat during glue-up."}],"blank_presets":[{"id":"12x12in","label":"12 x 12 in (304.8 x 304.8 mm)","x_mm":304.8,"y_mm":304.8},{"id":"12x20in","label":"12 x 20 in (304.8 x 508.0 mm)","x_mm":304.8,"y_mm":508},{"id":"12x24in","label":"12 x 24 in (304.8 x 609.6 mm)","x_mm":304.8,"y_mm":609.6},{"id":"24x24in","label":"24 x 24 in (609.6 x 609.6 mm)","x_mm":609.6,"y_mm":609.6},{"id":"24x48in","label":"24 x 48 in (609.6 x 1219.2 mm)","x_mm":609.6,"y_mm":1219.2},{"id":"300x300mm","label":"300 x 300 mm","x_mm":300,"y_mm":300},{"id":"600x400mm","label":"600 x 400 mm","x_mm":600,"y_mm":400},{"id":"custom","label":"Custom Blank Size","x_mm":304.8,"y_mm":304.8}],"materials":[{"id":"baltic_birch_3mm","label":"Baltic Birch Plywood (3 mm / 1/8 in)","nominal_mm":3,"measured_range_mm":"2.80 - 3.15","density_kg_m3":680,"has_grain":true,"diode_safe":true,"char_profile":"Medium amber-dark front char. Reads as intentional crisp line art or sands cleanly in seconds.","finish_recipe":"Wipe edges with isopropyl or sand faces 220-grit, seal with sanding sealer, topcoat matte lacquer or oil.","tiling_recommendation":"Align long grain along slat spine. Use dovetail puzzle tabs across backer seams.","default_pricing":{"mode":"pack","piece_price":3.25,"pack_price":24.99,"pack_qty":10}},{"id":"baltic_birch_6mm","label":"Baltic Birch Plywood (6 mm / 1/4 in)","nominal_mm":6,"measured_range_mm":"5.30 - 6.10","density_kg_m3":680,"has_grain":true,"diode_safe":true,"char_profile":"Bold dark rim; ideal for architectural gallery wall pieces at wider slat pitches.","finish_recipe":"Light 180-grit edge pass; finish clear matte urethane or stain walnut before final assembly.","tiling_recommendation":"High rigidity allows hidden notched comb rails spanning up to 900 mm with minimal sag.","default_pricing":{"mode":"pack","piece_price":6.5,"pack_price":34.99,"pack_qty":6}},{"id":"basswood_3mm","label":"Basswood Craft Sheet (3 mm / 1/8 in)","nominal_mm":3,"measured_range_mm":"2.85 - 3.08","density_kg_m3":420,"has_grain":true,"diode_safe":true,"char_profile":"Light golden char; ultra-clean cutting on low-wattage diode lasers (6W-20W).","finish_recipe":"Very lightweight. Great for rapid test builds, raw Scandinavian tones, or matte spray priming.","tiling_recommendation":"Soft core compresses well in press-fit mortises; dial kerf offset 0.02 mm tighter.","default_pricing":{"mode":"pack","piece_price":2.4,"pack_price":22.99,"pack_qty":12}},{"id":"mdf_3mm","label":"MDF Sheet (3 mm / 1/8 in)","nominal_mm":3,"measured_range_mm":"2.95 - 3.25","density_kg_m3":740,"has_grain":false,"diode_safe":true,"char_profile":"Powdery dark soot on front edges. Must wipe or prime before monochrome painting.","finish_recipe":"Zero grain weakness. Spray two light coats of shellac/high-build primer, 320-grit, then matte gallery paint.","tiling_recommendation":"Isotropic (no grain limit) lets curve nesting flip slats any angle for maximum yield.","default_pricing":{"mode":"pack","piece_price":2.15,"pack_price":19.99,"pack_qty":12}},{"id":"mdf_6mm","label":"MDF Sheet (6 mm / 1/4 in)","nominal_mm":6,"measured_range_mm":"5.90 - 6.35","density_kg_m3":740,"has_grain":false,"diode_safe":true,"char_profile":"Heavy soot on laser; crisp fuzz-free edges on CNC routers.","finish_recipe":"Heavy per sq ft: plan French cleat wall mount. Seal edges thoroughly prior to water-based paint.","tiling_recommendation":"Preferred for painted plaster-look reliefs and CNC 2.5D bas-relief carving.","default_pricing":{"mode":"piece","piece_price":5.95,"pack_price":32,"pack_qty":6}},{"id":"walnut_ply_3mm","label":"Walnut Veneer Plywood (3 mm)","nominal_mm":3,"measured_range_mm":"2.90 - 3.20","density_kg_m3":660,"has_grain":true,"diode_safe":true,"char_profile":"Dark edge char blends naturally into walnut veneer for a luxury architectural look.","finish_recipe":"Apply painter tape masking before laser cutting to stop smoke haloing; oil with hardwax.","tiling_recommendation":"Orient grain vertically across full piece to keep shadow shifts consistent.","default_pricing":{"mode":"pack","piece_price":7.8,"pack_price":39.99,"pack_qty":6}},{"id":"cast_acrylic_3mm","label":"Cast Acrylic (3 mm / 1/8 in)","nominal_mm":3,"measured_range_mm":"2.70 - 3.30","density_kg_m3":1190,"has_grain":false,"diode_safe":false,"char_profile":"CO2 laser leaves flame-polished clear edges ideal for rear LED edge-lit light pipes.","finish_recipe":"Keep protective paper film on during cuts. Note: cast acrylic tolerance varies up to +-0.3 mm.","tiling_recommendation":"Requires Cut #0 kerf test coupon on the exact sheet batch. Add rear LED channel slot.","default_pricing":{"mode":"pack","piece_price":6.2,"pack_price":29.99,"pack_qty":6}},{"id":"acoustic_felt_9mm","label":"PET Acoustic Felt (9 mm)","nominal_mm":9,"measured_range_mm":"8.60 - 9.40","density_kg_m3":210,"has_grain":false,"diode_safe":true,"char_profile":"Clean sealed edge on CO2; keep diode power low and air assist high to prevent melting.","finish_recipe":"Ultra-lightweight sound-absorbing slats; pair with birch or matte-black backer.","tiling_recommendation":"Friction-fit slots require +0.3 mm tighter interference fit due to felt compression.","default_pricing":{"mode":"piece","piece_price":9.5,"pack_price":49,"pack_qty":6}}],"fabrication_modes":[{"id":"slat_1d","name":"1D Parallel Slat / Lamella Relief","short":"Flagship ribbed wall art","description":"Evenly spaced vertical, horizontal, or radial thin fins mounted perpendicular to a slotted backer or hidden rear comb rails. Overhead grazing light casts dramatic deep shadows that shift as you walk past.","best_for":"F1 aero silhouettes, abstract wave walls, portraits, architectural lobbies","processes":["laser_diode","laser_co2","cnc"],"asset":"assets/modes/mode-1d-slat.svg"},{"id":"waffle_2d","name":"2D Interlocking Waffle Sculpture","short":"Orthogonal X + Y lattice","description":"Cross-lapped horizontal and vertical notched ribs lock together into a rigid egg-crate 3D form. Captures full omnidirectional curvature with crisp geometric rhythm.","best_for":"3D busts, helmets, sculptural car bodies, organic freeform domes","processes":["laser_diode","laser_co2","cnc"],"asset":"assets/modes/mode-2d-waffle.svg"},{"id":"contour_z","name":"Z-Stacked Topographic Relief","short":"Stepped laminated layers","description":"Horizontal contour slices laminated front-to-back with alignment dowel holes. Produces unmistakable elevation rings suited to maps, race circuits, and shadow boxes.","best_for":"F1 tracks, mountain ranges, bathymetry, multi-color layered artwork","processes":["laser_diode","laser_co2","cnc","fdm"],"asset":"assets/modes/mode-z-contour.svg"},{"id":"cnc_relief","name":"CNC 2.5D / 3D Fluted Relief","short":"Continuous carved surface","description":"Direct toolpath depth-map carving across thick hardwood or MDF blanks using roughing and ball-nose finishing passes. Zero glue-up seams and smooth continuous surface transitions.","best_for":"Carved acoustic fluted panels, walnut bas-relief plaques, sculptural doors","processes":["cnc","fdm"],"asset":"assets/modes/mode-cnc-relief.svg"}]};
+    const MODE_SVGS = {"slat_1d":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"1D Parallel Slat Lamella Relief\">\n  <defs>\n    <linearGradient id=\"bg1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#0b1220\"/>\n      <stop offset=\"100%\" stop-color=\"#0f1b2e\"/>\n    <\/linearGradient>\n    <linearGradient id=\"ribLight\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#fbbf24\"/>\n      <stop offset=\"45%\" stop-color=\"#d97706\"/>\n      <stop offset=\"100%\" stop-color=\"#78350f\"/>\n    <\/linearGradient>\n    <linearGradient id=\"ribSide\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0%\" stop-color=\"#1e293b\"/>\n      <stop offset=\"100%\" stop-color=\"#0f172a\"/>\n    <\/linearGradient>\n    <linearGradient id=\"edgeGlow\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#fef3c7\"/>\n      <stop offset=\"100%\" stop-color=\"#f59e0b\"/>\n    <\/linearGradient>\n  <\/defs>\n  <rect width=\"360\" height=\"220\" rx=\"12\" fill=\"url(#bg1)\"/>\n  <g opacity=\"0.16\" stroke=\"#22d3ee\" stroke-width=\"0.6\">\n    <path d=\"M20 40H340M20 80H340M20 120H340M20 160H340M60 20V200M120 20V200M180 20V200M240 20V200M300 20V200\"/>\n  <\/g>\n  <polygon points=\"56,162 296,192 310,48 70,22\" fill=\"#09111f\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <g stroke=\"#22d3ee\" stroke-opacity=\"0.3\" stroke-width=\"1\" stroke-dasharray=\"3 3\">\n    <line x1=\"65\" y1=\"68\" x2=\"304\" y2=\"96\"/>\n    <line x1=\"60\" y1=\"126\" x2=\"299\" y2=\"154\"/>\n  <\/g>\n  <g>\n    <path d=\"M74 30 L80 31 L84 156 L78 155 Q92 108 74 30 Z\" fill=\"url(#ribSide)\" stroke=\"#475569\" stroke-width=\"0.7\"/>\n    <path d=\"M90 32 L96 33 L100 158 L94 157 Q112 102 90 32 Z\" fill=\"url(#ribLight)\" stroke=\"#fef3c7\" stroke-width=\"0.8\"/>\n    <path d=\"M107 34 L113 35 L117 160 L111 159 Q136 96 107 34 Z\" fill=\"url(#ribLight)\" stroke=\"#fef3c7\" stroke-width=\"0.9\"/>\n    <path d=\"M124 36 L130 37 L134 162 L128 161 Q160 91 124 36 Z\" fill=\"url(#ribLight)\" stroke=\"url(#edgeGlow)\" stroke-width=\"1\"/>\n    <path d=\"M141 38 L147 39 L151 164 L145 163 Q186 88 141 38 Z\" fill=\"url(#ribLight)\" stroke=\"url(#edgeGlow)\" stroke-width=\"1\"/>\n    <path d=\"M158 40 L164 41 L168 166 L162 165 Q214 96 158 40 Z\" fill=\"url(#ribLight)\" stroke=\"url(#edgeGlow)\" stroke-width=\"1.1\"/>\n    <path d=\"M175 42 L181 43 L185 168 L179 167 Q232 104 175 42 Z\" fill=\"url(#ribLight)\" stroke=\"url(#edgeGlow)\" stroke-width=\"1.1\"/>\n    <path d=\"M192 44 L198 45 L202 170 L196 169 Q248 112 192 44 Z\" fill=\"url(#ribLight)\" stroke=\"url(#edgeGlow)\" stroke-width=\"1.1\"/>\n    <path d=\"M209 46 L215 47 L219 172 L213 171 Q258 116 209 46 Z\" fill=\"url(#ribLight)\" stroke=\"url(#edgeGlow)\" stroke-width=\"1\"/>\n    <path d=\"M226 48 L232 49 L236 174 L230 173 Q266 122 226 48 Z\" fill=\"url(#ribLight)\" stroke=\"#fef3c7\" stroke-width=\"0.9\"/>\n    <path d=\"M243 50 L249 51 L253 176 L247 175 Q274 128 243 50 Z\" fill=\"url(#ribLight)\" stroke=\"#fef3c7\" stroke-width=\"0.8\"/>\n    <path d=\"M260 52 L266 53 L270 178 L264 177 Q284 132 260 52 Z\" fill=\"url(#ribLight)\" stroke=\"#f59e0b\" stroke-width=\"0.8\"/>\n    <path d=\"M277 54 L283 55 L287 180 L281 179 Q294 136 277 54 Z\" fill=\"url(#ribSide)\" stroke=\"#64748b\" stroke-width=\"0.7\"/>\n  <\/g>\n  <g stroke=\"#22d3ee\" stroke-width=\"1\" fill=\"none\" opacity=\"0.85\">\n    <path d=\"M40 164 L40 24\"/>\n    <path d=\"M35 24 H45 M35 164 H45\"/>\n    <path d=\"M180 14 L180 30 M174 24 L180 30 L186 24\"/>\n  <\/g>\n  <text x=\"16\" y=\"204\" fill=\"#22d3ee\" font-family=\"ui-monospace, monospace\" font-size=\"10\" letter-spacing=\"1.2\">MODE 01 : 1D PARALLEL SLAT / LAMELLA<\/text>\n  <text x=\"344\" y=\"22\" text-anchor=\"end\" fill=\"#fbbf24\" font-family=\"ui-monospace, monospace\" font-size=\"9\">RAKING LIGHT<\/text>\n<\/svg>\n","waffle_2d":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"2D Interlocking Waffle Sculpture\">\n  <defs>\n    <linearGradient id=\"bg2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#0b1220\"/>\n      <stop offset=\"100%\" stop-color=\"#0e1a2b\"/>\n    <\/linearGradient>\n    <linearGradient id=\"xRib\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#38bdf8\"/>\n      <stop offset=\"100%\" stop-color=\"#0369a1\"/>\n    <\/linearGradient>\n    <linearGradient id=\"yRib\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0%\" stop-color=\"#fbbf24\"/>\n      <stop offset=\"100%\" stop-color=\"#b45309\"/>\n    <\/linearGradient>\n  <\/defs>\n  <rect width=\"360\" height=\"220\" rx=\"12\" fill=\"url(#bg2)\"/>\n  <g opacity=\"0.14\" stroke=\"#22d3ee\" stroke-width=\"0.6\">\n    <path d=\"M20 40H340M20 80H340M20 120H340M20 160H340M60 20V200M120 20V200M180 20V200M240 20V200M300 20V200\"/>\n  <\/g>\n  <polygon points=\"180,180 56,126 180,74 304,126\" fill=\"#08101c\" stroke=\"#334155\" stroke-width=\"1.2\"/>\n  <g stroke=\"#0f172a\" stroke-width=\"0.9\">\n    <path d=\"M88 112 Q132 58 216 96 L216 141 L88 140 Z\" fill=\"url(#xRib)\" opacity=\"0.72\"/>\n    <path d=\"M110 100 Q158 34 242 84 L242 132 L110 132 Z\" fill=\"url(#xRib)\" opacity=\"0.82\"/>\n    <path d=\"M132 90 Q180 18 264 78 L264 126 L132 126 Z\" fill=\"url(#xRib)\" opacity=\"0.92\"/>\n    <path d=\"M154 108 Q198 44 282 94 L282 136 L154 148 Z\" fill=\"url(#xRib)\" opacity=\"0.85\"/>\n  <\/g>\n  <g stroke=\"#0f172a\" stroke-width=\"0.9\">\n    <path d=\"M84 122 Q136 62 204 152 L204 166 L84 134 Z\" fill=\"url(#yRib)\" opacity=\"0.9\"/>\n    <path d=\"M116 106 Q168 38 236 138 L236 154 L116 118 Z\" fill=\"url(#yRib)\" opacity=\"0.92\"/>\n    <path d=\"M148 94 Q200 28 268 124 L268 140 L148 106 Z\" fill=\"url(#yRib)\" opacity=\"0.94\"/>\n    <path d=\"M180 86 Q230 40 292 114 L292 128 L180 96 Z\" fill=\"url(#yRib)\" opacity=\"0.86\"/>\n  <\/g>\n  <g fill=\"#f8fafc\">\n    <circle cx=\"152\" cy=\"100\" r=\"2.2\"/><circle cx=\"182\" cy=\"86\" r=\"2.2\"/><circle cx=\"212\" cy=\"96\" r=\"2.2\"/>\n    <circle cx=\"164\" cy=\"116\" r=\"2.2\"/><circle cx=\"196\" cy=\"106\" r=\"2.2\"/><circle cx=\"228\" cy=\"114\" r=\"2.2\"/>\n  <\/g>\n  <text x=\"16\" y=\"204\" fill=\"#22d3ee\" font-family=\"ui-monospace, monospace\" font-size=\"10\" letter-spacing=\"1.2\">MODE 02 : 2D INTERLOCKING WAFFLE<\/text>\n  <text x=\"344\" y=\"22\" text-anchor=\"end\" fill=\"#38bdf8\" font-family=\"ui-monospace, monospace\" font-size=\"9\">X + Y NOTCH GRID<\/text>\n<\/svg>\n","contour_z":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Z-Stacked Topographic Layered Relief\">\n  <defs>\n    <linearGradient id=\"bg3\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#0b1220\"/>\n      <stop offset=\"100%\" stop-color=\"#0e1928\"/>\n    <\/linearGradient>\n  <\/defs>\n  <rect width=\"360\" height=\"220\" rx=\"12\" fill=\"url(#bg3)\"/>\n  <g opacity=\"0.14\" stroke=\"#22d3ee\" stroke-width=\"0.6\">\n    <path d=\"M20 40H340M20 80H340M20 120H340M20 160H340M60 20V200M120 20V200M180 20V200M240 20V200M300 20V200\"/>\n  <\/g>\n  <g stroke=\"#020617\" stroke-width=\"1.1\">\n    <path d=\"M46 146 Q92 94 188 106 Q272 114 316 144 Q270 182 178 176 Q88 176 46 146 Z\" fill=\"#1e3a5f\"/>\n    <path d=\"M64 134 Q108 86 190 96 Q262 104 298 132 Q256 164 180 160 Q100 158 64 134 Z\" fill=\"#0e7490\"/>\n    <path d=\"M84 120 Q122 76 190 86 Q248 92 278 118 Q242 146 180 142 Q116 142 84 120 Z\" fill=\"#0891b2\"/>\n    <path d=\"M104 106 Q138 66 190 74 Q236 80 258 104 Q228 128 180 124 Q130 124 104 106 Z\" fill=\"#22d3ee\"/>\n    <path d=\"M126 92 Q152 58 190 64 Q222 70 238 90 Q214 110 180 106 Q144 106 126 92 Z\" fill=\"#67e8f9\"/>\n    <path d=\"M148 78 Q166 52 190 56 Q210 60 220 76 Q202 90 180 88 Q158 88 148 78 Z\" fill=\"#fbbf24\"/>\n    <path d=\"M168 65 Q180 48 194 52 Q204 56 208 64 Q196 74 182 72 Q172 72 168 65 Z\" fill=\"#fef3c7\"/>\n  <\/g>\n  <g fill=\"#f8fafc\" stroke=\"#020617\" stroke-width=\"0.6\">\n    <circle cx=\"96\" cy=\"148\" r=\"2.2\"/><circle cx=\"272\" cy=\"146\" r=\"2.2\"/>\n  <\/g>\n  <text x=\"16\" y=\"204\" fill=\"#22d3ee\" font-family=\"ui-monospace, monospace\" font-size=\"10\" letter-spacing=\"1.2\">MODE 03 : Z-STACKED TOPOGRAPHIC<\/text>\n  <text x=\"344\" y=\"22\" text-anchor=\"end\" fill=\"#67e8f9\" font-family=\"ui-monospace, monospace\" font-size=\"9\">STEPPED CONTOURS<\/text>\n<\/svg>\n","cnc_relief":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"CNC 2.5D 3D Fluted Bas-Relief Panel\">\n  <defs>\n    <linearGradient id=\"bg4\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#0b1220\"/>\n      <stop offset=\"100%\" stop-color=\"#0f172a\"/>\n    <\/linearGradient>\n    <linearGradient id=\"slab\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#92400e\"/>\n      <stop offset=\"50%\" stop-color=\"#b45309\"/>\n      <stop offset=\"100%\" stop-color=\"#451a03\"/>\n    <\/linearGradient>\n  <\/defs>\n  <rect width=\"360\" height=\"220\" rx=\"12\" fill=\"url(#bg4)\"/>\n  <g opacity=\"0.14\" stroke=\"#22d3ee\" stroke-width=\"0.6\">\n    <path d=\"M20 40H340M20 80H340M20 120H340M20 160H340M60 20V200M120 20V200M180 20V200M240 20V200M300 20V200\"/>\n  <\/g>\n  <polygon points=\"48,144 268,180 314,88 94,52\" fill=\"#451a03\" stroke=\"#f59e0b\" stroke-width=\"1\"/>\n  <polygon points=\"48,132 268,168 314,76 94,40\" fill=\"url(#slab)\" stroke=\"#fcd34d\" stroke-width=\"1\"/>\n  <g fill=\"none\" stroke-linecap=\"round\">\n    <path d=\"M62 126 C112 104, 152 136, 202 100 C240 74, 268 96, 302 82\" stroke=\"#fef3c7\" stroke-width=\"2.2\" opacity=\"0.85\"/>\n    <path d=\"M68 114 C118 90, 158 124, 208 86 C244 62, 272 88, 296 72\" stroke=\"#fde68a\" stroke-width=\"2\" opacity=\"0.8\"/>\n    <path d=\"M74 102 C124 76, 164 112, 214 74 C250 50, 274 78, 290 62\" stroke=\"#fbbf24\" stroke-width=\"1.8\" opacity=\"0.75\"/>\n    <path d=\"M80 90 C130 62, 170 98, 220 62 C254 40, 276 68, 284 52\" stroke=\"#f59e0b\" stroke-width=\"1.6\" opacity=\"0.72\"/>\n    <path d=\"M62 126 C112 104, 152 136, 202 100 C240 74, 268 96, 302 82\" stroke=\"#22d3ee\" stroke-width=\"0.9\" stroke-dasharray=\"4 4\"/>\n    <path d=\"M74 102 C124 76, 164 112, 214 74 C250 50, 274 78, 290 62\" stroke=\"#22d3ee\" stroke-width=\"0.9\" stroke-dasharray=\"4 4\"/>\n  <\/g>\n  <g stroke=\"#22d3ee\" stroke-width=\"1.4\" fill=\"#0f172a\">\n    <line x1=\"208\" y1=\"22\" x2=\"208\" y2=\"78\"/>\n    <rect x=\"203\" y=\"20\" width=\"10\" height=\"28\" rx=\"2\" fill=\"#334155\" stroke=\"#22d3ee\"/>\n    <circle cx=\"208\" cy=\"78\" r=\"4\" fill=\"#22d3ee\"/>\n  <\/g>\n  <text x=\"16\" y=\"204\" fill=\"#22d3ee\" font-family=\"ui-monospace, monospace\" font-size=\"10\" letter-spacing=\"1.2\">MODE 04 : CNC 2.5D / 3D FLUTED RELIEF<\/text>\n  <text x=\"344\" y=\"22\" text-anchor=\"end\" fill=\"#fbbf24\" font-family=\"ui-monospace, monospace\" font-size=\"9\">BALL-NOSE PATH<\/text>\n<\/svg>\n"};
+
+    const LS_WORKSHOP_KEY = 'reliefforge_workshop_profile_v1';
+    const IN_PER_MM = 1 / 25.4;
+    const FT_PER_M = 3.28084;
+    const DEFAULT_CFG = {
+      projectName: 'Radial Acoustic Ripple Relief',
+      unitSystem: 'metric',
+      mode: 'slat_1d',
+      subject: 'radial_ripple',
+      orientation: 'vertical',
+      joinery: 'slotted_backer',
+      finish: 'raw_birch_char',
+      machineId: 'xtool-s1-40w',
+      customMachines: [],
+      blankPresetId: '12x12in',
+      blankX_mm: 304.8,
+      blankY_mm: 304.8,
+      materialId: 'baltic_birch_3mm',
+      measuredThickness_mm: 2.95,
+      kerf_mm: 0.14,
+      bitDiameter_mm: 3.175,
+      pieceWidth_mm: 440,
+      pieceHeight_mm: 260,
+      slatCount: 42,
+      minSpine_mm: 12,
+      maxRelief_mm: 46,
+      waveBlend: 0.45,
+      smoothingPasses: 2,
+      combRails: 2,
+      lightAzimuthDeg: 22,
+      lightElevationDeg: 26,
+      pricing: {
+        currency: 'USD',
+        primaryMode: 'pack',
+        primaryPiecePrice: 3.25,
+        primaryPackPrice: 24.99,
+        primaryPackQty: 10,
+        backerSeparate: false,
+        backerMaterialId: 'mdf_3mm',
+        backerMode: 'piece',
+        backerPiecePrice: 2.15,
+        backerPackPrice: 19.99,
+        backerPackQty: 12,
+        lineItems: [
+          { id: 'li-finish', name: 'Glue, Primer & Paint', category: 'consumables', qty: 1, unit: 'lot', unitCost: 8.0 },
+          { id: 'li-hardware', name: 'French Cleat / Wall Anchors', category: 'hardware', qty: 1, unit: 'set', unitCost: 6.0 }
+        ],
+        targetBudget: 50.0
+      },
+      companionTools: ['digital_calipers', 'orbital_sander', 'bar_clamps']
+    };
+
+    const state = {
+      live: false,
+      buildId: null,
+      profiles: EMBEDDED_PROFILES,
+      cfg: JSON.parse(JSON.stringify(DEFAULT_CFG)),
+      workshopLocked: false,
+      manifest: null,
+      bpMode: 'blueprint',
+      selectedSheet: 0,
+      explode: 0,
+      yaw: -0.42,
+      pitch: 0.22,
+      zoom: 1.0,
+      parallax: false,
+      parallaxPhase: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      pollTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const byId = (arr, id) => arr.find((x) => x.id === id) || arr[0];
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    const isSae = () => state.cfg.unitSystem === 'sae';
+    const unitLbl = () => (isSae() ? 'in' : 'mm');
+    const fromMm = (mm, dec = 2) => (isSae() ? Number((mm * IN_PER_MM).toFixed(dec)) : Number(Number(mm).toFixed(dec > 2 ? dec : 1)));
+    const toMm = (val) => (isSae() ? Number(val) * 25.4 : Number(val));
+    const fmtLen = (mm, decMm = 1, decIn = 2) => (isSae() ? `${(mm * IN_PER_MM).toFixed(decIn)} in` : `${Number(mm).toFixed(decMm)} mm`);
+    const fmtLenAlt = (mm) => (isSae() ? `${Number(mm).toFixed(1)} mm` : `${(mm * IN_PER_MM).toFixed(2)} in`);
+    const fmtDims = (xMm, yMm) => (isSae() ? `${(xMm * IN_PER_MM).toFixed(2)}×${(yMm * IN_PER_MM).toFixed(2)} in` : `${Math.round(xMm)}×${Math.round(yMm)} mm`);
+    const fmtWeight = (kg, lbs) => (isSae() ? `${lbs.toFixed(2)} lb` : `${kg.toFixed(2)} kg`);
+    const fmtWeightAlt = (kg, lbs) => (isSae() ? `${kg.toFixed(2)} kg` : `${lbs.toFixed(2)} lb`);
+    const fmtPath = (m) => (isSae() ? `${(m * FT_PER_M).toFixed(1)} ft` : `${m.toFixed(2)} m`);
+
+    function getCurrencies() {
+      return state.profiles.currencies || [{ code: 'USD', symbol: '$', label: 'US Dollar', decimals: 2 }];
+    }
+    function getCurrency(code) {
+      const list = getCurrencies();
+      return list.find((c) => c.code === (code || (state.cfg.pricing && state.cfg.pricing.currency) || 'USD')) || list[0];
+    }
+    function fmtMoney(amount, code) {
+      const cur = getCurrency(code);
+      const num = Number(amount || 0);
+      return `${cur.symbol}${num.toLocaleString(undefined, { minimumFractionDigits: cur.decimals, maximumFractionDigits: cur.decimals })}`;
+    }
+
+    function normalizeCustomMachine(raw) {
+      const process = ['laser_diode', 'laser_co2', 'cnc', 'fdm'].includes(raw.process) ? raw.process : 'laser_co2';
+      return {
+        id: String(raw.id || 'custom-' + Date.now()),
+        name: String(raw.name || 'Custom Machine').trim(),
+        vendor: 'Custom',
+        category: 'My Custom Machines',
+        custom: true,
+        process,
+        bed_x_mm: Math.max(40, Number(raw.bed_x_mm) || 400),
+        bed_y_mm: Math.max(40, Number(raw.bed_y_mm) || 400),
+        z_mm: Math.max(5, Number(raw.z_mm) || 80),
+        clamp_margin_mm: Math.max(0, Number(raw.clamp_margin_mm) || (process === 'cnc' ? 12 : 5)),
+        passthrough: !!raw.passthrough,
+        default_kerf_mm: process === 'cnc' ? 0 : Math.max(0, Number(raw.default_kerf_mm ?? 0.15)),
+        default_bit_mm: process === 'cnc' ? Math.max(0.5, Number(raw.default_bit_mm ?? 3.175)) : 0,
+        max_cut_wood_mm: Math.max(0, Number(raw.max_cut_wood_mm) || (process === 'cnc' ? 40 : 12)),
+        cuts_clear_acrylic: raw.cuts_clear_acrylic !== undefined ? !!raw.cuts_clear_acrylic : process !== 'laser_diode',
+        export_format: raw.export_format || (process === 'cnc' ? 'dxf' : process === 'fdm' ? 'stl' : 'svg'),
+        svg_dpi: 96,
+        layer_palette: process === 'cnc' ? 'cnc_cam' : 'lightburn',
+        speed_mm_min: Number(raw.speed_mm_min) || (process === 'cnc' ? 1500 : process === 'laser_co2' ? 750 : 360),
+        notes: raw.notes || 'User-defined custom machine profile.'
+      };
+    }
+
+    function allMachines() {
+      const customs = (state.cfg.customMachines || []).map(normalizeCustomMachine);
+      return [...customs, ...state.profiles.machines];
+    }
+
+    function resolveMachine(id) {
+      const list = allMachines();
+      return list.find((m) => m.id === id) || state.profiles.machines[0];
+    }
+
+    function populateMachineDropdown() {
+      const customs = (state.cfg.customMachines || []).map(normalizeCustomMachine);
+      const groups = {};
+      state.profiles.machines.forEach((m) => { (groups[m.category] = groups[m.category] || []).push(m); });
+      let html = '';
+      if (customs.length) {
+        html += `<optgroup label="My Custom Machines">${customs.map((m) =>
+          `<option value="${esc(m.id)}">${esc(m.name)} (${fmtDims(m.bed_x_mm, m.bed_y_mm)})</option>`
+        ).join('')}</optgroup>`;
+      }
+      html += Object.entries(groups).map(([cat, list]) =>
+        `<optgroup label="${esc(cat)}">${list.map((m) =>
+          `<option value="${esc(m.id)}">${esc(m.name)} (${fmtDims(m.bed_x_mm, m.bed_y_mm)})</option>`
+        ).join('')}</optgroup>`
+      ).join('');
+      html += `<option value="__add_custom__">+ Add Custom Machine...</option>`;
+      $('machineSelect').innerHTML = html;
+      $('machineSelect').value = resolveMachine(state.cfg.machineId).id;
+    }
+
+    function populateBlankPresets() {
+      $('blankPresetSelect').innerHTML = state.profiles.blank_presets.map((b) => {
+        if (b.id === 'custom') return `<option value="custom">Custom Blank Size</option>`;
+        return `<option value="${esc(b.id)}">${fmtDims(b.x_mm, b.y_mm)} (${fmtLenAlt(b.x_mm)} × ${fmtLenAlt(b.y_mm)})</option>`;
+      }).join('');
+    }
+
+    function populateCurrencyDropdowns() {
+      const opts = getCurrencies().map((c) => `<option value="${c.code}">${c.code} (${c.symbol.trim()})</option>`).join('');
+      $('topCurrencySelect').innerHTML = opts;
+      $('bomCurrencySelect').innerHTML = opts;
+    }
+
+    function gauss(x, y, cx, cy, sx, sy) {
+      return Math.exp(-(((x - cx) ** 2) / (2 * sx * sx) + ((y - cy) ** 2) / (2 * sy * sy)));
+    }
+    function sampleHeight(u, v, subject, wb) {
+      let ribbon = 0.5 + 0.5 * Math.sin(u * Math.PI * 2.6 + Math.sin(v * Math.PI * 2) * 1.4);
+      ribbon *= 0.65 + 0.35 * Math.cos((v - 0.5) * Math.PI * 1.6);
+      let val = 0;
+      if (subject === 'f1_aero_wake') {
+        const body = 0.68 * gauss(u, v, 0.50, 0.56, 0.24, 0.085);
+        const nose = 0.45 * gauss(u, v, 0.23, 0.63, 0.10, 0.045);
+        const fw = 0.58 * gauss(u, v, 0.16, 0.69, 0.045, 0.09);
+        const cockpit = 0.90 * gauss(u, v, 0.47, 0.44, 0.075, 0.06);
+        const airbox = 0.98 * gauss(u, v, 0.57, 0.39, 0.06, 0.075);
+        const rw = 0.78 * gauss(u, v, 0.83, 0.42, 0.045, 0.12);
+        const pod = 0.82 * gauss(u, v, 0.56, 0.58, 0.13, 0.065);
+        const tf = 0.95 * gauss(u, v, 0.28, 0.66, 0.055, 0.075);
+        const tr = 1.00 * gauss(u, v, 0.74, 0.64, 0.068, 0.088);
+        const wake = 0.42 * Math.exp(-Math.max(0, 0.55 - u) * 3.5) * (0.5 + 0.5 * Math.sin((v - 0.5) * 14 + u * 8));
+        val = Math.max(body, nose, fw, cockpit, airbox, rw, pod, tf, tr, ribbon * wb * 0.52 + wake * (0.28 + 0.35 * wb));
+      } else if (subject === 'parametric_dune') {
+        const d1 = 0.5 + 0.5 * Math.sin(u * 6.8 + Math.sin(v * 4.2) * 1.1);
+        const d2 = 0.5 + 0.5 * Math.cos(v * 5.2 - u * 2.8);
+        const env = Math.pow(Math.sin(u * Math.PI), 0.45) * Math.pow(Math.sin(v * Math.PI), 0.35);
+        val = (0.58 * d1 + 0.42 * d2) * (0.35 + 0.65 * env);
+      } else if (subject === 'topographic_ridge') {
+        const p1 = 0.95 * gauss(u, v, 0.36, 0.46, 0.18, 0.15);
+        const p2 = 0.82 * gauss(u, v, 0.68, 0.56, 0.16, 0.17);
+        const p3 = 0.55 * gauss(u, v, 0.52, 0.32, 0.14, 0.12);
+        const r = 0.18 * (0.5 + 0.5 * Math.sin(u * 11 + v * 7)) * wb;
+        val = Math.min(1, p1 + p2 * 0.65 + p3 * 0.5 + r);
+      } else {
+        const dx = u - 0.5, dy = v - 0.5, r = Math.hypot(dx, dy);
+        val = Math.max(Math.exp(-r * 2.1) * (0.58 + 0.42 * Math.cos(r * 26)), ribbon * 0.28 * wb);
+      }
+      return Math.max(0, Math.min(1, val));
+    }
+
+    function computeLocalManifest(cfg) {
+      const m = resolveMachine(cfg.machineId);
+      const mat = byId(state.profiles.materials, cfg.materialId);
+      const pr = cfg.pricing || DEFAULT_CFG.pricing;
+      const cur = getCurrency(pr.currency);
+      const bMat = byId(state.profiles.materials, pr.backerMaterialId || cfg.materialId);
+      const isCnc = m.process === 'cnc';
+      const isDiode = m.process === 'laser_diode';
+      const t = Math.max(1, Number(cfg.measuredThickness_mm) || mat.nominal_mm);
+      const kerf = Math.max(0, Number(cfg.kerf_mm) || m.default_kerf_mm);
+      const bit = Math.max(0, Number(cfg.bitDiameter_mm) || m.default_bit_mm);
+      const bedX = m.bed_x_mm, bedY = m.bed_y_mm;
+      const blankX = Math.max(60, Number(cfg.blankX_mm) || 304.8);
+      const blankY = Math.max(60, Number(cfg.blankY_mm) || 304.8);
+      const margin = m.clamp_margin_mm;
+      const effX = Math.max(40, Math.min(bedX, blankX) - 2 * margin);
+      const effY = Math.max(40, Math.min(bedY, blankY) - 2 * margin);
+      const pw = Math.max(80, Number(cfg.pieceWidth_mm) || 440);
+      const ph = Math.max(80, Number(cfg.pieceHeight_mm) || 260);
+      const count = Math.max(8, Math.min(100, Math.round(cfg.slatCount || 42)));
+      const minS = Math.max(6, Number(cfg.minSpine_mm) || 12);
+      const maxR = Math.max(minS + 6, Number(cfg.maxRelief_mm) || 46);
+      const wb = Math.max(0, Math.min(1, Number(cfg.waveBlend) || 0.45));
+      const vert = cfg.orientation !== 'horizontal';
+      const span = vert ? pw : ph;
+      const len = vert ? ph : pw;
+      const pitch = span / Math.max(1, count - 1);
+      const gap = Math.max(0.5, pitch - t);
+      const shadowDeg = (Math.atan2(maxR - minS, Math.max(0.5, gap)) * 180) / Math.PI;
+      const aspect = maxR / t;
+
+      const warnings = [];
+      if (isDiode && !mat.diode_safe) warnings.push(`Process mismatch: ${m.name} cannot cut ${mat.label}. Use CO2 laser or CNC.`);
+      if (m.max_cut_wood_mm > 0 && t > m.max_cut_wood_mm) warnings.push(`Stock thickness (${fmtLen(t, 2, 3)}) exceeds single-setup cut limit (${fmtLen(m.max_cut_wood_mm, 1, 2)}).`);
+      if (blankX > bedX || blankY > bedY) warnings.push(`Blank (${fmtDims(blankX, blankY)}) exceeds machine bed (${fmtDims(bedX, bedY)}); clipped to bed.`);
+      if (cfg.mode === 'cnc_relief' && !isCnc && m.process !== 'fdm') warnings.push('CNC 2.5D/3D Fluted Relief requires a CNC router or 3D printer.');
+      if (aspect > 22) warnings.push(`High fin aspect ratio (${aspect.toFixed(1)}:1). Consider thicker stock or lower relief.`);
+      if (gap < 2.0) warnings.push(`Tight slat gap (${fmtLen(gap, 2, 3)}) reduces shadow contrast.`);
+
+      const pts = 26;
+      const slats = [];
+      let area = 0, cutMm = 0;
+      for (let i = 0; i < count; i++) {
+        const u = i / Math.max(1, count - 1);
+        const prof = [];
+        for (let j = 0; j < pts; j++) {
+          const v = j / (pts - 1);
+          const hn = vert ? sampleHeight(u, v, cfg.subject, wb) : sampleHeight(v, u, cfg.subject, wb);
+          prof.push(Number((minS + hn * (maxR - minS)).toFixed(2)));
+        }
+        const avg = prof.reduce((a, b) => a + b, 0) / pts;
+        area += avg * len;
+        cutMm += 2 * len + 2 * maxR;
+        slats.push({ index: i + 1, u, length_mm: len, max_depth_mm: Math.max(...prof), profile_mm: prof });
+      }
+
+      const tilesX = Math.ceil(pw / effX), tilesY = Math.ceil(ph / effY);
+      const needsTiling = pw > effX || ph > effY;
+      const backerTileCount = (cfg.joinery === 'slotted_backer' && (cfg.mode === 'slat_1d' || cfg.mode === 'waffle_2d')) ? tilesX * tilesY : 0;
+      const kerfGap = Math.max(3.5, isCnc ? bit + 2.5 : 4.0);
+      const drawLen = Math.min(len, effX - 2);
+      const sheets = [];
+      let curParts = [], cy = margin;
+      for (const s of slats) {
+        if (cy + s.max_depth_mm > margin + effY && curParts.length) {
+          sheets.push({ sheetIndex: sheets.length + 1, parts: curParts, backerTile: null });
+          curParts = []; cy = margin;
+        }
+        const poly = [[0, 0], [drawLen, 0]];
+        for (let j = s.profile_mm.length - 1; j >= 0; j--) {
+          poly.push([(j / (s.profile_mm.length - 1)) * drawLen, s.profile_mm[j]]);
+        }
+        curParts.push({ label: `${String(s.index).padStart(2, '0')} UP`, x: margin, y: cy, w: drawLen, h: s.max_depth_mm, poly });
+        cy += s.max_depth_mm + kerfGap;
+      }
+      if (curParts.length) sheets.push({ sheetIndex: sheets.length + 1, parts: curParts, backerTile: null });
+      let slatSheets = sheets.length;
+      if (backerTileCount > 0) {
+        for (let tx = 0; tx < tilesX; tx++) {
+          for (let ty = 0; ty < tilesY; ty++) {
+            const tw = Math.min(effX - 2, pw - tx * effX);
+            const th = Math.min(effY - 2, ph - ty * effY);
+            const slots = [];
+            for (let i = 0; i < count; i++) {
+              const pos = i * pitch;
+              if (vert && pos >= tx * effX && pos < tx * effX + tw - t) slots.push({ x: pos - tx * effX, y: 14, w: Math.max(1, t - kerf), h: Math.max(12, th - 28) });
+              if (!vert && pos >= ty * effY && pos < ty * effY + th - t) slots.push({ x: 14, y: pos - ty * effY, w: Math.max(12, tw - 28), h: Math.max(1, t - kerf) });
+            }
+            sheets.push({ sheetIndex: sheets.length + 1, parts: [], backerTile: { label: `BACKER TILE ${tx + 1},${ty + 1}`, w: tw, h: th, slots } });
+          }
+        }
+        cutMm += 2 * (pw + ph) + count * 120;
+      }
+      if (cfg.mode === 'waffle_2d') { slatSheets = Math.max(1, Math.ceil(slatSheets * 1.45)); cutMm *= 1.5; }
+      if (cfg.mode === 'contour_z') {
+        const layers = Math.max(4, Math.round(maxR / Math.max(1, t)));
+        slatSheets = Math.max(1, Math.ceil(layers * (pw * ph) / Math.max(1, blankX * blankY * 0.72)));
+        cutMm *= 1.25;
+      }
+      if (cfg.mode === 'cnc_relief') {
+        slatSheets = Math.max(1, tilesX * tilesY);
+        cutMm = (pw * ph) / Math.max(1.5, bit * 0.25);
+      }
+
+      const bSep = !!pr.backerSeparate;
+      const effPrim = slatSheets + (bSep ? 0 : backerTileCount);
+      const effBack = bSep ? backerTileCount : 0;
+      const pMode = pr.primaryMode || 'pack';
+      const pQty = Math.max(1, Math.round(pr.primaryPackQty || 10));
+      const pPack = Math.max(0, Number(pr.primaryPackPrice) || 0);
+      const pPiece = Math.max(0, Number(pr.primaryPiecePrice) || 0);
+      const pUnit = pMode === 'pack' ? pPack / pQty : pPiece;
+      const pPacks = pMode === 'pack' ? Math.ceil(effPrim / pQty) : effPrim;
+      const pOop = pMode === 'pack' ? pPacks * pPack : effPrim * pPiece;
+      const pPro = effPrim * pUnit;
+      const pLeft = pMode === 'pack' ? pPacks * pQty - effPrim : 0;
+
+      const bMode = pr.backerMode || 'piece';
+      const bQty = Math.max(1, Math.round(pr.backerPackQty || 12));
+      const bPack = Math.max(0, Number(pr.backerPackPrice) || 0);
+      const bPiece = Math.max(0, Number(pr.backerPiecePrice) || 0);
+      let bUnit = 0, bPacks = 0, bOop = 0, bPro = 0, bLeft = 0;
+      if (bSep && effBack > 0) {
+        bUnit = bMode === 'pack' ? bPack / bQty : bPiece;
+        bPacks = bMode === 'pack' ? Math.ceil(effBack / bQty) : effBack;
+        bOop = bMode === 'pack' ? bPacks * bPack : effBack * bPiece;
+        bPro = effBack * bUnit;
+        bLeft = bMode === 'pack' ? bPacks * bQty - effBack : 0;
+      }
+      const rawItems = Array.isArray(pr.lineItems)
+        ? pr.lineItems
+        : [
+            ...(Number(pr.consumablesCost || 0) > 0 ? [{ id: 'li-finish', name: 'Glue, Primer & Paint', category: 'consumables', qty: 1, unit: 'lot', unitCost: Number(pr.consumablesCost) }] : []),
+            ...(Number(pr.hardwareCost || 0) > 0 ? [{ id: 'li-hardware', name: 'French Cleat / Wall Anchors', category: 'hardware', qty: 1, unit: 'set', unitCost: Number(pr.hardwareCost) }] : [])
+          ];
+      const normItems = rawItems.map((it, idx) => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const unitCost = Math.max(0, Number(it.unitCost) || 0);
+        const total = Number((qty * unitCost).toFixed(cur.decimals));
+        return {
+          id: String(it.id || `li-${idx + 1}`),
+          name: String(it.name || 'Custom Item'),
+          category: String(it.category || 'other'),
+          qty: Number(qty.toFixed(2)),
+          unit: String(it.unit || 'ea'),
+          unitCost: Number(unitCost.toFixed(cur.decimals)),
+          total
+        };
+      });
+      const lineItemsTotal = Number(normItems.reduce((a, x) => a + x.total, 0).toFixed(cur.decimals));
+      const cons = Number(normItems.filter((x) => x.category === 'consumables').reduce((a, x) => a + x.total, 0).toFixed(cur.decimals));
+      const hw = Number(normItems.filter((x) => x.category === 'hardware').reduce((a, x) => a + x.total, 0).toFixed(cur.decimals));
+      const target = Math.max(1, Number(pr.targetBudget) || 50);
+      const totalOop = pOop + bOop + lineItemsTotal;
+      const totalPro = pPro + bPro + lineItemsTotal;
+      const ratio = totalOop / target;
+      const bStatus = ratio <= 0.9 ? 'under' : ratio <= 1.0 ? 'tight' : 'over';
+      const hints = [];
+      if (pMode === 'pack' && pPacks > 1) {
+        const drop = effPrim - (pPacks - 1) * pQty;
+        if (drop > 0 && drop <= 2) hints.push(`Dropping ${drop} sheet(s) eliminates an entire ${pQty}-pack and saves ${fmtMoney(pPack, cur.code)} out of pocket.`);
+      }
+      if (totalOop > target) {
+        hints.push('Switch joinery to Hidden Comb Rails to remove backer sheet stock.');
+        hints.push(`Reduce peak relief depth by ${isSae() ? '0.25 in' : '6 to 8 mm'} to fit more slats per blank.`);
+      }
+      if (pLeft >= 3) hints.push(`Includes ${pLeft} spare blank(s) for Cut #0 kerf tests or backup slats.`);
+
+      const bArea = cfg.joinery === 'slotted_backer' ? pw * ph : pw * 24 * 2;
+      const weightKg = ((area + bArea) * t) * 1e-9 * mat.density_kg_m3;
+      const weightLbs = weightKg * 2.20462;
+      return {
+        buildId: 'local-' + Date.now(),
+        unitSystem: cfg.unitSystem || 'metric',
+        mode: cfg.mode, subject: cfg.subject, orientation: cfg.orientation, joinery: cfg.joinery, finish: cfg.finish,
+        machine: m, material: mat, backerMaterial: bMat,
+        geometry: { pieceWidth_mm: pw, pieceHeight_mm: ph, minSpine_mm: minS, maxRelief_mm: maxR, measuredThickness_mm: t, kerf_mm: kerf, bitDiameter_mm: bit, slatCount: count, slats },
+        envelope: { bedX_mm: bedX, bedY_mm: bedY, blankX_mm: blankX, blankY_mm: blankY, margin_mm: margin, effectiveX_mm: effX, effectiveY_mm: effY, needsTiling, tilesX, tilesY, backerTileCount },
+        readability: { slatPitch_mm: Number(pitch.toFixed(2)), airGap_mm: Number(gap.toFixed(2)), shadowOcclusionDeg: Number(shadowDeg.toFixed(1)), nyquistMinFeature_mm: Number((pitch * 2).toFixed(1)), finAspectRatio: Number(aspect.toFixed(1)), warnings },
+        metrics: {
+          totalSheets: effPrim + effBack, slatSheets, backerSheets: backerTileCount,
+          utilizationPct: Number(Math.min(98, (area / Math.max(1, slatSheets * blankX * blankY)) * 100).toFixed(1)),
+          cutLength_m: Number((cutMm / 1000).toFixed(2)),
+          estimatedRuntime_min: Number(Math.max(1, cutMm / Math.max(50, m.speed_mm_min)).toFixed(1)),
+          weight_kg: Number(weightKg.toFixed(3)), weight_lbs: Number(weightLbs.toFixed(2)),
+          hangingRecommendation: weightLbs < 2.2 ? 'Dual keyhole slots or heavy-duty mounting strips.' : 'Z-bar / French cleat anchored into wall stud.'
+        },
+        budget: {
+          currency: cur.code, currencySymbol: cur.symbol, currencyDecimals: cur.decimals,
+          primaryMode: pMode, primarySheets: effPrim, primaryUnitCost: Number(pUnit.toFixed(2)), primaryPacksToBuy: pPacks, primaryPackQty: pQty,
+          primaryOutOfPocket: Number(pOop.toFixed(2)), primaryProrated: Number(pPro.toFixed(2)), primaryLeftover: pLeft,
+          backerSeparate: bSep, backerSheets: effBack, backerMode: bMode, backerUnitCost: Number(bUnit.toFixed(2)), backerPacksToBuy: bPacks,
+          backerOutOfPocket: Number(bOop.toFixed(2)), backerProrated: Number(bPro.toFixed(2)), backerLeftover: bLeft,
+          consumablesCost: cons, hardwareCost: hw, lineItems: normItems, lineItemsTotal, totalOutOfPocket: Number(totalOop.toFixed(2)), totalProrated: Number(totalPro.toFixed(2)),
+          targetBudget: target, budgetStatus: bStatus, budgetHints: hints
+        },
+        _clientSheets: sheets
+      };
+    }
+
+    function initSelectors() {
+      const mg = $('modeGrid');
+      mg.innerHTML = state.profiles.fabrication_modes.map((md) => `
+        <div class="mode-card" data-mode="${md.id}">
+          <div class="mode-art">${MODE_SVGS[md.id] || ''}</div>
+          <div class="mode-body">
+            <b>${esc(md.name)}</b>
+            <small>${esc(md.short)}</small>
+            <p>${esc(md.description)}</p>
+          </div>
+        </div>
+      `).join('');
+      mg.querySelectorAll('.mode-card').forEach((el) => el.addEventListener('click', () => {
+        updateCfg({ mode: el.dataset.mode });
+      }));
+
+      populateMachineDropdown();
+      populateBlankPresets();
+      populateCurrencyDropdowns();
+
+      const matOpts = state.profiles.materials.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
+      $('materialSelect').innerHTML = matOpts;
+      $('backerMatSelect').innerHTML = matOpts;
+
+      $('toolChecks').innerHTML = state.profiles.companion_tools.map((t) =>
+        `<label><input type="checkbox" data-tool="${t.id}"><span><b>${esc(t.label)}</b><br><span class="muted" style="font-size:10.5px">${esc(t.benefit)}</span></span></label>`
+      ).join('');
+      $('toolChecks').querySelectorAll('input').forEach((cb) => cb.addEventListener('change', () => {
+        const tools = [...$('toolChecks').querySelectorAll('input:checked')].map((x) => x.dataset.tool);
+        updateCfg({ companionTools: tools });
+      }));
+    }
+
+    function syncFormFromCfg() {
+      const c = state.cfg;
+      const m = resolveMachine(c.machineId);
+      const mat = byId(state.profiles.materials, c.materialId);
+      const pr = c.pricing || DEFAULT_CFG.pricing;
+      const cur = getCurrency(pr.currency);
+
+      $('unitMetricBtn').classList.toggle('active', !isSae());
+      $('unitSaeBtn').classList.toggle('active', isSae());
+      document.querySelectorAll('.unit-lbl').forEach((el) => { el.textContent = unitLbl(); });
+      document.querySelectorAll('.cur-sym').forEach((el) => { el.textContent = cur.symbol.trim(); });
+      $('topCurrencySelect').value = cur.code;
+      $('bomCurrencySelect').value = cur.code;
+
+      populateMachineDropdown();
+      populateBlankPresets();
+
+      document.querySelectorAll('.mode-card').forEach((el) => el.classList.toggle('active', el.dataset.mode === c.mode));
+      $('projectName').value = c.projectName || '';
+      $('machineSelect').value = m.id;
+      $('machineNote').textContent = m.notes;
+      $('deleteCustomMachineBtn').style.display = m.custom ? 'inline-flex' : 'none';
+      $('blankPresetSelect').value = c.blankPresetId || 'custom';
+      $('blankX').value = fromMm(c.blankX_mm, isSae() ? 2 : 1);
+      $('blankY').value = fromMm(c.blankY_mm, isSae() ? 2 : 1);
+      $('blankXAlt').textContent = fmtLenAlt(c.blankX_mm);
+      $('blankYAlt').textContent = fmtLenAlt(c.blankY_mm);
+      $('materialSelect').value = c.materialId;
+      $('materialRangeNote').textContent = `Caliper range: ${mat.measured_range_mm} mm | Nominal ${fmtLen(mat.nominal_mm, 1, 3)}`;
+      $('measuredThickness').value = fromMm(c.measuredThickness_mm, isSae() ? 3 : 2);
+      $('kerfLabel').textContent = `${m.process === 'cnc' ? 'Endmill Bit Ø' : 'Laser Kerf'} (${unitLbl()})`;
+      $('kerfOrBit').value = fromMm(m.process === 'cnc' ? c.bitDiameter_mm : c.kerf_mm, isSae() ? 4 : 2);
+      $('toolChecks').querySelectorAll('input').forEach((cb) => { cb.checked = (c.companionTools || []).includes(cb.dataset.tool); });
+
+      $('subjectSelect').value = c.subject;
+      $('orientationSelect').value = c.orientation;
+      $('joinerySelect').value = c.joinery;
+      $('finishSelect').value = c.finish;
+      $('pieceW').value = c.pieceWidth_mm; $('pieceWVal').textContent = fmtLen(c.pieceWidth_mm, 0, 2);
+      $('pieceH').value = c.pieceHeight_mm; $('pieceHVal').textContent = fmtLen(c.pieceHeight_mm, 0, 2);
+      $('slatCount').value = c.slatCount; $('slatCountVal').textContent = `${c.slatCount}`;
+      $('minSpine').value = c.minSpine_mm; $('minSpineVal').textContent = fmtLen(c.minSpine_mm, 0, 2);
+      $('maxRelief').value = c.maxRelief_mm; $('maxReliefVal').textContent = fmtLen(c.maxRelief_mm, 0, 2);
+      $('waveBlend').value = c.waveBlend; $('waveBlendVal').textContent = `${Math.round(c.waveBlend * 100)}%`;
+      $('lightAz').value = c.lightAzimuthDeg; $('lightAzVal').textContent = `${c.lightAzimuthDeg}°`;
+      $('lightEl').value = c.lightElevationDeg; $('lightElVal').textContent = `${c.lightElevationDeg}°`;
+      $('explodeSlider').value = state.explode; $('explodeVal').textContent = `${Math.round(state.explode * 100)}%`;
+
+      $('primModePiece').classList.toggle('active', pr.primaryMode === 'piece');
+      $('primModePack').classList.toggle('active', pr.primaryMode !== 'piece');
+      $('primPieceRow').style.display = pr.primaryMode === 'piece' ? 'block' : 'none';
+      $('primPackRow').style.display = pr.primaryMode === 'piece' ? 'none' : 'grid';
+      $('primPiecePrice').value = pr.primaryPiecePrice;
+      $('primPackPrice').value = pr.primaryPackPrice;
+      $('primPackQty').value = pr.primaryPackQty;
+      $('backerSeparate').checked = !!pr.backerSeparate;
+      $('backerPriceBox').style.display = pr.backerSeparate ? 'block' : 'none';
+      $('backerMatSelect').value = pr.backerMaterialId || c.materialId;
+      $('backModePiece').classList.toggle('active', pr.backerMode === 'piece');
+      $('backModePack').classList.toggle('active', pr.backerMode === 'pack');
+      $('backPieceRow').style.display = pr.backerMode === 'pack' ? 'none' : 'block';
+      $('backPackRow').style.display = pr.backerMode === 'pack' ? 'grid' : 'none';
+      $('backPiecePrice').value = pr.backerPiecePrice;
+      $('backPackPrice').value = pr.backerPackPrice;
+      $('backPackQty').value = pr.backerPackQty;
+      $('targetBudget').value = pr.targetBudget;
+      renderLineItemsEditor();
+
+      $('lockBanner').classList.toggle('locked', state.workshopLocked);
+      $('lockLabel').textContent = state.workshopLocked ? 'Tool Inventory Locked' : 'Inventory Unlocked';
+      $('toggleLockBtn').textContent = state.workshopLocked ? 'Unlock' : 'Lock Inventory';
+    }
+
+    function openCustomMachinePanel(show) {
+      $('customMachinePanel').style.display = show ? 'block' : 'none';
+      if (show) {
+        $('cmBedX').value = fromMm(500, isSae() ? 2 : 0);
+        $('cmBedY').value = fromMm(300, isSae() ? 2 : 0);
+        $('cmMaxCut').value = fromMm(12, isSae() ? 2 : 1);
+        $('cmMargin').value = fromMm(6, isSae() ? 2 : 1);
+        $('cmKerfOrBit').value = fromMm(0.15, isSae() ? 4 : 2);
+      }
+    }
+
+    function renderAll() {
+      const mf = state.manifest;
+      if (!mf) return;
+      const b = mf.budget, e = mf.envelope, r = mf.readability, mt = mf.metrics, m = mf.machine, mat = mf.material;
+      const curCode = (state.cfg.pricing && state.cfg.pricing.currency) || b.currency || 'USD';
+      const statusCls = b.budgetStatus === 'under' ? 'ok' : (b.budgetStatus === 'tight' ? 'warn' : 'bad');
+
+      $('specStrip').innerHTML = [
+        `<span class="spec-chip">Machine: <b>${esc(m.name)}</b></span>`,
+        `<span class="spec-chip">Bed: <b>${fmtDims(e.bedX_mm, e.bedY_mm)}</b></span>`,
+        `<span class="spec-chip">Blank: <b>${fmtDims(e.blankX_mm, e.blankY_mm)}</b></span>`,
+        `<span class="spec-chip">Stock: <b>${esc(mat.id)} (${fmtLen(mf.geometry.measuredThickness_mm, 2, 3)})</b></span>`,
+        `<span class="spec-chip">Mode: <b>${esc(mf.mode)}</b></span>`,
+        `<span class="spec-chip">${m.process === 'cnc' ? 'Bit' : 'Kerf'}: <b>${fmtLen(m.process === 'cnc' ? mf.geometry.bitDiameter_mm : mf.geometry.kerf_mm, 2, 4)}</b></span>`,
+        `<span class="spec-chip">Pitch: <b>${fmtLen(r.slatPitch_mm, 2, 2)}</b></span>`,
+        `<span class="spec-chip">Sheets: <b>${mt.totalSheets}</b></span>`,
+        `<span class="spec-chip ${statusCls}">Cost: <b>${fmtMoney(b.totalOutOfPocket, curCode)}</b> OOP / ${fmtMoney(b.totalProrated, curCode)} pro</span>`,
+        `<span class="spec-chip">Weight: <b>${fmtWeight(mt.weight_kg, mt.weight_lbs)}</b></span>`,
+        r.warnings.length ? `<span class="spec-chip warn">⚠ ${r.warnings.length} Check(s)</span>` : `<span class="spec-chip ok">✓ Clear</span>`
+      ].join('');
+
+      renderEnvelopeDiagram(mf);
+      const alertHtml = r.warnings.length
+        ? r.warnings.map((w) => `<div class="alert">⚠ ${esc(w)}</div>`).join('')
+        : `<div class="alert ok">✓ All machine, blank, thickness, and slat readability checks pass.</div>`;
+      $('setupWarnings').innerHTML = alertHtml;
+      $('view3dAlerts').innerHTML = alertHtml;
+      $('materialAdvice').innerHTML = `
+        <div class="kpi"><small>Char &amp; Edge Profile</small><span style="font-size:12px;color:var(--ink);display:block;margin-top:4px">${esc(mat.char_profile)}</span></div>
+        <div class="kpi"><small>Finishing Recipe</small><span style="font-size:12px;color:var(--ink);display:block;margin-top:4px">${esc(mat.finish_recipe)}</span></div>
+        <div class="kpi"><small>Tiling &amp; Grain Rule</small><span style="font-size:12px;color:var(--ink);display:block;margin-top:4px">${esc(mat.tiling_recommendation)}</span></div>
+      `;
+
+      const modeObj = byId(state.profiles.fabrication_modes, mf.mode);
+      $('modeTitleHud').textContent = `${modeObj.name} · ${fmtLen(mf.geometry.pieceWidth_mm, 0, 2)} × ${fmtLen(mf.geometry.pieceHeight_mm, 0, 2)} × ${fmtLen(mf.geometry.maxRelief_mm, 0, 2)}`;
+      $('readabilityHud').textContent = `Shadow Angle ${r.shadowOcclusionDeg}° · Min Feature ${fmtLen(r.nyquistMinFeature_mm, 1, 2)}`;
+
+      renderBom(mf);
+      renderBlueprintOrSheet(mf);
+      draw3D();
+    }
+
+    function renderEnvelopeDiagram(mf) {
+      const e = mf.envelope;
+      const maxX = Math.max(e.bedX_mm, e.blankX_mm, mf.geometry.pieceWidth_mm * 0.6);
+      const maxY = Math.max(e.bedY_mm, e.blankY_mm, mf.geometry.pieceHeight_mm * 0.6);
+      const scale = Math.min(540 / maxX, 220 / maxY);
+      const w = 640, h = 260, ox = 40, oy = 24;
+      const bx = e.bedX_mm * scale, by = e.bedY_mm * scale;
+      const kx = e.blankX_mm * scale, ky = e.blankY_mm * scale;
+      const ex = e.effectiveX_mm * scale, ey = e.effectiveY_mm * scale;
+      const mg = e.margin_mm * scale;
+      $('tileBadge').textContent = e.needsTiling ? `Auto-Tiling: ${e.tilesX}×${e.tilesY} panels` : 'Fits inside single blank';
+      $('envelopeSvgWrap').innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:680px">
+          <rect x="${ox}" y="${oy}" width="${bx}" height="${by}" fill="rgba(51,65,85,0.22)" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <rect x="${ox}" y="${oy}" width="${kx}" height="${ky}" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.8"/>
+          <rect x="${ox + mg}" y="${oy + mg}" width="${ex}" height="${ey}" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="${ox}" y="14" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">Dashed: Bed ${fmtDims(e.bedX_mm, e.bedY_mm)}</text>
+          <text x="${ox + 215}" y="14" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="11">Amber: Blank ${fmtDims(e.blankX_mm, e.blankY_mm)}</text>
+          <text x="${ox + 420}" y="14" fill="#22d3ee" font-family="ui-monospace,monospace" font-size="11">Cyan: Safe ${fmtDims(e.effectiveX_mm, e.effectiveY_mm)}</text>
+        </svg>
+      `;
+    }
+
+    function getActiveLineItems() {
+      const pr = state.cfg.pricing || DEFAULT_CFG.pricing;
+      if (Array.isArray(pr.lineItems)) return pr.lineItems;
+      const fallback = [];
+      if (Number(pr.consumablesCost || 0) > 0) fallback.push({ id: 'li-finish', name: 'Glue, Primer & Paint', category: 'consumables', qty: 1, unit: 'lot', unitCost: Number(pr.consumablesCost) });
+      if (Number(pr.hardwareCost || 0) > 0) fallback.push({ id: 'li-hardware', name: 'French Cleat / Wall Anchors', category: 'hardware', qty: 1, unit: 'set', unitCost: Number(pr.hardwareCost) });
+      return fallback;
+    }
+
+    function addLineItemPreset(kind) {
+      const presets = {
+        finish: { name: 'Glue, Primer & Paint', category: 'consumables', qty: 1, unit: 'lot', unitCost: 8.0 },
+        hardware: { name: 'French Cleat / Wall Anchors', category: 'hardware', qty: 1, unit: 'set', unitCost: 6.0 },
+        travel: isSae()
+          ? { name: 'Fuel / Driving Distance', category: 'travel', qty: 20, unit: 'mi', unitCost: 0.67 }
+          : { name: 'Fuel / Driving Distance', category: 'travel', qty: 32, unit: 'km', unitCost: 0.42 },
+        labor: { name: 'Shop & Machine Time', category: 'labor', qty: 1.5, unit: 'hr', unitCost: 25.0 },
+        overhead: { name: 'Packaging & Shipping', category: 'overhead', qty: 1, unit: 'box', unitCost: 14.0 },
+        custom: { name: 'Custom Business Item', category: 'other', qty: 1, unit: 'ea', unitCost: 0.0 }
+      };
+      const base = presets[kind] || presets.custom;
+      const next = [...getActiveLineItems(), { id: `li-${Date.now().toString(36)}`, ...base }];
+      updateCfg({ pricing: { lineItems: next } });
+    }
+
+    function removeLineItem(id) {
+      const next = getActiveLineItems().filter((x) => x.id !== id);
+      updateCfg({ pricing: { lineItems: next } });
+    }
+
+    function updateLineItemField(id, field, value) {
+      const next = getActiveLineItems().map((x) => (x.id === id ? { ...x, [field]: value } : x));
+      updateCfg({ pricing: { lineItems: next } });
+    }
+
+    function renderLineItemsEditor() {
+      const wrap = $('lineItemsEditor');
+      if (!wrap) return;
+      const items = getActiveLineItems();
+      const curCode = (state.cfg.pricing && state.cfg.pricing.currency) || 'USD';
+      const curSym = getCurrency(curCode).symbol.trim();
+      if (!items.length) {
+        wrap.innerHTML = `<div class="muted" style="padding:8px;border:1px dashed var(--line2);border-radius:8px;text-align:center">No additional line items. Use a preset button above to add glue, fuel/distance, labor, or custom costs.</div>`;
+        return;
+      }
+      const cats = [
+        ['consumables', 'Consumables'],
+        ['hardware', 'Hardware'],
+        ['travel', 'Travel / Fuel'],
+        ['labor', 'Labor'],
+        ['overhead', 'Overhead'],
+        ['other', 'Other']
+      ];
+      wrap.innerHTML = items.map((it) => {
+        const total = (Number(it.qty) || 0) * (Number(it.unitCost) || 0);
+        return `
+          <div class="li-row" data-li-id="${esc(it.id)}">
+            <div class="li-top">
+              <input type="text" data-li-field="name" value="${esc(it.name)}" placeholder="Item description">
+              <select data-li-field="category">
+                ${cats.map(([val, lbl]) => `<option value="${val}"${it.category === val ? ' selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+              <button class="li-del" type="button" data-li-del="${esc(it.id)}" title="Remove line item">&times;</button>
+            </div>
+            <div class="li-bot">
+              <input type="number" step="0.1" min="0" data-li-field="qty" value="${it.qty}" title="Quantity">
+              <input type="text" data-li-field="unit" value="${esc(it.unit)}" placeholder="unit" title="Unit (mi, km, hr, ea)">
+              <input type="number" step="0.01" min="0" data-li-field="unitCost" value="${it.unitCost}" placeholder="${esc(curSym)} / unit" title="Cost per unit (${esc(curSym)})">
+              <span class="li-total">${fmtMoney(total, curCode)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      wrap.querySelectorAll('[data-li-del]').forEach((btn) => btn.addEventListener('click', () => removeLineItem(btn.dataset.liDel)));
+      wrap.querySelectorAll('[data-li-field]').forEach((el) => el.addEventListener('change', (e) => {
+        const row = el.closest('.li-row');
+        const id = row.dataset.liId;
+        const field = el.dataset.liField;
+        const val = (field === 'qty' || field === 'unitCost') ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
+        updateLineItemField(id, field, val);
+      }));
+    }
+
+    function renderBom(mf) {
+      const b = mf.budget, mt = mf.metrics, mat = mf.material;
+      const curCode = (state.cfg.pricing && state.cfg.pricing.currency) || b.currency || 'USD';
+      const pct = Math.min(100, (b.totalOutOfPocket / Math.max(1, b.targetBudget)) * 100);
+      const col = b.budgetStatus === 'under' ? '#10b981' : (b.budgetStatus === 'tight' ? '#f59e0b' : '#f43f5e');
+      $('kpiOop').textContent = fmtMoney(b.totalOutOfPocket, curCode);
+      $('kpiPro').textContent = fmtMoney(b.totalProrated, curCode);
+      $('kpiSheets').textContent = `${mt.totalSheets}`;
+      $('kpiPacksSub').textContent = b.primaryMode === 'pack' ? `${b.primaryPacksToBuy} pack(s) of ${b.primaryPackQty} (${b.primaryLeftover} spare)` : 'Single-blank pricing';
+      $('kpiWeight').textContent = fmtWeight(mt.weight_kg, mt.weight_lbs);
+      $('kpiWeightAlt').textContent = fmtWeightAlt(mt.weight_kg, mt.weight_lbs);
+      $('budgetFill').style.width = `${pct.toFixed(1)}%`;
+      $('budgetFill').style.background = col;
+      $('budgetBadge').textContent = b.budgetStatus === 'under' ? 'UNDER BUDGET' : (b.budgetStatus === 'tight' ? 'TIGHT MARGIN' : 'OVER BUDGET');
+      $('budgetBadge').className = 'spec-chip ' + (b.budgetStatus === 'under' ? 'ok' : (b.budgetStatus === 'tight' ? 'warn' : 'bad'));
+      $('budgetCaption').textContent = `Out-of-pocket ${fmtMoney(b.totalOutOfPocket, curCode)} vs. target ${fmtMoney(b.targetBudget, curCode)} (${Math.round((b.totalOutOfPocket / b.targetBudget) * 100)}%).`;
+      $('budgetHints').innerHTML = (b.budgetHints || []).map((h) => `<div class="alert${b.budgetStatus === 'under' ? ' ok' : ''}">💡 ${esc(h)}</div>`).join('');
+
+      const rows = [
+        `<tr><td><b>Primary Stock</b> (${esc(mat.label)})</td><td>${b.primaryMode === 'pack' ? `Pack (${b.primaryPackQty} pcs @ ${fmtMoney(b.primaryUnitCost * b.primaryPackQty, curCode)})` : `${fmtMoney(b.primaryUnitCost, curCode)}/ea`}</td><td class="num">${b.primarySheets} sht / ${b.primaryPacksToBuy} ${b.primaryMode === 'pack' ? 'pk' : 'ea'}</td><td class="num">${fmtMoney(b.primaryProrated, curCode)}</td><td class="num">${fmtMoney(b.primaryOutOfPocket, curCode)}</td><td></td></tr>`
+      ];
+      if (b.backerSeparate && b.backerSheets > 0) {
+        rows.push(`<tr><td><b>Backer Stock</b> (${esc(mf.backerMaterial.label)})</td><td>${b.backerMode === 'pack' ? 'Pack' : `${fmtMoney(b.backerUnitCost, curCode)}/ea`}</td><td class="num">${b.backerSheets} sht</td><td class="num">${fmtMoney(b.backerProrated, curCode)}</td><td class="num">${fmtMoney(b.backerOutOfPocket, curCode)}</td><td></td></tr>`);
+      }
+      const items = Array.isArray(b.lineItems) ? b.lineItems : getActiveLineItems().map((x) => ({ ...x, total: (Number(x.qty) || 0) * (Number(x.unitCost) || 0) }));
+      items.forEach((it) => {
+        rows.push(`<tr><td>${esc(it.name)}<span class="li-cat-badge ${esc(it.category)}">${esc(it.category)}</span></td><td>${fmtMoney(it.unitCost, curCode)}/${esc(it.unit)}</td><td class="num">${it.qty} ${esc(it.unit)}</td><td class="num">${fmtMoney(it.total, curCode)}</td><td class="num">${fmtMoney(it.total, curCode)}</td><td><button class="li-del" type="button" data-bom-del="${esc(it.id)}" title="Remove line item">&times;</button></td></tr>`);
+      });
+      rows.push(`<tr><td><b>TOTAL</b></td><td><b>Est. Runtime: ${mt.estimatedRuntime_min} min</b></td><td class="num"><b>${fmtPath(mt.cutLength_m)}</b></td><td class="num"><b>${fmtMoney(b.totalProrated, curCode)}</b></td><td class="num"><b>${fmtMoney(b.totalOutOfPocket, curCode)}</b></td><td></td></tr>`);
+      $('bomBody').innerHTML = rows.join('');
+      $('bomBody').querySelectorAll('[data-bom-del]').forEach((btn) => btn.addEventListener('click', () => removeLineItem(btn.dataset.bomDel)));
+
+      $('assemblyInfo').innerHTML = `
+        <div>
+          <h3>Numbered Glue-Up Sequence</h3>
+          <ol class="muted" style="padding-left:18px;margin:0;line-height:1.65">
+            <li>Measure real blank stock with digital calipers (${fmtLen(mf.geometry.measuredThickness_mm, 2, 3)} entered).</li>
+            <li>Cut <b>Sheet 00</b> kerf test coupon on scrap and confirm tight press-fit slot offset.</li>
+            <li>Cut Sheets 01..${String(mt.totalSheets).padStart(2, '0')} inner slots first (C02), then scores (C01), then outer cuts (C00).</li>
+            <li>Dry-fit parts 01..${mf.geometry.slatCount} using back-edge <b>UP</b> IDs; apply glue sparingly along spine.</li>
+            <li>Mount using: <b>${esc(mt.hangingRecommendation)}</b></li>
+          </ol>
+        </div>
+        <div>
+          <h3>Material Prep &amp; Finish</h3>
+          <p class="muted" style="margin:0 0 8px">${esc(mat.char_profile)}</p>
+          <p class="muted" style="margin:0"><b>Recommended Finish:</b> ${esc(mat.finish_recipe)}</p>
+          <p class="muted" style="margin:8px 0 0"><b>Sheet Utilization:</b> ${mt.utilizationPct}% &middot; <b>Cut Path:</b> ${fmtPath(mt.cutLength_m)}</p>
+        </div>
+      `;
+    }
+
+    function buildClientKerfCouponSvg(mf) {
+      const t = mf.geometry.measuredThickness_mm, isCnc = mf.machine.process === 'cnc', bit = mf.geometry.bitDiameter_mm;
+      const offs = [-0.20, -0.15, -0.10, -0.05, 0, 0.05, 0.10, 0.15, 0.20];
+      let inner = '';
+      offs.forEach((off, i) => {
+        const cx = 11 + i * 13.8, sw = Math.max(1, t + off), sx = cx - sw / 2;
+        inner += `<rect x="${sx.toFixed(2)}" y="36" width="${sw.toFixed(2)}" height="20" fill="none" stroke="#ef4444" stroke-width="0.35"/>`;
+        if (isCnc && bit > 0) {
+          inner += `<circle cx="${sx.toFixed(2)}" cy="36" r="${(bit/2).toFixed(2)}" fill="none" stroke="#22d3ee" stroke-width="0.22"/>`;
+          inner += `<circle cx="${(sx+sw).toFixed(2)}" cy="36" r="${(bit/2).toFixed(2)}" fill="none" stroke="#22d3ee" stroke-width="0.22"/>`;
+        }
+        inner += `<text x="${cx}" y="31" text-anchor="middle" fill="#93c5fd" font-family="ui-monospace,monospace" font-size="2.8">${off >= 0 ? '+' : ''}${off.toFixed(2)}</text>`;
+        inner += `<text x="${cx}" y="26" text-anchor="middle" fill="#64748b" font-family="ui-monospace,monospace" font-size="2.0">${sw.toFixed(2)}</text>`;
+      });
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="140mm" height="62mm" viewBox="0 0 140 62">
+        <rect width="140" height="62" fill="#0b1220"/>
+        <text x="5" y="9" fill="#22d3ee" font-family="ui-monospace,monospace" font-size="3.4">CUT #0 KERF COUPON | Stock ${t.toFixed(2)} mm | ${isCnc ? 'CNC Bit ' + bit.toFixed(2) : 'Kerf ' + mf.geometry.kerf_mm.toFixed(2)} mm</text>
+        <path d="M4,14 H136 V56 H4 Z" fill="none" stroke="#e2e8f0" stroke-width="0.45"/>
+        <text x="70" y="19" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="2.5">Press-fit scrap slat into slots; record winning offset in Setup.</text>
+        ${inner}</svg>`;
+    }
+
+    function buildClientSheetSvg(mf, sheetIdx) {
+      const e = mf.envelope, sh = (mf._clientSheets || [])[sheetIdx - 1];
+      if (!sh) return buildClientKerfCouponSvg(mf);
+      const isCnc = mf.machine.process === 'cnc', bit = mf.geometry.bitDiameter_mm;
+      const cw = Math.max(e.bedX_mm, e.blankX_mm) + 20, ch = Math.max(e.bedY_mm, e.blankY_mm) + 28;
+      const ox = 10, oy = 18;
+      let body = `<rect x="${ox}" y="${oy}" width="${e.bedX_mm}" height="${e.bedY_mm}" fill="none" stroke="#475569" stroke-width="0.6" stroke-dasharray="4 3"/>
+        <rect x="${ox}" y="${oy}" width="${e.blankX_mm}" height="${e.blankY_mm}" fill="#0f172a" stroke="#22d3ee" stroke-width="0.7"/>`;
+      if (sh.backerTile) {
+        const bt = sh.backerTile, bx = ox + e.margin_mm, by = oy + e.margin_mm;
+        body += `<rect x="${bx}" y="${by}" width="${bt.w}" height="${bt.h}" fill="none" stroke="#f8fafc" stroke-width="0.5"/>`;
+        bt.slots.forEach((s) => {
+          body += `<rect x="${bx + s.x}" y="${by + s.y}" width="${s.w}" height="${s.h}" fill="none" stroke="#ef4444" stroke-width="0.32"/>`;
+          if (isCnc && bit > 0) body += `<circle cx="${bx + s.x}" cy="${by + s.y}" r="${bit/2}" fill="none" stroke="#22d3ee" stroke-width="0.22"/>`;
+        });
+        body += `<text x="${bx + 4}" y="${by + 9}" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="4">${esc(bt.label)}</text>`;
+      }
+      sh.parts.forEach((p) => {
+        const pts = p.poly.map((v) => `${(ox + p.x + v[0]).toFixed(2)},${(oy + p.y + v[1]).toFixed(2)}`).join(' ');
+        body += `<polygon points="${pts}" fill="rgba(217,119,6,0.18)" stroke="#f8fafc" stroke-width="0.45"/>`;
+        body += `<text x="${ox + p.x + 3}" y="${oy + p.y + 6.5}" fill="#60a5fa" font-family="ui-monospace,monospace" font-size="3.4">${esc(p.label)}</text>`;
+      });
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${cw}mm" height="${ch}mm" viewBox="0 0 ${cw} ${ch}">
+        <rect width="${cw}" height="${ch}" fill="#090f1d"/>
+        <text x="${ox}" y="11" fill="#22d3ee" font-family="ui-monospace,monospace" font-size="5">SHEET ${String(sheetIdx).padStart(2,'0')} | Bed ${fmtDims(e.bedX_mm, e.bedY_mm)} | Blank ${fmtDims(e.blankX_mm, e.blankY_mm)} | Parts: ${sh.parts.length}</text>
+        ${body}</svg>`;
+    }
+
+    function renderBlueprintOrSheet(mf) {
+      $('btnBlueprintView').classList.toggle('active', state.bpMode === 'blueprint');
+      $('btnSheetView').classList.toggle('active', state.bpMode === 'sheet');
+      $('sheetControls').style.display = state.bpMode === 'sheet' ? 'flex' : 'none';
+      $('blueprintLegend').style.display = state.bpMode === 'sheet' ? 'flex' : 'none';
+
+      const g = mf.geometry, r = mf.readability, e = mf.envelope;
+      $('blueprintAudit').innerHTML = `
+        <div class="kpi"><small>Slat Pitch</small><strong>${fmtLen(r.slatPitch_mm, 2, 2)}</strong><span>Gap: ${fmtLen(r.airGap_mm, 2, 2)}</span></div>
+        <div class="kpi"><small>Shadow Occlusion</small><strong>${r.shadowOcclusionDeg}°</strong><span>Overhead grazing angle</span></div>
+        <div class="kpi"><small>Nyquist Min Feature</small><strong>${fmtLen(r.nyquistMinFeature_mm, 1, 2)}</strong><span>2× pitch rule</span></div>
+        <div class="kpi"><small>Fin Aspect Ratio</small><strong>${r.finAspectRatio}:1</strong><span>${r.finAspectRatio > 22 ? 'Consider thicker stock' : 'Rigid & safe'}</span></div>
+      `;
+
+      if (state.bpMode === 'blueprint') {
+        const slats = g.slats || [];
+        const midSlat = slats[Math.floor(slats.length / 2)] || { profile_mm: [g.minSpine_mm, g.maxRelief_mm] };
+        const frontW = 460, frontH = 260, sx = 52, sy = 48;
+        const scale = Math.min(frontW / g.pieceWidth_mm, frontH / g.pieceHeight_mm);
+        const fw = g.pieceWidth_mm * scale, fh = g.pieceHeight_mm * scale;
+        let ribLines = '';
+        for (let i = 0; i < slats.length; i++) {
+          const x = sx + (i / Math.max(1, slats.length - 1)) * fw;
+          const peak = slats[i].max_depth_mm;
+          const op = 0.25 + 0.7 * ((peak - g.minSpine_mm) / Math.max(1, g.maxRelief_mm - g.minSpine_mm));
+          ribLines += `<line x1="${x.toFixed(1)}" y1="${sy}" x2="${x.toFixed(1)}" y2="${(sy + fh).toFixed(1)}" stroke="#22d3ee" stroke-opacity="${op.toFixed(2)}" stroke-width="1.4"/>`;
+        }
+        const profPath = midSlat.profile_mm.map((d, j) => {
+          const px = 610 + d * 1.9;
+          const py = sy + (j / Math.max(1, midSlat.profile_mm.length - 1)) * fh;
+          return `${j === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
+        }).join(' ') + ` L610,${sy + fh} L610,${sy} Z`;
+        $('blueprintWrap').innerHTML = `
+          <svg viewBox="0 0 880 390" width="100%" style="max-width:980px">
+            <rect width="880" height="390" fill="#070e1d"/>
+            <g stroke="#1e293b" stroke-width="0.6">
+              ${Array.from({ length: 22 }, (_, i) => `<line x1="${i * 40}" y1="0" x2="${i * 40}" y2="390"/>`).join('')}
+              ${Array.from({ length: 10 }, (_, i) => `<line x1="0" y1="${i * 40}" x2="880" y2="${i * 40}"/>`).join('')}
+            </g>
+            <text x="${sx}" y="26" fill="#22d3ee" font-family="ui-monospace,monospace" font-size="12">FRONT ELEVATION (ORTHOGRAPHIC) · ${fmtLen(g.pieceWidth_mm, 0, 2)} × ${fmtLen(g.pieceHeight_mm, 0, 2)}</text>
+            <rect x="${sx}" y="${sy}" width="${fw}" height="${fh}" fill="rgba(15,23,42,0.85)" stroke="#38bdf8" stroke-width="1.6"/>
+            ${ribLines}
+            <line x1="${sx + fw / 2}" y1="${sy - 8}" x2="${sx + fw / 2}" y2="${sy + fh + 8}" stroke="#f59e0b" stroke-dasharray="5 3" stroke-width="1"/>
+            <text x="${sx + fw / 2}" y="${sy + fh + 24}" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="11">SECTION A-A (CENTER RIB)</text>
+            <text x="610" y="26" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="12">SECTION A-A (ENVELOPE)</text>
+            <path d="${profPath}" fill="rgba(245,158,11,0.22)" stroke="#fbbf24" stroke-width="1.6"/>
+            <line x1="610" y1="${sy}" x2="610" y2="${sy + fh}" stroke="#22d3ee" stroke-width="2.2"/>
+            <text x="610" y="${sy + fh + 24}" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">Spine ${fmtLen(g.minSpine_mm, 0, 2)} · Peak ${fmtLen(g.maxRelief_mm, 0, 2)}</text>
+            <text x="${sx}" y="366" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">JOINERY: ${esc(mf.joinery.toUpperCase())} · TILING: ${e.needsTiling ? e.tilesX + '×' + e.tilesY + ' MODULAR' : 'SINGLE BLANK'} · HANG: ${esc(mf.metrics.hangingRecommendation)}</text>
+          </svg>
+        `;
+      } else {
+        const total = (mf._clientSheets || mf.sheets || []).length;
+        const sel = $('sheetSelect');
+        sel.innerHTML = `<option value="0">Sheet 00 : Cut #0 Kerf Test Coupon</option>` +
+          Array.from({ length: total }, (_, i) => `<option value="${i + 1}">Sheet ${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</option>`).join('');
+        sel.value = String(Math.min(state.selectedSheet, total));
+        const idx = Number(sel.value);
+        if (state.live && !IS_STATIC_SANDBOX) {
+          const url = idx === 0 ? '/api/export/kerf-coupon.svg' : `/api/export/sheet/${idx}.svg`;
+          fetch(url).then((res) => res.text()).then((svg) => { $('blueprintWrap').innerHTML = svg; }).catch(() => {
+            $('blueprintWrap').innerHTML = idx === 0 ? buildClientKerfCouponSvg(mf) : buildClientSheetSvg(mf, idx);
+          });
+        } else {
+          $('blueprintWrap').innerHTML = idx === 0 ? buildClientKerfCouponSvg(mf) : buildClientSheetSvg(mf, idx);
+        }
+      }
+    }
+
+    function draw3D() {
+      const canvas = $('view3d');
+      if (!canvas || !state.manifest) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const mf = state.manifest, g = mf.geometry;
+      const fin = mf.finish || 'raw_birch_char';
+      const slats = g.slats || [];
+      if (!slats.length) return;
+
+      const finishColors = {
+        raw_birch_char: { base: [204, 158, 102], edge: [72, 42, 20], back: '#1c1917' },
+        monochrome_matte: { base: [224, 222, 214], edge: [242, 240, 234], back: '#27272a' },
+        walnut_black: { base: [106, 63, 38], edge: [168, 118, 78], back: '#09090b' },
+        edge_lit_acrylic: { base: [56, 189, 248], edge: [186, 230, 253], back: '#041221' }
+      };
+      const pal = finishColors[fin] || finishColors.raw_birch_char;
+
+      const yaw = state.yaw + (state.parallax ? Math.sin(state.parallaxPhase) * 0.42 : 0);
+      const pitch = state.pitch;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const scale = Math.min(W / g.pieceWidth_mm, H / g.pieceHeight_mm) * 0.72 * state.zoom;
+      const proj = (x, y, z) => {
+        const x1 = x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const persp = 1150 / Math.max(220, 1150 - z2 * scale * 0.55);
+        return [W / 2 + x1 * scale * persp, H / 2 - y2 * scale * persp, z2];
+      };
+
+      const az = (state.cfg.lightAzimuthDeg * Math.PI) / 180;
+      const el = (state.cfg.lightElevationDeg * Math.PI) / 180;
+      const lx = Math.sin(az) * Math.cos(el), ly = Math.sin(el), lz = Math.cos(az) * Math.cos(el);
+      const shade = (nx, ny, nz, base) => {
+        const d = Math.max(0, nx * lx + ny * ly + nz * lz);
+        const k = 0.28 + 0.78 * d;
+        return `rgb(${Math.min(255, Math.round(base[0]*k))},${Math.min(255, Math.round(base[1]*k))},${Math.min(255, Math.round(base[2]*k))})`;
+      };
+
+      const bw = g.pieceWidth_mm / 2, bh = g.pieceHeight_mm / 2;
+      const bz = -state.explode * 65;
+      const frontFacing = cy * cp >= 0;
+      const drawBacker = () => {
+        const bp = [proj(-bw, bh, bz), proj(bw, bh, bz), proj(bw, -bh, bz), proj(-bw, -bh, bz)];
+        ctx.beginPath();
+        bp.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+        ctx.closePath();
+        ctx.fillStyle = pal.back; ctx.fill();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.stroke();
+      };
+      const renderSortedWithBacker = (items) => {
+        items.sort((a, b) => a.depth - b.depth);
+        if (frontFacing) {
+          drawBacker();
+          items.forEach((it) => it.draw());
+        } else {
+          items.forEach((it) => it.draw());
+          drawBacker();
+        }
+      };
+
+      if (mf.mode === 'contour_z') {
+        const layers = Math.max(6, Math.min(12, Math.round(g.maxRelief_mm / Math.max(2, g.measuredThickness_mm))));
+        const items = [];
+        for (let l = 0; l < layers; l++) {
+          const frac = (l + 1) / layers;
+          const z = frac * g.maxRelief_mm + state.explode * l * 10;
+          const rScale = 1 - frac * 0.62;
+          const col = shade(0, 0.35 + frac * 0.5, 0.75, fin === 'monochrome_matte' ? pal.base : [40 + l * 18, 120 + l * 10, 150 + (layers - l) * 8]);
+          items.push({
+            depth: proj(0, 0, z)[2],
+            draw: () => {
+              ctx.beginPath();
+              for (let a = 0; a <= 44; a++) {
+                const th = (a / 44) * Math.PI * 2;
+                const wob = 1 + 0.14 * Math.sin(th * 3 + l * 0.4);
+                const pt = proj(Math.cos(th) * bw * rScale * wob, Math.sin(th) * bh * rScale * 0.72 * wob, z);
+                if (a === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+              }
+              ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+              ctx.strokeStyle = '#020617'; ctx.lineWidth = 1; ctx.stroke();
+            }
+          });
+        }
+        renderSortedWithBacker(items);
+        return;
+      }
+
+      if (mf.mode === 'cnc_relief') {
+        const rows = 20, cols = Math.min(36, slats.length);
+        const items = [];
+        for (let i = 0; i < cols - 1; i++) {
+          const s0 = slats[Math.floor((i / cols) * slats.length)];
+          const s1 = slats[Math.floor(((i + 1) / cols) * slats.length)];
+          const x0 = -bw + (i / (cols - 1)) * g.pieceWidth_mm;
+          const x1 = -bw + ((i + 1) / (cols - 1)) * g.pieceWidth_mm;
+          for (let j = 0; j < rows - 1; j++) {
+            const idx0 = Math.floor((j / rows) * s0.profile_mm.length);
+            const idx1 = Math.floor(((j + 1) / rows) * s0.profile_mm.length);
+            const y0 = bh - (j / (rows - 1)) * g.pieceHeight_mm;
+            const y1 = bh - ((j + 1) / (rows - 1)) * g.pieceHeight_mm;
+            const z00 = s0.profile_mm[idx0], z01 = s0.profile_mm[idx1], z10 = s1.profile_mm[idx0], z11 = s1.profile_mm[idx1];
+            const dzdx = (z10 - z00) / Math.max(1, x1 - x0);
+            const dzdy = (z00 - z01) / Math.max(1, y0 - y1);
+            const p0 = proj(x0, y0, z00), p1 = proj(x1, y0, z10), p2 = proj(x1, y1, z11), p3 = proj(x0, y1, z01);
+            const avgZ = (p0[2] + p1[2] + p2[2] + p3[2]) * 0.25;
+            const fill = shade(-dzdx, -dzdy, 1, pal.base);
+            items.push({
+              depth: avgZ,
+              draw: () => {
+                ctx.beginPath();
+                ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
+                ctx.fillStyle = fill; ctx.fill();
+                ctx.strokeStyle = 'rgba(34,211,238,0.12)'; ctx.lineWidth = 0.5; ctx.stroke();
+              }
+            });
+          }
+        }
+        renderSortedWithBacker(items);
+        return;
+      }
+
+      const vert = mf.orientation !== 'horizontal';
+      const items = [];
+      slats.forEach((s, i) => {
+        const u = i / Math.max(1, slats.length - 1);
+        const spread = state.explode * (i - slats.length / 2) * 3.8;
+        const cxS = vert ? -bw + u * g.pieceWidth_mm + spread : 0;
+        const cyS = vert ? 0 : bh - u * g.pieceHeight_mm + spread * 0.6;
+        const avgD = s.profile_mm.reduce((a, b) => a + b, 0) / s.profile_mm.length;
+        const czS = avgD * 0.5 + state.explode * 22;
+        items.push({
+          depth: proj(cxS, cyS, czS)[2],
+          draw: () => {
+            const n = s.profile_mm.length;
+            ctx.beginPath();
+            for (let j = 0; j < n; j++) {
+              const v = j / (n - 1);
+              const x = vert ? -bw + u * g.pieceWidth_mm + spread : -bw + v * g.pieceWidth_mm;
+              const y = vert ? bh - v * g.pieceHeight_mm : bh - u * g.pieceHeight_mm + spread * 0.6;
+              const p = proj(x, y, s.profile_mm[j] + state.explode * 22);
+              if (j === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+            }
+            for (let j = n - 1; j >= 0; j--) {
+              const v = j / (n - 1);
+              const x = vert ? -bw + u * g.pieceWidth_mm + spread : -bw + v * g.pieceWidth_mm;
+              const y = vert ? bh - v * g.pieceHeight_mm : bh - u * g.pieceHeight_mm + spread * 0.6;
+              const p = proj(x, y, state.explode * 22);
+              ctx.lineTo(p[0], p[1]);
+            }
+            ctx.closePath();
+            const peak = s.max_depth_mm;
+            const nz = 0.3 + 0.5 * ((peak - g.minSpine_mm) / Math.max(1, g.maxRelief_mm - g.minSpine_mm));
+            ctx.fillStyle = shade(vert ? (sy >= 0 ? -0.55 : 0.55) : 0, vert ? 0.25 : 0.65, nz, pal.base);
+            ctx.fill();
+            ctx.strokeStyle = `rgb(${pal.edge[0]},${pal.edge[1]},${pal.edge[2]})`;
+            ctx.lineWidth = fin === 'edge_lit_acrylic' ? 1.7 : 1.3;
+            ctx.stroke();
+          }
+        });
+      });
+
+      if (mf.mode === 'waffle_2d') {
+        const cross = 10;
+        for (let k = 0; k < cross; k++) {
+          const v = (k + 0.5) / cross;
+          const czC = g.maxRelief_mm * 0.5 + state.explode * 40;
+          items.push({
+            depth: proj(0, bh - v * g.pieceHeight_mm, czC)[2],
+            draw: () => {
+              ctx.beginPath();
+              for (let i = 0; i < slats.length; i++) {
+                const u = i / Math.max(1, slats.length - 1);
+                const prof = slats[i].profile_mm;
+                const d = prof[Math.min(prof.length - 1, Math.round(v * (prof.length - 1)))];
+                const p = proj(-bw + u * g.pieceWidth_mm, bh - v * g.pieceHeight_mm, d + state.explode * 40);
+                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+              }
+              ctx.strokeStyle = 'rgba(34,211,238,0.88)'; ctx.lineWidth = 2.0; ctx.stroke();
+            }
+          });
+        }
+      }
+      renderSortedWithBacker(items);
+    }
+
+    function updateCfg(patch) {
+      if (patch.pricing) {
+        state.cfg.pricing = { ...(state.cfg.pricing || {}), ...patch.pricing };
+        delete patch.pricing;
+      }
+      Object.assign(state.cfg, patch);
+      if (state.live && !IS_STATIC_SANDBOX) {
+        fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.cfg) })
+          .then((r) => r.json())
+          .then((data) => {
+            state.buildId = data.buildId;
+            state.cfg = { ...DEFAULT_CFG, ...data.project, pricing: { ...DEFAULT_CFG.pricing, ...(data.project.pricing || {}) } };
+            state.manifest = data.manifest;
+            state.manifest._clientSheets = computeLocalManifest(state.cfg)._clientSheets;
+            syncFormFromCfg();
+            renderAll();
+          }).catch(() => {
+            state.manifest = computeLocalManifest(state.cfg);
+            syncFormFromCfg(); renderAll();
+          });
+      } else {
+        state.manifest = computeLocalManifest(state.cfg);
+        syncFormFromCfg();
+        renderAll();
+      }
+    }
+
+    function saveWorkshop(locked) {
+      state.workshopLocked = locked;
+      const ws = {
+        schemaVersion: '1', locked,
+        unitSystem: state.cfg.unitSystem || 'metric',
+        machineId: state.cfg.machineId,
+        customMachines: state.cfg.customMachines || [],
+        blankPresetId: state.cfg.blankPresetId,
+        blankX_mm: state.cfg.blankX_mm, blankY_mm: state.cfg.blankY_mm,
+        materialId: state.cfg.materialId, measuredThickness_mm: state.cfg.measuredThickness_mm,
+        kerf_mm: state.cfg.kerf_mm, bitDiameter_mm: state.cfg.bitDiameter_mm,
+        companionTools: state.cfg.companionTools
+      };
+      if (state.live && !IS_STATIC_SANDBOX) {
+        fetch('/api/workshop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ws) }).catch(() => {});
+      }
+      try { localStorage.setItem(LS_WORKSHOP_KEY, JSON.stringify(ws)); } catch (_) {}
+      syncFormFromCfg();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
+        if (btn.dataset.tab === 'view3d') draw3D();
+      }));
+
+      $('unitMetricBtn').addEventListener('click', () => updateCfg({ unitSystem: 'metric' }));
+      $('unitSaeBtn').addEventListener('click', () => updateCfg({ unitSystem: 'sae' }));
+
+      const onCurrencyChange = (code) => updateCfg({ pricing: { currency: code } });
+      $('topCurrencySelect').addEventListener('change', (e) => onCurrencyChange(e.target.value));
+      $('bomCurrencySelect').addEventListener('change', (e) => onCurrencyChange(e.target.value));
+
+      $('projectName').addEventListener('input', (e) => updateCfg({ projectName: e.target.value }));
+      $('machineSelect').addEventListener('change', (e) => {
+        if (e.target.value === '__add_custom__') {
+          openCustomMachinePanel(true);
+          e.target.value = resolveMachine(state.cfg.machineId).id;
+          return;
+        }
+        const m = resolveMachine(e.target.value);
+        updateCfg({ machineId: m.id, kerf_mm: m.default_kerf_mm, bitDiameter_mm: m.default_bit_mm || 3.175 });
+      });
+
+      $('addCustomMachineBtn').addEventListener('click', () => {
+        openCustomMachinePanel($('customMachinePanel').style.display === 'none');
+      });
+      $('cancelCustomMachineBtn').addEventListener('click', () => openCustomMachinePanel(false));
+      $('cmProcess').addEventListener('change', (e) => {
+        const proc = e.target.value;
+        $('cmKerfLabel').innerHTML = `<span>${proc === 'cnc' ? 'Endmill Bit Ø' : 'Default Kerf'} (<span class="unit-lbl">${unitLbl()}</span>)</span>`;
+        $('cmFormat').value = proc === 'cnc' ? 'dxf' : (proc === 'fdm' ? 'stl' : 'svg');
+        $('cmClearAcrylic').checked = proc !== 'laser_diode';
+      });
+      $('saveCustomMachineBtn').addEventListener('click', () => {
+        const name = ($('cmName').value || '').trim() || 'Custom Machine';
+        const proc = $('cmProcess').value;
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'shop';
+        const id = `custom-${slug}-${Date.now().toString(36).slice(-4)}`;
+        const kbVal = toMm($('cmKerfOrBit').value || (proc === 'cnc' ? 3.175 : 0.15));
+        const cm = normalizeCustomMachine({
+          id, name, process: proc,
+          bed_x_mm: toMm($('cmBedX').value),
+          bed_y_mm: toMm($('cmBedY').value),
+          max_cut_wood_mm: toMm($('cmMaxCut').value),
+          clamp_margin_mm: toMm($('cmMargin').value),
+          default_kerf_mm: proc === 'cnc' ? 0 : kbVal,
+          default_bit_mm: proc === 'cnc' ? kbVal : 0,
+          export_format: $('cmFormat').value,
+          passthrough: $('cmPassthrough').checked,
+          cuts_clear_acrylic: $('cmClearAcrylic').checked,
+          notes: `Custom ${proc.replace('_', ' ')} profile saved in workspace.`
+        });
+        const nextList = [...(state.cfg.customMachines || []), cm];
+        openCustomMachinePanel(false);
+        updateCfg({ customMachines: nextList, machineId: cm.id, kerf_mm: cm.default_kerf_mm, bitDiameter_mm: cm.default_bit_mm || 3.175 });
+      });
+      $('deleteCustomMachineBtn').addEventListener('click', () => {
+        const activeId = state.cfg.machineId;
+        const nextList = (state.cfg.customMachines || []).filter((x) => x.id !== activeId);
+        updateCfg({ customMachines: nextList, machineId: 'xtool-s1-40w' });
+      });
+
+      $('blankPresetSelect').addEventListener('change', (e) => {
+        const bp = byId(state.profiles.blank_presets, e.target.value);
+        updateCfg({ blankPresetId: bp.id, blankX_mm: bp.x_mm, blankY_mm: bp.y_mm });
+      });
+      $('blankX').addEventListener('change', (e) => updateCfg({ blankPresetId: 'custom', blankX_mm: toMm(e.target.value) }));
+      $('blankY').addEventListener('change', (e) => updateCfg({ blankPresetId: 'custom', blankY_mm: toMm(e.target.value) }));
+      $('materialSelect').addEventListener('change', (e) => {
+        const mat = byId(state.profiles.materials, e.target.value);
+        updateCfg({
+          materialId: mat.id, measuredThickness_mm: mat.nominal_mm,
+          pricing: {
+            primaryMode: mat.default_pricing.mode,
+            primaryPiecePrice: mat.default_pricing.piece_price,
+            primaryPackPrice: mat.default_pricing.pack_price,
+            primaryPackQty: mat.default_pricing.pack_qty
+          }
+        });
+      });
+      $('measuredThickness').addEventListener('change', (e) => updateCfg({ measuredThickness_mm: toMm(e.target.value) }));
+      $('kerfOrBit').addEventListener('change', (e) => {
+        const m = resolveMachine(state.cfg.machineId);
+        updateCfg(m.process === 'cnc' ? { bitDiameter_mm: toMm(e.target.value) } : { kerf_mm: toMm(e.target.value) });
+      });
+
+      $('subjectSelect').addEventListener('change', (e) => updateCfg({ subject: e.target.value }));
+      $('orientationSelect').addEventListener('change', (e) => updateCfg({ orientation: e.target.value }));
+      $('joinerySelect').addEventListener('change', (e) => updateCfg({ joinery: e.target.value }));
+      $('finishSelect').addEventListener('change', (e) => updateCfg({ finish: e.target.value }));
+      [['pieceW','pieceWidth_mm'],['pieceH','pieceHeight_mm'],['slatCount','slatCount'],['minSpine','minSpine_mm'],['maxRelief','maxRelief_mm'],['waveBlend','waveBlend'],['lightAz','lightAzimuthDeg'],['lightEl','lightElevationDeg']].forEach(([el, key]) => {
+        $(el).addEventListener('input', (e) => updateCfg({ [key]: Number(e.target.value) }));
+      });
+      $('explodeSlider').addEventListener('input', (e) => { state.explode = Number(e.target.value); $('explodeVal').textContent = `${Math.round(state.explode * 100)}%`; draw3D(); });
+      $('parallaxBtn').addEventListener('click', () => {
+        state.parallax = !state.parallax;
+        $('parallaxBtn').textContent = `Walk-By Parallax: ${state.parallax ? 'On' : 'Off'}`;
+        if (state.parallax) tickParallax();
+      });
+      $('resetCamBtn').addEventListener('click', () => { state.yaw = -0.42; state.pitch = 0.22; state.zoom = 1; draw3D(); });
+
+      const c3d = $('view3d');
+      c3d.addEventListener('pointerdown', (e) => { state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY; c3d.setPointerCapture(e.pointerId); });
+      c3d.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        state.yaw += (e.clientX - state.lastX) * 0.008;
+        state.pitch = Math.max(-1.05, Math.min(1.05, state.pitch + (e.clientY - state.lastY) * 0.007));
+        state.lastX = e.clientX; state.lastY = e.clientY;
+        draw3D();
+      });
+      c3d.addEventListener('pointerup', () => { state.dragging = false; });
+      c3d.addEventListener('wheel', (e) => { e.preventDefault(); state.zoom = Math.max(0.55, Math.min(2.1, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); draw3D(); }, { passive: false });
+
+      $('btnBlueprintView').addEventListener('click', () => { state.bpMode = 'blueprint'; renderBlueprintOrSheet(state.manifest); });
+      $('btnSheetView').addEventListener('click', () => { state.bpMode = 'sheet'; renderBlueprintOrSheet(state.manifest); });
+      $('sheetSelect').addEventListener('change', (e) => { state.selectedSheet = Number(e.target.value); renderBlueprintOrSheet(state.manifest); });
+      $('dlSvgBtn').addEventListener('click', () => {
+        const idx = state.selectedSheet;
+        if (state.live && !IS_STATIC_SANDBOX) {
+          window.open(idx === 0 ? '/api/export/kerf-coupon.svg' : `/api/export/sheet/${idx}.svg`, '_blank');
+        } else {
+          const svg = idx === 0 ? buildClientKerfCouponSvg(state.manifest) : buildClientSheetSvg(state.manifest, idx);
+          downloadBlob(svg, idx === 0 ? 'sheet_00_kerf_coupon.svg' : `sheet_${String(idx).padStart(2,'0')}.svg`, 'image/svg+xml');
+        }
+      });
+      $('dlDxfBtn').addEventListener('click', () => {
+        const idx = Math.max(1, state.selectedSheet);
+        if (state.live && !IS_STATIC_SANDBOX) {
+          window.open(`/api/export/sheet/${idx}.dxf`, '_blank');
+        } else {
+          downloadBlob(`0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n`, `sheet_${String(idx).padStart(2,'0')}.dxf`, 'application/dxf');
+        }
+      });
+
+      $('primModePiece').addEventListener('click', () => updateCfg({ pricing: { primaryMode: 'piece' } }));
+      $('primModePack').addEventListener('click', () => updateCfg({ pricing: { primaryMode: 'pack' } }));
+      $('primPiecePrice').addEventListener('change', (e) => updateCfg({ pricing: { primaryPiecePrice: Number(e.target.value) } }));
+      $('primPackPrice').addEventListener('change', (e) => updateCfg({ pricing: { primaryPackPrice: Number(e.target.value) } }));
+      $('primPackQty').addEventListener('change', (e) => updateCfg({ pricing: { primaryPackQty: Math.max(1, Number(e.target.value)) } }));
+      $('backerSeparate').addEventListener('change', (e) => updateCfg({ pricing: { backerSeparate: e.target.checked } }));
+      $('backerMatSelect').addEventListener('change', (e) => {
+        const mat = byId(state.profiles.materials, e.target.value);
+        updateCfg({ pricing: { backerMaterialId: mat.id, backerPiecePrice: mat.default_pricing.piece_price, backerPackPrice: mat.default_pricing.pack_price, backerPackQty: mat.default_pricing.pack_qty } });
+      });
+      $('backModePiece').addEventListener('click', () => updateCfg({ pricing: { backerMode: 'piece' } }));
+      $('backModePack').addEventListener('click', () => updateCfg({ pricing: { backerMode: 'pack' } }));
+      $('backPiecePrice').addEventListener('change', (e) => updateCfg({ pricing: { backerPiecePrice: Number(e.target.value) } }));
+      $('backPackPrice').addEventListener('change', (e) => updateCfg({ pricing: { backerPackPrice: Number(e.target.value) } }));
+      $('backPackQty').addEventListener('change', (e) => updateCfg({ pricing: { backerPackQty: Math.max(1, Number(e.target.value)) } }));
+      document.querySelectorAll('[data-li-preset]').forEach((btn) => btn.addEventListener('click', () => addLineItemPreset(btn.dataset.liPreset)));
+      $('bomQuickAddBtn').addEventListener('click', () => addLineItemPreset('custom'));
+      $('targetBudget').addEventListener('change', (e) => updateCfg({ pricing: { targetBudget: Number(e.target.value) } }));
+
+      $('toggleLockBtn').addEventListener('click', () => saveWorkshop(!state.workshopLocked));
+      $('exportProfileBtn').addEventListener('click', () => downloadBlob(JSON.stringify(state.cfg, null, 2), 'workshop.profile.json', 'application/json'));
+      $('importProfileInput').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { try { updateCfg(JSON.parse(r.result)); } catch (_) {} };
+        r.readAsText(f);
+      });
+      $('copySpecBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(JSON.stringify(state.cfg, null, 2)).then(() => {
+          $('copySpecBtn').textContent = 'Copied!';
+          setTimeout(() => { $('copySpecBtn').textContent = 'Copy project.fab.json'; }, 1400);
+        }).catch(() => {});
+      });
+    }
+
+    function tickParallax() {
+      if (!state.parallax) return;
+      state.parallaxPhase += 0.03;
+      draw3D();
+      requestAnimationFrame(tickParallax);
+    }
+
+    function downloadBlob(text, name, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+      a.download = name;
+      a.click();
+    }
+
+    async function boot() {
+      initSelectors();
+      bindEvents();
+
+      if (!IS_STATIC_SANDBOX) {
+        try {
+          const res = await fetch('/api/state', { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            state.live = true;
+            state.buildId = data.buildId;
+            state.profiles = data.profiles || state.profiles;
+            state.cfg = { ...DEFAULT_CFG, ...data.project, pricing: { ...DEFAULT_CFG.pricing, ...(data.project.pricing || {}) } };
+            state.workshopLocked = !!(data.workshop && data.workshop.locked);
+            state.manifest = data.manifest;
+            state.manifest._clientSheets = computeLocalManifest(state.cfg)._clientSheets;
+            populateCurrencyDropdowns();
+            $('syncPill').className = 'sync-pill live';
+            $('syncText').textContent = 'Live Auto-Refresh';
+            $('altViewLink').style.display = 'inline-flex';
+            syncFormFromCfg();
+            renderAll();
+            state.pollTimer = setInterval(async () => {
+              try {
+                const r = await fetch('/api/state', { cache: 'no-store' });
+                if (!r.ok) return;
+                const d = await r.json();
+                if (d.buildId && d.buildId !== state.buildId) {
+                  state.buildId = d.buildId;
+                  state.cfg = { ...DEFAULT_CFG, ...d.project, pricing: { ...DEFAULT_CFG.pricing, ...(d.project.pricing || {}) } };
+                  state.workshopLocked = !!(d.workshop && d.workshop.locked);
+                  state.manifest = d.manifest;
+                  state.manifest._clientSheets = computeLocalManifest(state.cfg)._clientSheets;
+                  syncFormFromCfg();
+                  renderAll();
+                }
+              } catch (_) {}
+            }, 1500);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_WORKSHOP_KEY) || 'null');
+        if (saved && saved.locked) {
+          state.workshopLocked = true;
+          Object.assign(state.cfg, {
+            unitSystem: saved.unitSystem || state.cfg.unitSystem,
+            machineId: saved.machineId || state.cfg.machineId,
+            customMachines: saved.customMachines || state.cfg.customMachines,
+            blankPresetId: saved.blankPresetId || state.cfg.blankPresetId,
+            blankX_mm: saved.blankX_mm || state.cfg.blankX_mm,
+            blankY_mm: saved.blankY_mm || state.cfg.blankY_mm,
+            materialId: saved.materialId || state.cfg.materialId,
+            measuredThickness_mm: saved.measuredThickness_mm || state.cfg.measuredThickness_mm,
+            kerf_mm: saved.kerf_mm || state.cfg.kerf_mm,
+            bitDiameter_mm: saved.bitDiameter_mm || state.cfg.bitDiameter_mm,
+            companionTools: saved.companionTools || state.cfg.companionTools
+          });
+        }
+      } catch (_) {}
+      state.manifest = computeLocalManifest(state.cfg);
+      syncFormFromCfg();
+      renderAll();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

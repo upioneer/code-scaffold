@@ -1,0 +1,47 @@
+{
+  "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
+  "specification": "https://code-scaffold.com/spec/v1",
+  "name": "reliefforge",
+  "version": "1",
+  "description": "Parametric slat wall art, interlocking waffle sculpture, Z-stacked contour, and CNC 2.5D/3D relief fabrication studio with baked-in machine profiles, bed vs blank nesting, Cut #0 kerf coupons, pack/piece BOM budgeting, and live-refreshing 3D HTML preview.",
+  "entryPoint": "./SKILL.md",
+  "engines": {
+    "python": ">=3.10"
+  },
+  "requiredPermissions": [
+    "fs:read",
+    "fs:write",
+    "net:connect",
+    "process:spawn"
+  ],
+  "category": "Animation & Graphics",
+  "keywords": [
+    "reliefforge",
+    "parametric-slat-art",
+    "lamella-relief",
+    "ribbed-wall-art",
+    "parallel-slice-sculpture",
+    "waffle-sculpture",
+    "topographic-relief",
+    "stacked-contour",
+    "cnc-bas-relief",
+    "laser-cutting",
+    "laser-nesting",
+    "kerf-test-coupon",
+    "dogbone-fillet",
+    "bed-vs-blank",
+    "multi-blank-tiling",
+    "pack-pricing-bom",
+    "project-budgeting",
+    "workshop-profile",
+    "slotted-backer",
+    "hidden-comb-rails",
+    "raking-light-preview",
+    "blender-cycles",
+    "svg-dxf-export",
+    "live-studio-preview",
+    "digital-fabrication"
+  ],
+  "hasSandbox": true,
+  "integrity": "cs:sha256:96b1bc8be0ff37aec98e9217fcf1e04a386d6f72171cc10f877aa5fd23373a1c"
+}

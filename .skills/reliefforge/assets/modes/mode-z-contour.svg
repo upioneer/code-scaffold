@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="Z-Stacked Topographic Layered Relief">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#0e1928"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="220" rx="12" fill="url(#bg3)"/>
+  <g opacity="0.14" stroke="#22d3ee" stroke-width="0.6">
+    <path d="M20 40H340M20 80H340M20 120H340M20 160H340M60 20V200M120 20V200M180 20V200M240 20V200M300 20V200"/>
+  </g>
+  <g stroke="#020617" stroke-width="1.1">
+    <path d="M46 146 Q92 94 188 106 Q272 114 316 144 Q270 182 178 176 Q88 176 46 146 Z" fill="#1e3a5f"/>
+    <path d="M64 134 Q108 86 190 96 Q262 104 298 132 Q256 164 180 160 Q100 158 64 134 Z" fill="#0e7490"/>
+    <path d="M84 120 Q122 76 190 86 Q248 92 278 118 Q242 146 180 142 Q116 142 84 120 Z" fill="#0891b2"/>
+    <path d="M104 106 Q138 66 190 74 Q236 80 258 104 Q228 128 180 124 Q130 124 104 106 Z" fill="#22d3ee"/>
+    <path d="M126 92 Q152 58 190 64 Q222 70 238 90 Q214 110 180 106 Q144 106 126 92 Z" fill="#67e8f9"/>
+    <path d="M148 78 Q166 52 190 56 Q210 60 220 76 Q202 90 180 88 Q158 88 148 78 Z" fill="#fbbf24"/>
+    <path d="M168 65 Q180 48 194 52 Q204 56 208 64 Q196 74 182 72 Q172 72 168 65 Z" fill="#fef3c7"/>
+  </g>
+  <g fill="#f8fafc" stroke="#020617" stroke-width="0.6">
+    <circle cx="96" cy="148" r="2.2"/><circle cx="272" cy="146" r="2.2"/>
+  </g>
+  <text x="16" y="204" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.2">MODE 03 : Z-STACKED TOPOGRAPHIC</text>
+  <text x="344" y="22" text-anchor="end" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="9">STEPPED CONTOURS</text>
+</svg>

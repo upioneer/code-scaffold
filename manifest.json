@@ -1,6 +1,6 @@
 {
     "metadata": {
-        "version": "7.55.0",
+        "version": "7.56.0",
         "lastUpdated": "2026-09-07T01:09:00Z"
     },
     "env": {
@@ -469,6 +469,13 @@
             "label": "React Modernization",
             "source": ".skills/react-modernization",
             "target": ".skills/react-modernization",
+            "method": "copy"
+        },
+        {
+            "id": "reliefforge",
+            "label": "ReliefForge Studio",
+            "source": ".skills/reliefforge",
+            "target": ".skills/reliefforge",
             "method": "copy"
         },
         {

@@ -35,6 +35,7 @@ Welcome to the official **Code Scaffold Skills Library**. This curated registry 
 | **PlayCanvas Engine** | Modular 3D/2D game engine for the web supporting WebGL and WebGPU. | `playcanvas-engine`, `3d-rendering`, `shader-graph`, `physics-ammo`, `webgl2` | v4 | `.skills/playcanvas-engine` |
 | **PlayCanvas SuperSplat** | High-performance tool for editing and optimizing 3D Gaussian Splats. | `playcanvas-supersplat`, `gaussian-splats`, `3d-splatting`, `point-cloud`, `photogrammetry` | v4 | `.skills/playcanvas-supersplat` |
 | **Quiver AI Vector Studio** | Enterprise vector graphics generation, raster image vectorization, SVG editing, animation, and Model Context Protocol (MCP) agent integrations using Quiver AI Arrow foundation models and REST APIs. | `quiver`, `quiver-ai`, `vector-graphics`, `svg-generation`, `image-vectorization` | v3 | `.skills/quiver` |
+| **ReliefForge Studio** | Parametric slat wall art, interlocking waffle sculpture, Z-stacked contour, and CNC 2.5D/3D relief fabrication studio with baked-in machine profiles, bed vs blank nesting, Cut #0 kerf coupons, pack/piece BOM budgeting, and live-refreshing 3D HTML preview. | `reliefforge`, `parametric-slat-art`, `lamella-relief`, `ribbed-wall-art`, `parallel-slice-sculpture` | v1 | `.skills/reliefforge` |
 
 ### Audio & Creative Media
 

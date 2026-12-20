@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="2D Interlocking Waffle Sculpture">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#0e1a2b"/>
+    </linearGradient>
+    <linearGradient id="xRib" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="yRib" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="220" rx="12" fill="url(#bg2)"/>
+  <g opacity="0.14" stroke="#22d3ee" stroke-width="0.6">
+    <path d="M20 40H340M20 80H340M20 120H340M20 160H340M60 20V200M120 20V200M180 20V200M240 20V200M300 20V200"/>
+  </g>
+  <polygon points="180,180 56,126 180,74 304,126" fill="#08101c" stroke="#334155" stroke-width="1.2"/>
+  <g stroke="#0f172a" stroke-width="0.9">
+    <path d="M88 112 Q132 58 216 96 L216 141 L88 140 Z" fill="url(#xRib)" opacity="0.72"/>
+    <path d="M110 100 Q158 34 242 84 L242 132 L110 132 Z" fill="url(#xRib)" opacity="0.82"/>
+    <path d="M132 90 Q180 18 264 78 L264 126 L132 126 Z" fill="url(#xRib)" opacity="0.92"/>
+    <path d="M154 108 Q198 44 282 94 L282 136 L154 148 Z" fill="url(#xRib)" opacity="0.85"/>
+  </g>
+  <g stroke="#0f172a" stroke-width="0.9">
+    <path d="M84 122 Q136 62 204 152 L204 166 L84 134 Z" fill="url(#yRib)" opacity="0.9"/>
+    <path d="M116 106 Q168 38 236 138 L236 154 L116 118 Z" fill="url(#yRib)" opacity="0.92"/>
+    <path d="M148 94 Q200 28 268 124 L268 140 L148 106 Z" fill="url(#yRib)" opacity="0.94"/>
+    <path d="M180 86 Q230 40 292 114 L292 128 L180 96 Z" fill="url(#yRib)" opacity="0.86"/>
+  </g>
+  <g fill="#f8fafc">
+    <circle cx="152" cy="100" r="2.2"/><circle cx="182" cy="86" r="2.2"/><circle cx="212" cy="96" r="2.2"/>
+    <circle cx="164" cy="116" r="2.2"/><circle cx="196" cy="106" r="2.2"/><circle cx="228" cy="114" r="2.2"/>
+  </g>
+  <text x="16" y="204" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.2">MODE 02 : 2D INTERLOCKING WAFFLE</text>
+  <text x="344" y="22" text-anchor="end" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="9">X + Y NOTCH GRID</text>
+</svg>

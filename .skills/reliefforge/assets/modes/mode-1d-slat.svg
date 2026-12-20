@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="1D Parallel Slat Lamella Relief">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#0f1b2e"/>
+    </linearGradient>
+    <linearGradient id="ribLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="45%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="ribSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="edgeGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="220" rx="12" fill="url(#bg1)"/>
+  <g opacity="0.16" stroke="#22d3ee" stroke-width="0.6">
+    <path d="M20 40H340M20 80H340M20 120H340M20 160H340M60 20V200M120 20V200M180 20V200M240 20V200M300 20V200"/>
+  </g>
+  <polygon points="56,162 296,192 310,48 70,22" fill="#09111f" stroke="#334155" stroke-width="1.5"/>
+  <g stroke="#22d3ee" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="65" y1="68" x2="304" y2="96"/>
+    <line x1="60" y1="126" x2="299" y2="154"/>
+  </g>
+  <g>
+    <path d="M74 30 L80 31 L84 156 L78 155 Q92 108 74 30 Z" fill="url(#ribSide)" stroke="#475569" stroke-width="0.7"/>
+    <path d="M90 32 L96 33 L100 158 L94 157 Q112 102 90 32 Z" fill="url(#ribLight)" stroke="#fef3c7" stroke-width="0.8"/>
+    <path d="M107 34 L113 35 L117 160 L111 159 Q136 96 107 34 Z" fill="url(#ribLight)" stroke="#fef3c7" stroke-width="0.9"/>
+    <path d="M124 36 L130 37 L134 162 L128 161 Q160 91 124 36 Z" fill="url(#ribLight)" stroke="url(#edgeGlow)" stroke-width="1"/>
+    <path d="M141 38 L147 39 L151 164 L145 163 Q186 88 141 38 Z" fill="url(#ribLight)" stroke="url(#edgeGlow)" stroke-width="1"/>
+    <path d="M158 40 L164 41 L168 166 L162 165 Q214 96 158 40 Z" fill="url(#ribLight)" stroke="url(#edgeGlow)" stroke-width="1.1"/>
+    <path d="M175 42 L181 43 L185 168 L179 167 Q232 104 175 42 Z" fill="url(#ribLight)" stroke="url(#edgeGlow)" stroke-width="1.1"/>
+    <path d="M192 44 L198 45 L202 170 L196 169 Q248 112 192 44 Z" fill="url(#ribLight)" stroke="url(#edgeGlow)" stroke-width="1.1"/>
+    <path d="M209 46 L215 47 L219 172 L213 171 Q258 116 209 46 Z" fill="url(#ribLight)" stroke="url(#edgeGlow)" stroke-width="1"/>
+    <path d="M226 48 L232 49 L236 174 L230 173 Q266 122 226 48 Z" fill="url(#ribLight)" stroke="#fef3c7" stroke-width="0.9"/>
+    <path d="M243 50 L249 51 L253 176 L247 175 Q274 128 243 50 Z" fill="url(#ribLight)" stroke="#fef3c7" stroke-width="0.8"/>
+    <path d="M260 52 L266 53 L270 178 L264 177 Q284 132 260 52 Z" fill="url(#ribLight)" stroke="#f59e0b" stroke-width="0.8"/>
+    <path d="M277 54 L283 55 L287 180 L281 179 Q294 136 277 54 Z" fill="url(#ribSide)" stroke="#64748b" stroke-width="0.7"/>
+  </g>
+  <g stroke="#22d3ee" stroke-width="1" fill="none" opacity="0.85">
+    <path d="M40 164 L40 24"/>
+    <path d="M35 24 H45 M35 164 H45"/>
+    <path d="M180 14 L180 30 M174 24 L180 30 L186 24"/>
+  </g>
+  <text x="16" y="204" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.2">MODE 01 : 1D PARALLEL SLAT / LAMELLA</text>
+  <text x="344" y="22" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="9">RAKING LIGHT</text>
+</svg>
