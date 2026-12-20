@@ -1,7 +1,7 @@
 {
   "label": "Clerk Authentication Perimeter",
   "description": "Authentication perimeter and identity management using Clerk.",
-  "version": "4",
+  "version": "5",
   "target": ".skills/clerk",
   "hasSandbox": false,
   "logo": [

@@ -19,8 +19,6 @@ keywords:
   - identity-provider
 ---
 
-name: clerk_authentication
-description: Skill for implementing and managing Clerk Auth boundaries and Next.js App Router security layers.
 
 # Clerk Authentication Perimeter
 

@@ -1,7 +1,7 @@
 {
   "label": "GitHub",
-  "description": "GitHub repository management, structured issue intake, .env-based identity, and CI/CD automation",
-  "version": "9",
+  "description": "GitHub repository management, Node.js 24-native GitHub Actions CI/CD blueprints and workflow audits, structured issue intake forms, .env-based identity, and pre-commit hygiene",
+  "version": "10",
   "target": ".skills/github",
   "hasSandbox": false,
   "logo": [

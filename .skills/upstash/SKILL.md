@@ -19,8 +19,6 @@ keywords:
   - ratelimit-sdk
 ---
 
-name: upstash_redis
-description: Skill for implementing connectionless Redis state operations and API rate limiting boundaries.
 
 # Upstash Redis Management
 

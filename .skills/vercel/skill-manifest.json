@@ -2,7 +2,7 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_vercel_skill",
-  "version": "5",
+  "version": "6",
   "description": "Configuration and deployment routines for Vercel hosting.",
   "entryPoint": "./SKILL.md",
   "engines": {
@@ -32,5 +32,5 @@
     "zero-config-deploy"
   ],
   "hasSandbox": false,
-  "integrity": "cs:sha256:74647efb2923700ccce5ea612fcd91cada2b71bb9f28cff77a795ac41251280d"
+  "integrity": "cs:sha256:1a13e4084df6dcf420c0f1726367608233d4dffa510a4d7c080b01cb993097eb"
 }

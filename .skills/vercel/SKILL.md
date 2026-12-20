@@ -19,8 +19,6 @@ keywords:
   - zero-config-deploy
 ---
 
-name: vercel_deployment
-description: Skill for managing and optimizing Vercel serverless and edge deployments.
 
 # Vercel Deployment Routine
 

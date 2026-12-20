@@ -19,10 +19,6 @@ keywords:
   - postgres-backend
 ---
 
----
-name: supabase_management
-description: Specialized skill for safely executing Supabase migrations and generating strict TypeScript types from the database schema.
----
 
 # Supabase Management Skill & Workflow
 

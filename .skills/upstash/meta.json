@@ -1,7 +1,7 @@
 {
   "label": "Upstash Redis Management",
   "description": "Serverless Redis management and rate limiting using Upstash.",
-  "version": "4",
+  "version": "5",
   "target": ".skills/upstash",
   "hasSandbox": false,
   "logo": [

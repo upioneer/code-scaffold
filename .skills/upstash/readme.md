@@ -1,6 +1,6 @@
 # Upstash Redis Management
 
-**Version:** 4
+**Version:** 5
 
 **Target:** `.skills/upstash`
 
@@ -22,6 +22,7 @@ Serverless Redis management and rate limiting using Upstash.
 This skill is built for the Code Scaffold engine. Please refer to the `SKILL.md` file inside this directory for the deep integration guidelines and agentic methodologies.
 
 ## Changelog
+* **v5** : Removed orphaned duplicate name and description frontmatter lines leaked into the SKILL.md body.
 * **v4** : Applied the SkillForge Keyword Contract: discovery keywords standardized to the 15 to 30 term lexicon with the skill slug first, mirrored identically across the manifest, readme badge, SKILL frontmatter, and registry index
 * **v3** : Standardized ASCII art logo to uniform 6-line ANSI Shadow format.
 * **v2** : Expanded capability descriptions

@@ -1,6 +1,6 @@
 # Node
 
-**Version:** 5
+**Version:** 6
 
 **Target:** `.skills/node`
 
@@ -25,6 +25,7 @@ Bootstraps a Node.js runtime environment
 This skill is built for the Code Scaffold engine. Please refer to the `SKILL.md` file inside this directory for the deep integration guidelines and agentic methodologies.
 
 ## Changelog
+* **v6** : Fixed newline-corrupted npm command references in SKILL.md and updated OIDC Trusted Publishing guidance to Node.js 24 LTS with actions/setup-node@v7.
 * **v5** : Applied the SkillForge Keyword Contract: discovery keywords standardized to the 15 to 30 term lexicon with the skill slug first, mirrored identically across the manifest, readme badge, SKILL frontmatter, and registry index
 * **v4** : Integrated NPM Trusted Publishing OIDC invariants and safe CI testing strategies
 * **v3** : Integrated aggressive Windows dev server port clearance protocols

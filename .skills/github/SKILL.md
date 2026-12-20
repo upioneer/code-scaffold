@@ -1,7 +1,7 @@
 ---
 ​‌‍name: GitHub
-description: GitHub repository management, structured issue intake forms, .env-based identity, pre-commit hygiene, and CI/CD automation
-version: 9
+description: GitHub repository management, Node.js 24-native GitHub Actions CI/CD blueprints and workflow audits, structured issue intake forms, .env-based identity, and pre-commit hygiene
+version: 10
 keywords:
   - github
   - git
@@ -10,6 +10,8 @@ keywords:
   - triage
   - definition-of-ready
   - github-actions
+  - node24-actions
+  - docker-publish
   - cicd
   - pull-requests
   - releases
@@ -84,6 +86,18 @@ For release pushes, also complete pre-commit release verification before staging
 * Run `node project_details/playbooks/verify_skills.js` and resolve every error before staging.
 * Run the changelog link verifier and resolve every broken local image link before staging.
 
+### GitHub Actions Node.js 24 Workflow Audit Gate
+
+Whenever a project contains `.github/workflows/*.yml` or `*.yaml`, audit every `uses:` reference before committing or pushing so deprecated Node.js 20 actions never trigger runner warnings or failures:
+
+* Run a quick scan across `.github/workflows/` for legacy Node.js 20 pins:
+  ```powershell
+  Select-String -Path ".github\workflows\*.yml",".github\workflows\*.yaml" -Pattern "uses:\s*(actions/(checkout|setup-node|upload-artifact|download-artifact|cache)@v[1-4]|actions/github-script@v[1-7]|actions/setup-(python|go)@v[1-5]|actions/setup-(java|dotnet)@v[1-4]|gradle/actions/setup-gradle@v[1-4]|docker/(setup-qemu|setup-buildx|login)-action@v[1-3]|docker/metadata-action@v[1-5]|docker/build-push-action@v[1-6]|softprops/action-gh-release@v[1-2])\b"
+  ```
+* Proactively upgrade any matches (including in `.github/workflows/docker-publish.yml`, `deploy.yml`, `release.yml`, `android.yml`, `ios.yml`, and `issue-triage.yml`) to the Node.js 24-native majors in the **Appendix: Mandatory Node.js 24-Native Action Pin Matrix** below before pushing.
+* Do NOT rely on `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true` as a substitute for upgrading action pins: GitHub runners still emit `Node.js 20 is deprecated` annotations when an action's `action.yml` targets Node.js 20.
+* Compatibility notes: self-hosted runners must run `>= v2.327.1` to execute Node.js 24 actions; `actions/setup-node@v5+` enables automatic package manager caching by default (review explicit `cache:` settings when migrating from `@v4`).
+
 ## Step 5: Pre-Commit README Badges Verification (img.shields.io)
 
 Before committing and pushing, inspect the project's root `README.md`. If it does not already contain an `img.shields.io` badge block below the primary `# [Project Title]` header, pause and proactively prompt the user with a tailored list of suggested `img.shields.io` badges (e.g., build status, release version, license, tech stack, and repo size) derived from `project_details/github.md`. Insert the approved badges into `README.md` before staging and committing. If the user declines, proceed without them.
@@ -121,6 +135,7 @@ After executing a `git push` to the remote repository, you MUST proactively vali
 * Instead, you MUST spin up a background subagent to handle the verification.
 * The subagent must utilize the `schedule` tool to set a recurring timer that checks the pipeline status every **30 seconds**.
 * The subagent should assert the final success state and notify you (using `send_message`) of any warnings, deprecation notices, or runtime errors so they can be addressed.
+* If any workflow emits a `Node.js 20 is deprecated` annotation (for example `actions/setup-node@v4` or `actions/checkout@v4` in `docker-publish.yml`), upgrade the offending action to its Node.js 24-native major version from the Appendix matrix rather than dismissing it as informational.
 
 ## Step 8: Update Documentation
 
@@ -307,7 +322,7 @@ jobs:
       issues: write
     steps:
       - name: Add Triage Status
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             github.rest.issues.addLabels({
@@ -319,6 +334,37 @@ jobs:
 ```
 
 ## Appendix: CI Workflow Reference
+
+### 0. Mandatory Node.js 24-Native Action Pin Matrix
+
+Always pin GitHub Actions to Node.js 24-native major versions (or composite actions) from the jump when authoring, migrating, or auditing workflows. Never emit deprecated Node.js 20 major tags (`@v4` and earlier for core actions, `@v3` and earlier for Docker setup/login actions, `@v7` for `github-script`).
+
+| Action | Deprecated Node 20 Major | Node 24-Native Tag | Runtime (`runs.using`) |
+| :--- | :--- | :--- | :--- |
+| `actions/checkout` | `@v4` (and earlier) | `@v7` | `node24` |
+| `actions/setup-node` | `@v4` (and earlier) | `@v7` (pair with `node-version: '24'`) | `node24` |
+| `actions/upload-artifact` | `@v4` (and earlier) | `@v7` | `node24` |
+| `actions/download-artifact` | `@v4` (and earlier) | `@v8` | `node24` |
+| `actions/cache` | `@v4` (and earlier) | `@v6` | `node24` |
+| `actions/github-script` | `@v7` (and earlier) | `@v9` | `node24` |
+| `actions/setup-python` | `@v5` (and earlier) | `@v7` | `node24` |
+| `actions/setup-go` | `@v5` (and earlier) | `@v7` | `node24` |
+| `actions/setup-java` | `@v4` (and earlier) | `@v6` | `node24` |
+| `actions/setup-dotnet` | `@v4` (and earlier) | `@v6` | `node24` |
+| `gradle/actions/setup-gradle` | `@v4` (and earlier) | `@v6` | `node24` |
+| `docker/setup-qemu-action` | `@v3` (and earlier) | `@v4` | `node24` |
+| `docker/setup-buildx-action` | `@v3` (and earlier) | `@v4` | `node24` |
+| `docker/login-action` | `@v3` (and earlier) | `@v4` | `node24` |
+| `docker/metadata-action` | `@v5` (and earlier) | `@v6` | `node24` |
+| `docker/build-push-action` | `@v6` (and earlier) | `@v7` | `node24` |
+| `softprops/action-gh-release` | `@v2` (and earlier) | `@v3` | `node24` |
+| `actions/configure-pages` | `@v5` (and earlier) | `@v6` | `node24` |
+| `actions/upload-pages-artifact` | `@v3` / `@v4` | `@v5` | `composite` |
+| `actions/deploy-pages` | `@v4` (and earlier) | `@v5` | `node24` |
+| `actions/attest-build-provenance` | `@v2` / `@v3` | `@v4` | `composite` |
+| `dtolnay/rust-toolchain` | N/A | `@stable` | `composite` |
+
+### 1. Web / Node CI & Deploy Blueprint (`.github/workflows/deploy.yml`)
 
 This skill owns the CI/CD workflow shape (retired as a standalone selectable artifact). Emit it at `.github/workflows/deploy.yml` when the deployment targets hosted CI, adjusting runtimes and deploy steps per project:
 
@@ -336,12 +382,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Initialize Node Environment
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: '24'
           cache: 'npm'
 
       - name: Install Architecture Dependencies
@@ -359,13 +405,84 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Execute Live Deployment Routing
         run: npm run deploy:production
 ```
 
-### 2. Android Mobile Pipeline Blueprint (`.github/workflows/android.yml`)
+### 2. Docker Build and Publish Blueprint (`.github/workflows/docker-publish.yml`)
+
+For projects building and publishing container images to GHCR (or Docker Hub), emit this 100% Node.js 24-native multi-arch workflow. Every JavaScript action targets Node.js 24 natively so runners never emit `Node.js 20 is deprecated` warnings:
+
+```yaml
+name: Docker Build and Publish
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build_and_publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Source Tree
+        uses: actions/checkout@v7
+
+      # Optional: include when running Node-based pre-build checks or asset builds
+      - name: Initialize Node Environment
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Set Up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set Up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log In to Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker Metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+```
+
+### 3. Android Mobile Pipeline Blueprint (`.github/workflows/android.yml`)
 
 For projects deploying Android artifacts (APKs or AAB bundles), emit this automated build and test pipeline:
 
@@ -383,16 +500,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set Up Java Runtime (Temurin JDK 17)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Gradle Build Cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Grant Execute Permissions to Gradlew
         run: chmod +x gradlew
@@ -407,13 +524,13 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Upload APK Diagnostic Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 ```
 
-### 3. iOS Mobile Pipeline Blueprint (`.github/workflows/ios.yml`)
+### 4. iOS Mobile Pipeline Blueprint (`.github/workflows/ios.yml`)
 
 For projects deploying iOS applications or Swift packages, emit this automated build and test pipeline targeting macOS runners:
 
@@ -431,7 +548,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout Source Tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Select Xcode Version
         run: sudo xcode-select -s /Applications/Xcode.app

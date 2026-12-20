@@ -1,6 +1,6 @@
 # Playwright Plus
 
-**Version:** 6
+**Version:** 7
 
 **Target:** `.skills/playwright`
 
@@ -26,6 +26,7 @@ Browser automation and end to end testing with Playwright
 This skill is built for the Code Scaffold engine. Please refer to the `SKILL.md` file inside this directory for the deep integration guidelines and agentic methodologies.
 
 ## Changelog
+* **v7** : Upgraded CI workflow example in API_REFERENCE.md to Node.js 24-native actions/checkout@v7 and actions/setup-node@v7 with node-version 24.
 * **v6** : Applied the SkillForge Keyword Contract: discovery keywords standardized to the 15 to 30 term lexicon with the skill slug first, mirrored identically across the manifest, readme badge, SKILL frontmatter, and registry index
 * **v5** : Renamed to Playwright Plus. Added the real declarative workflow dispatcher (`workflows/run.cjs`) with strict method allowlist, job level run recording with gif conversion, and a maintained selftest.
 * **v4** : Added automated mobile responsive viewport validation and overflow checker (`scripts/test-responsive.js`).

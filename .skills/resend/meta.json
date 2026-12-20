@@ -1,7 +1,7 @@
 {
   "label": "Resend",
   "description": "Sends emails using the Resend API",
-  "version": "3",
+  "version": "4",
   "target": ".skills/resend",
   "hasSandbox": false,
   "logo": [

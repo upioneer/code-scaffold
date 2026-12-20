@@ -2,7 +2,7 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_supabase_skill",
-  "version": "3",
+  "version": "4",
   "description": "Supabase database and authentication integration",
   "entryPoint": "./SKILL.md",
   "engines": {
@@ -32,5 +32,5 @@
     "postgres-backend"
   ],
   "hasSandbox": false,
-  "integrity": "cs:sha256:84858eac7c98d63f6362b9037c41f04f5c5b715428eca8c9cd39ca9fe3ad8127"
+  "integrity": "cs:sha256:de207ff2daead4e01da0b2b2463af4f835b0f5ab92b09c1391fb53ba8f50b03e"
 }

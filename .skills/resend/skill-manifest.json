@@ -2,7 +2,7 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_resend_skill",
-  "version": "3",
+  "version": "4",
   "description": "Sends emails using the Resend API",
   "entryPoint": "./SKILL.md",
   "engines": {
@@ -32,5 +32,5 @@
     "nodejs-email"
   ],
   "hasSandbox": false,
-  "integrity": "cs:sha256:aa99d2ebc545801d2cdc7123a5819b6a3ac08fd810563d1e03390c9f1afc8215"
+  "integrity": "cs:sha256:3c04c4d21c313bf67949f539ccee5e777e20229d6809b4b2b27517bfd2ce5baf"
 }

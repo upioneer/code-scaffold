@@ -19,10 +19,6 @@ keywords:
   - rollback-safe-deploy
 ---
 
----
-name: website_deploy_linux
-description: Enterprise Linux Deployment Agent for deploying static sites and SPAs to Nginx locally or remotely via SSH or PuTTY CLI (plink/pscp) using keys and credentials defined in .env, with strict upfront architectural checks and subdirectory safety rules.
----
 
 # Enterprise Linux Deployment Agent
 

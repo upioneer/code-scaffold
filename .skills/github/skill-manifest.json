@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_github_skill",
-  "version": "9",
-  "description": "GitHub repository management, structured issue intake, .env-based identity, and CI/CD automation",
+  "version": "10",
+  "description": "GitHub repository management, Node.js 24-native GitHub Actions CI/CD blueprints and workflow audits, structured issue intake forms, .env-based identity, and pre-commit hygiene",
   "entryPoint": "./SKILL.md",
   "engines": {
     "node": ">=18.0.0"
@@ -22,6 +22,8 @@
     "triage",
     "definition-of-ready",
     "github-actions",
+    "node24-actions",
+    "docker-publish",
     "cicd",
     "pull-requests",
     "releases",
@@ -34,5 +36,5 @@
     "workflow-automation"
   ],
   "hasSandbox": false,
-  "integrity": "cs:sha256:5d60ea9d457f22dfa164f9d8c344755399b6b7d39eb896014d4a27023b6e06c0"
+  "integrity": "cs:sha256:e8b473e0bf180434f9878c74167cb7f4ab6ea74d325140870d7a5b44f3c977eb"
 }

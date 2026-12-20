@@ -24,13 +24,10 @@ keywords:
 When the user asks to start, stop, or manage a Node application, follow these instructions exactly:
 
 1. **Detect Package Manager**
-   Check for package-lock.json, yarn.lock, or pnpm-lock.yaml to determine the correct package manager (
-pm, yarn, or pnpm).
+   Check for package-lock.json, yarn.lock, or pnpm-lock.yaml to determine the correct package manager (npm, yarn, or pnpm).
 
 2. **Starting the Dev Server**
-   To start the app (e.g., 
-pm run dev or 
-pm start):
+   To start the app (e.g., `npm run dev` or `npm start`):
    - Run the command in the background.
    - Wait to ensure the server starts successfully and note the local URL/port.
    - If the port is blocked, terminate the background command running the dev server.
@@ -56,19 +53,15 @@ pm start):
    When shutting down dev servers spawned by our CLI, standard `child_process.kill()` leaves orphaned processes. Implement a cross-platform termination hook. For Windows environments (`process.platform === 'win32'`), execute `netstat -ano | findstr :<PORT>` to extract the PID, and aggressively terminate it using `execSync('taskkill /PID <PID> /F')` before allowing the CLI to exit.
 
 4. **Other Dev Commands**
-   - **Install**: Run 
-pm install to add dependencies.
-   - **Build**: Run 
-pm run build to compile the project and verify success.
-   - **Test & Lint**: Run 
-pm run test or 
-pm run lint to enforce quality. Report any errors to the user.
+   - **Install**: Run `npm install` to add dependencies.
+   - **Build**: Run `npm run build` to compile the project and verify success.
+   - **Test & Lint**: Run `npm run test` or `npm run lint` to enforce quality. Report any errors to the user.
 
 5. **NPM Trusted Publishing (OIDC) in GitHub Actions**
    When configuring or troubleshooting GitHub Actions to publish packages to NPM using OIDC Trusted Publishing (passwordless `npm publish --provenance`), STRICTLY enforce these invariants:
    - **`registry-url` is Mandatory**: You MUST set `registry-url: 'https://registry.npmjs.org'` in the `actions/setup-node` step. Without this, the NPM CLI will fail to initialize the OIDC handshake and will throw a highly misleading `ENEEDAUTH` error.
    - **Do NOT set `NODE_AUTH_TOKEN`**: Remove any references to `NODE_AUTH_TOKEN` in the publish step's environment variables. OIDC handles the auth implicitly based on the `registry-url` configuration.
-   - **Enforce Latest NPM CLI**: Node 20 ships with older `npm` v10.x versions that have known bugs negotiating OIDC tokens. You MUST explicitly force the runner to use the latest NPM version (e.g., `- run: npm install -g npm@latest`) or bump the runner to Node 24 before publishing.
+   - **Enforce Latest NPM CLI**: Always use `actions/setup-node@v7` with `node-version: '24'` (Node 24 LTS) for OIDC Trusted Publishing and optionally run `npm install -g npm@latest` before publishing. Avoid deprecated Node 20 runners and `actions/setup-node@v4` or earlier.
    - **Error Codes Decoder**: 
      - `ENEEDAUTH` = The OIDC handshake failed to trigger. Usually means `registry-url` is missing from `setup-node` or the `npm` CLI version is too old.
      - `403 Forbidden` = The OIDC handshake succeeded, but the registry rejected the payload (often because the package version already exists in the registry, or the account is blocked by 2FA).

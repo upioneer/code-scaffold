@@ -2,7 +2,7 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_playwright_skill",
-  "version": "6",
+  "version": "7",
   "description": "Browser automation and end-to-end testing with Playwright",
   "entryPoint": "./SKILL.md",
   "engines": {
@@ -32,5 +32,5 @@
     "responsive-testing"
   ],
   "hasSandbox": false,
-  "integrity": "cs:sha256:d0e158a28697ad6f8906205b6ca3cb91c33136378c69512cd82542773c4a25b1"
+  "integrity": "cs:sha256:d9438d33f7bb951030708ad49ee0748f808c7bcc59a3e018764a229369159bae"
 }

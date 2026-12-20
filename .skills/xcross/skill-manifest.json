@@ -2,7 +2,7 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "xcross",
-  "version": "2",
+  "version": "3",
   "description": "Cross-platform iOS build, signing, and device deployment engine for SwiftPM packages on Linux, Windows WSL, and macOS without Xcode dependencies.",
   "entryPoint": "./SKILL.md",
   "engines": {
@@ -34,5 +34,5 @@
     "bsp-integration"
   ],
   "hasSandbox": true,
-  "integrity": "cs:sha256:3b1f5f26ac34f876f9ad0c8bbdd22901cff4226450cb3716bb1e03858b533270"
+  "integrity": "cs:sha256:47a34d427dc058870f3a2ba8245d3933821cc99717ff4006809a31fc1ac9ed74"
 }

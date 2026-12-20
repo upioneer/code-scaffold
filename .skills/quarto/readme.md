@@ -1,6 +1,6 @@
 # Quarto Scientific Publishing
 
-**Version:** 3
+**Version:** 4
 
 **Target:** `.skills/quarto`
 
@@ -23,6 +23,7 @@ A comprehensive automation skill for Quarto, the open source scientific and tech
 Activate this skill when an agent needs to generate high fidelity data reports, build scientific documentation websites, scaffold interactive data dashboards, or publish computational notebooks using the Quarto CLI.
 
 ## Changelog
+* **v4** : Upgraded templates/quarto-publish.yml to Node.js 24-native actions/checkout@v7.
 * **v3** : Applied the SkillForge Keyword Contract: discovery keywords standardized to the 15 to 30 term lexicon with the skill slug first, mirrored identically across the manifest, readme badge, SKILL frontmatter, and registry index
 * **v2** : Standardized ASCII art logo to uniform 6-line ANSI Shadow format.
 * **v1** : Initial implementation of the curated Quarto skill, including CI/CD templates and AI optimized workflow instructions.

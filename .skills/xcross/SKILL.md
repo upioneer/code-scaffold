@@ -316,7 +316,7 @@ jobs:
   build-ios:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       
       - name: Install Swift Toolchain
         uses: swift-actions/setup-swift@v2
@@ -344,7 +344,7 @@ jobs:
           xtool dev --release --output-ipa build/SolarTracker.ipa
           
       - name: Upload IPA Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SolarTracker.ipa
           path: build/SolarTracker.ipa

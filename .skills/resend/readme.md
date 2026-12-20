@@ -1,6 +1,6 @@
 # Resend
 
-**Version:** 3
+**Version:** 4
 
 **Target:** `.skills/resend`
 
@@ -20,6 +20,7 @@ Sends emails using the Resend API
 This skill is built for the Code Scaffold engine. Please refer to the `SKILL.md` file inside this directory for the deep integration guidelines and agentic methodologies.
 
 ## Changelog
+* **v4** : Removed orphaned duplicate frontmatter block and fixed control-character escape corruption (resend.md, to, from) in SKILL.md; normalized LF line endings.
 * **v3** : Applied the SkillForge Keyword Contract: discovery keywords standardized to the 15 to 30 term lexicon with the skill slug first, mirrored identically across the manifest, readme badge, SKILL frontmatter, and registry index
 * **v2** : Expanded capability descriptions
 * **v1** : Core skill implementation
