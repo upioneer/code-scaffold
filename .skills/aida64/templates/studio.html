@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Code Scaffold Specification Schema: https://code-scaffold.com/spec/v1 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIDA64 Telemetry Studio | Code Scaffold</title>
+  <meta name="description" content="AIDA64 Extreme v7.20.6802 SensorPanel, AX206 .axlcd, RemoteSensor .rslcd, and 60 FPS Wi-Fi Kiosk dashboard studio with live Shared Memory discovery, drift-proof NIC mapping, orientation reflow, and firewall reporting.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg0: #020617;
+      --bg1: #0b1220;
+      --panel: #0f172a;
+      --line: #1e293b;
+      --line2: #334155;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34,211,238,0.14);
+      --amber: #f59e0b;
+      --amber-soft: #fbbf24;
+      --green: #10b981;
+      --red: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100vh;
+      background: radial-gradient(circle at top right, #0e1e36 0%, var(--bg0) 48%);
+      color: var(--ink); font: 13.5px/1.45 var(--sans); overflow-x: hidden;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(2,6,23,0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 18px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #05eaf5, #38bdf8 55%, #d735f9);
+      display: grid; place-items: center; color: #020617; font-weight: 900; font-family: var(--mono); font-size: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .brand h1 .tag {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 2px 7px; border-radius: 999px; background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35);
+    }
+    .brand small { display: block; color: var(--muted); font-size: 11.5px; }
+    .brand-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font: 11px var(--mono); border: 1px solid var(--line2); background: var(--panel); color: var(--muted);
+    }
+    .sync-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .sync-pill.live { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.1); }
+    .sync-pill.live .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .sync-pill.sandbox { border-color: rgba(34,211,238,0.45); color: var(--cyan); background: var(--cyan-dim); }
+    .sync-pill.sandbox .dot { background: var(--cyan); }
+    .spec-strip {
+      display: flex; gap: 8px; padding: 7px 18px; border-top: 1px solid var(--line);
+      background: rgba(15,23,42,0.72); overflow-x: auto; font: 11px var(--mono); white-space: nowrap;
+    }
+    .spec-chip { padding: 3px 9px; border-radius: 6px; background: var(--bg1); border: 1px solid var(--line); color: var(--muted); }
+    .spec-chip b { color: var(--ink); font-weight: 600; }
+    .spec-chip.ok { border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .spec-chip.warn { border-color: rgba(245,158,11,0.55); color: var(--amber-soft); background: rgba(245,158,11,0.08); }
+    .spec-chip.bad { border-color: rgba(244,63,94,0.55); color: #fda4af; }
+
+    /* Calibrated Drafting-Rail Tab Navigation */
+    .tabs {
+      position: relative; display: flex; gap: 8px; padding: 10px 18px 13px;
+      background:
+        repeating-linear-gradient(90deg, rgba(148,163,184,0.22) 0 1px, transparent 1px 12px) left bottom / 100% 5px no-repeat,
+        repeating-linear-gradient(90deg, rgba(148,163,184,0.42) 0 1px, transparent 1px 60px) left bottom / 100% 8px no-repeat,
+        linear-gradient(180deg, rgba(11,18,32,0.88), rgba(6,11,22,0.96));
+      border-top: 1px solid var(--line); overflow-x: auto;
+    }
+    .tab-btn {
+      position: relative; appearance: none; display: inline-flex; align-items: center; gap: 9px;
+      padding: 7px 14px 7px 8px; border: none; background: #0d1526; color: var(--muted);
+      cursor: pointer; font: 600 12px var(--sans); white-space: nowrap;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: background 0.16s, color 0.16s, transform 0.14s;
+    }
+    .tab-btn::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px solid rgba(51,65,85,0.75);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+    .tab-btn .idx {
+      display: inline-grid; place-items: center; width: 22px; height: 22px; font: 700 10.5px var(--mono);
+      background: #172338; color: #7e93b0;
+      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    }
+    .tab-btn:hover { color: var(--ink); background: #132038; transform: translateY(-1px); }
+    .tab-btn.active { background: linear-gradient(155deg, #1b2842 0%, #111a2e 100%); color: #f8fafc; transform: translateY(-1px); }
+    .tab-btn.active::before { border-color: rgba(245,158,11,0.75); }
+    .tab-btn.active .idx { background: linear-gradient(140deg, #fbbf24, #d97706); color: #090e1a; }
+    .tab-btn .caret {
+      display: none; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid var(--amber);
+    }
+    .tab-btn.active .caret { display: block; }
+
+    main { max-width: 1460px; margin: 0 auto; padding: 16px 18px 28px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 370px 1fr; gap: 16px; align-items: start; }
+    .grid-even { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 1080px) { .grid-2 { grid-template-columns: 1fr; } .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .grid-even { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, rgba(17,28,51,0.75), rgba(15,23,42,0.92));
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--cyan); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .card h3 { margin: 12px 0 6px; font-size: 13px; color: var(--ink); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: flex; justify-content: flex-start; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .field label > .val, .field label > .row { margin-left: auto; color: var(--amber-soft); font-family: var(--mono); }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line2);
+      background: var(--bg0); color: var(--ink); font: 12.5px var(--sans);
+    }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+    .layout-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 1180px) { .layout-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 720px) { .layout-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .layout-grid { grid-template-columns: 1fr; } }
+    .layout-card {
+      border: 1px solid var(--line2); border-radius: 10px; padding: 10px; cursor: pointer;
+      background: var(--bg1); transition: border-color 0.14s, box-shadow 0.14s, transform 0.12s;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .layout-card:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    .layout-card.active { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); background: linear-gradient(180deg, rgba(245,158,11,0.08), var(--bg1)); }
+    .layout-card svg { width: 100%; height: auto; border-radius: 6px; background: #040914; border: 1px solid var(--line); }
+    .layout-card b { font-size: 12px; color: var(--ink); line-height: 1.25; }
+    .layout-card .tagline { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .layout-card .pair-tag {
+      margin-top: auto; align-self: flex-start; font: 10px var(--mono);
+      padding: 2px 6px; border-radius: 999px; background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3);
+    }
+    .brief-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+    .brief-chip {
+      appearance: none; border: 1px solid var(--line2); background: var(--bg0); color: var(--ink);
+      padding: 4px 9px; border-radius: 999px; font: 11px var(--mono); cursor: pointer; transition: 0.12s;
+    }
+    .brief-chip:hover { border-color: var(--amber); color: var(--amber-soft); background: rgba(245,158,11,0.08); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      appearance: none; border: 1px solid rgba(34,211,238,0.45); background: rgba(34,211,238,0.14);
+      color: var(--cyan); padding: 7px 12px; border-radius: 7px; cursor: pointer;
+      font: 600 12px var(--sans); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: rgba(34,211,238,0.24); }
+    .btn.sm { padding: 4px 9px; font-size: 11px; }
+    .btn.amber { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.14); color: var(--amber-soft); }
+    .btn.green { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.14); color: #6ee7b7; }
+    .btn.ghost { border-color: var(--line2); background: var(--bg1); color: var(--ink); }
+    .seg-toggle { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; background: var(--bg0); }
+    .seg-toggle button { border: none; background: transparent; color: var(--muted); padding: 6px 12px; font: 600 11.5px var(--sans); cursor: pointer; }
+    .seg-toggle button.active { background: rgba(245,158,11,0.16); color: var(--amber-soft); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.data th, table.data td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    table.data th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    table.data tr.daily td { background: rgba(16,185,129,0.08); }
+    .alert { padding: 8px 11px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.1); color: #fde68a; }
+    .alert.ok { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.1); color: #a7f3d0; }
+    .alert.bad { border-color: rgba(244,63,94,0.55); background: rgba(244,63,94,0.11); color: #fecdd3; }
+    .bezel-grid { display: flex; gap: 18px; justify-content: center; align-items: flex-start; flex-wrap: wrap; padding: 12px; background: #050a16; border: 1px solid var(--line2); border-radius: 12px; min-height: 440px; }
+    .bezel {
+      background: #111827; border: 8px solid #1e293b; border-radius: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.55), inset 0 0 0 1px #475569; padding: 6px; text-align: center;
+    }
+    .bezel small { display: block; font: 10.5px var(--mono); color: var(--muted); margin-top: 6px; }
+    .bezel canvas { display: block; border-radius: 8px; max-width: 100%; height: auto; }
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 980px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .theme-grid { grid-template-columns: 1fr; } }
+    .theme-card {
+      border: 1px solid var(--line2); border-radius: 10px; padding: 11px; cursor: pointer;
+      background: var(--bg1); transition: 0.14s;
+    }
+    .theme-card.active { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+    .swatches { display: flex; gap: 6px; margin: 8px 0; }
+    .swatches i { width: 24px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.18); }
+    pre.codebox {
+      background: #040914; border: 1px solid var(--line2); border-radius: 8px; padding: 10px;
+      font: 11.5px/1.45 var(--mono); color: #93c5fd; overflow-x: auto; margin: 6px 0;
+    }
+    footer {
+      border-top: 1px solid var(--line); padding: 14px 18px; color: var(--muted); font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(2,6,23,0.85);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark">A64</div>
+        <div>
+          <h1>AIDA64 Telemetry Studio <span class="tag">v7.20.6802</span></h1>
+          <small>Native .axlcd / .sensorpanel / .rslcd Compiler &amp; 60 FPS Wi-Fi Kiosk &middot; Powered by <a href="https://code-scaffold.com" target="_blank" rel="noopener">Code Scaffold</a></small>
+        </div>
+      </div>
+      <div class="brand-actions">
+        <span id="syncPill" class="sync-pill sandbox"><span class="dot"></span><span id="syncText">Standalone Sandbox</span></span>
+        <a id="kioskLink" class="btn amber" href="./kiosk" target="_blank" style="display:none">Open Kiosk</a>
+        <a id="altViewLink" class="btn ghost" href="./sandbox/" style="display:none">Standalone Sandbox</a>
+        <button id="copySpecBtn" class="btn" type="button">Copy panel.spec.json</button>
+      </div>
+    </div>
+    <div id="specStrip" class="spec-strip"></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="probe" role="tab"><span class="idx">01</span>Workstation &amp; NICs<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="proof" role="tab"><span class="idx">02</span>Live Pixel Proof<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="theme" role="tab"><span class="idx">03</span>Theme &amp; Gauge Lab<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="wifi" role="tab"><span class="idx">04</span>Wi-Fi Kiosk &amp; Firewall<span class="caret"></span></button>
+      <button class="tab-btn" data-tab="export" role="tab"><span class="idx">05</span>Export &amp; Driver Guide<span class="caret"></span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: WORKSTATION & NICS -->
+    <section id="tab-probe" class="tab-pane active">
+      <div class="grid-even">
+        <div class="card">
+          <h2><span>Live AIDA64 Shared Memory</span><button id="refreshProbeBtn" class="btn sm ghost" type="button">Refresh Probe</button></h2>
+          <div id="aidaStatusBox"></div>
+          <table class="data">
+            <thead><tr><th>Cat</th><th>Sensor ID</th><th>Label</th><th>Value</th></tr></thead>
+            <tbody id="sensorTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2><span>NIC Drift Elimination &amp; Daily Physical Adapter</span></h2>
+          <div class="field">
+            <label><span>Network Binding Strategy</span></label>
+            <select id="nicBindingMode">
+              <option value="drift_proof_import">Drift-Proof ImportValues (SIMPORTDW1 / SIMPORTDW2) [Recommended]</option>
+              <option value="direct_snic">Direct AIDA64 Slot (SNIC#DLRATE / SNIC#ULRATE)</option>
+            </select>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <div class="field" style="flex:1;margin:0"><label><span>Direct Slot #</span></label><input id="nicIndexInput" type="number" min="1" max="12"></div>
+            <div class="field" style="flex:2;margin:0"><label><span>Panel NIC Label</span></label><input id="nicLabelInput" type="text"></div>
+          </div>
+          <table class="data">
+            <thead><tr><th>Name</th><th>Adapter</th><th>Status</th><th>IPv4</th><th>Type</th></tr></thead>
+            <tbody id="nicTableBody"></tbody>
+          </table>
+          <h3>Displays, DPI &amp; Installed Fonts</h3>
+          <div id="displayAuditBox"></div>
+          <div class="field" style="margin-top:8px">
+            <label><span>Windows Installed Font (Native Export)</span></label>
+            <select id="fontSelect"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE PIXEL PROOF -->
+    <section id="tab-proof" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h2><span>Proof Controls &amp; Load Simulator</span></h2>
+          <div class="field"><label><span>Panel Title</span></label><input id="panelNameInput" type="text"></div>
+          <div class="field"><label><span>Layout Starting Point</span></label><select id="layoutQuickSelect"></select></div>
+          <div class="row">
+            <div class="field" style="flex:1"><label><span>CPU Badge</span></label><input id="cpuLabelInput" type="text"></div>
+            <div class="field" style="flex:1"><label><span>GPU Badge</span></label><input id="gpuLabelInput" type="text"></div>
+          </div>
+          <div class="field">
+            <label><span>Output Orientation Mode</span></label>
+            <div class="seg-toggle" style="width:100%">
+              <button type="button" data-orient="landscape" style="flex:1">Landscape</button>
+              <button type="button" data-orient="portrait" style="flex:1">Portrait</button>
+              <button type="button" data-orient="both" style="flex:1">Both</button>
+            </div>
+          </div>
+          <div class="field">
+            <label><span>Data Source</span></label>
+            <div class="seg-toggle" style="width:100%">
+              <button id="srcLiveBtn" type="button" style="flex:1">Live Telemetry</button>
+              <button id="srcSimBtn" type="button" style="flex:1" class="active">Stress Simulator</button>
+            </div>
+          </div>
+          <div class="field">
+            <label><span>Simulated Load (Idle &rarr; Gaming &rarr; Thermal Peak)</span><span class="val" id="simLoadVal">45%</span></label>
+            <input id="simLoadSlider" type="range" min="0" max="100" value="45">
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1"><label><span>Max DL (Mbps)</span></label><input id="maxDlInput" type="number" min="10"></div>
+            <div class="field" style="flex:1"><label><span>Max UL (Mbps)</span></label><input id="maxUlInput" type="number" min="10"></div>
+          </div>
+          <div id="briefActiveNote" class="muted" style="margin-top:8px;display:none"></div>
+          <div class="alert ok" style="margin-top:8px">Edits to <code>panel.spec.json</code> by an AI agent auto-refresh this 1:1 proof live every 1.5s without losing your view.</div>
+        </div>
+        <div class="card">
+          <h2><span>1:1 Bezel Pixel Proof</span><span id="proofDimLabel" class="muted"></span></h2>
+          <div id="bezelGrid" class="bezel-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: THEME & GAUGE LAB -->
+    <section id="tab-theme" class="tab-pane">
+      <div class="card" style="margin-bottom:16px">
+        <h2>
+          <span>Creative Direction Starting Points</span>
+          <label class="row" style="font:500 11.5px var(--sans);color:var(--muted);text-transform:none;letter-spacing:0;cursor:pointer">
+            <input id="pairThemeToggle" type="checkbox" checked style="width:auto;accent-color:var(--amber)">
+            <span>Pair recommended theme on click</span>
+          </label>
+        </h2>
+        <div id="layoutGrid" class="layout-grid"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2><span>Creative Direction Brief</span><span class="muted">Freeform mood, layout, and priority notes saved directly into <code>panel.spec.json</code></span></h2>
+        <textarea id="creativeBriefInput" placeholder="Describe your ideal look & feel (e.g. 'Carbon sim-rig cockpit with giant CPU/GPU dials, muted amber warnings, highlight 12VHPWR wattage and 10GbE upload spikes')..."></textarea>
+        <div class="brief-chips" id="briefChips">
+          <button type="button" class="brief-chip" data-chip="Oversized clock">+ Oversized clock</button>
+          <button type="button" class="brief-chip" data-chip="Carbon sim-rig vibe">+ Carbon sim-rig vibe</button>
+          <button type="button" class="brief-chip" data-chip="Minimal zero-clutter">+ Minimal zero-clutter</button>
+          <button type="button" class="brief-chip" data-chip="Highlight 12VHPWR wattage">+ Highlight 12VHPWR wattage</button>
+          <button type="button" class="brief-chip" data-chip="Emphasize 10GbE DL/UL">+ Emphasize 10GbE DL/UL</button>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <span class="muted" style="font-size:11.5px">When you share <code>panel.spec.json</code> with an AI agent, this brief guides custom styling, sensor priority, and Kiosk polish.</span>
+          <button id="clearBriefBtn" class="btn sm ghost" type="button">Clear Brief</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2><span>Design Language &amp; Theme Presets</span><span class="muted">Click any card to update native Delphi BGR colors + Kiosk CSS</span></h2>
+        <div id="themeGrid" class="theme-grid"></div>
+      </div>
+      <div class="grid-even">
+        <div class="card">
+          <h2><span>Delphi BGR TColor Encoding Preview</span></h2>
+          <div id="bgrPreviewBox" class="muted"></div>
+          <div class="alert" style="margin-top:10px"><b>Native vs. Kiosk Animations:</b> Native AIDA64 <code>.axlcd</code> and <code>.sensorpanel</code> files render static PNG backgrounds, 4-zone threshold bars, and built-in gauges (capped ~10 FPS to protect CPU). Full 60 FPS Canvas animations (<code>pulse_grid</code>, <code>aurora_wave</code>, <code>radar_sweep</code>) activate automatically in <b>HTML Kiosk Mode</b>.</div>
+        </div>
+        <div class="card">
+          <h2><span>Custom Background Image Upload</span></h2>
+          <p class="muted">Upload a PNG or JPG to embed directly as uppercase hex inside <code>&lt;IMGDAT&gt;</code> for native AIDA64 exports.</p>
+          <input id="customBgInput" type="file" accept="image/png,image/jpeg">
+          <div class="row" style="margin-top:10px">
+            <button id="clearBgBtn" class="btn sm ghost" type="button">Use Procedural Theme Background</button>
+          </div>
+          <div id="bgStatus" class="muted" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WI-FI KIOSK & FIREWALL -->
+    <section id="tab-wifi" class="tab-pane">
+      <div class="grid-even">
+        <div class="card">
+          <h2><span>Target Display / Device Make, Model &amp; Year</span></h2>
+          <div class="field"><label><span>Display / Tablet Preset</span></label><select id="displaySelect"></select></div>
+          <div id="displayNotes" class="alert ok"></div>
+          <div class="row-2">
+            <div class="field"><label><span>Diagonal (inches)</span></label><input id="diagInput" type="number" step="0.1" min="2"></div>
+            <div class="field"><label><span>Native Format</span></label>
+              <select id="formatSelect">
+                <option value="axlcd">.axlcd (AX206 / SmartCool USB)</option>
+                <option value="sensorpanel">.sensorpanel (Desktop / HDMI)</option>
+                <option value="rslcd">.rslcd (RemoteSensor LCD)</option>
+                <option value="oslcd">.oslcd (OLED Layout)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label><span>Width (px)</span></label><input id="widthInput" type="number" min="160" max="4096"></div>
+            <div class="field"><label><span>Height (px)</span></label><input id="heightInput" type="number" min="160" max="4096"></div>
+          </div>
+          <h3>Wi-Fi Kiosk Launch Command</h3>
+          <pre id="lanCmdBox" class="codebox"></pre>
+        </div>
+        <div class="card">
+          <h2><span>Windows Firewall &amp; Wi-Fi Expectation Report</span></h2>
+          <div id="fwReportBox"></div>
+          <h3>Admin PowerShell Rule (Private Profile Only)</h3>
+          <pre id="fwRuleBox" class="codebox"></pre>
+          <h3>Wi-Fi &amp; Tablet Setup Checklist</h3>
+          <ul id="fwRecsList" class="muted" style="padding-left:18px;margin:0;line-height:1.6"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: EXPORT & DRIVER GUIDE -->
+    <section id="tab-export" class="tab-pane">
+      <div class="grid-even">
+        <div class="card">
+          <h2><span>One-Click Downloads</span></h2>
+          <p class="muted">Verified target baseline: <b>AIDA64 Extreme v7.20.6802</b> (<code>&lt;LCDVER&gt;200&lt;/LCDVER&gt;&lt;SWVER&gt;7.20.6802&lt;/SWVER&gt;</code>).</p>
+          <div id="exportButtons" class="row" style="margin-bottom:12px"></div>
+          <h3>NIC Drift Guard (Permanent Fix)</h3>
+          <pre class="codebox">python .skills/aida64/scripts/nic_drift_guard.py --write-registry
+python .skills/aida64/scripts/nic_drift_guard.py --print-startup-task</pre>
+          <h3>Patch an Existing .axlcd / .sensorpanel NIC Slot</h3>
+          <pre class="codebox">python .skills/aida64/scripts/aida64_compiler.py --inspect old.axlcd
+python .skills/aida64/scripts/aida64_compiler.py --patch-nic old.axlcd --nic import --out fixed.axlcd</pre>
+        </div>
+        <div class="card">
+          <h2><span>AX206 / SmartCool / Zadig Driver Install</span></h2>
+          <p class="muted">Documented field install steps from <a href="https://github.com/upioneer/AIDA64" target="_blank" rel="noopener">github.com/upioneer/AIDA64</a>:</p>
+          <ol class="muted" style="padding-left:18px;line-height:1.65">
+            <li>Extract <code>samsung_spf_lcd_driver.zip</code>.</li>
+            <li>Install <code>new driver (2021)\samsung_spf.inf</code> (right click &gt; Install).</li>
+            <li>Run <code>old driver (2014)\installer_x64.exe</code>.</li>
+            <li>Open <code>zadig-2.8.exe</code>, select your USB display, choose <b>libusb-win32 (v1.2.7.3)</b>, click <b>Install WCID Driver</b>.</li>
+            <li>In AIDA64: <b>File &gt; Preferences &gt; LCD</b>, check <b>Enable AX206 LCD support</b> and <b>Enable SmartCool LCD support</b>.</li>
+            <li>For live telemetry: run AIDA64 as Admin and enable <b>Preferences &gt; Hardware Monitoring &gt; External Applications &gt; Enable shared memory</b>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>AIDA64 Telemetry Studio &middot; Tested baseline: AIDA64 Extreme v7.20.6802 &middot; Part of <a href="https://code-scaffold.com" target="_blank" rel="noopener">Code Scaffold</a></span>
+    <span>Zero-backend static CDN compatible &middot; Live local server via <code>panel_server.py</code></span>
+  </footer>
+
+  <script>
+    const IS_STATIC_SANDBOX = false;
+    const EMBEDDED_PROFILES = {"schemaVersion":"1","testedBaseline":"AIDA64 Extreme v7.20.6802","updated":"2026-12-21","displays":[{"id":"ax206-480x320","name":"AX206 / SmartCool 3.5\" USB LCD","make":"Generic / SmartCool","model":"AX206 USB","year":2021,"category":"USB & Mini LCDs","diagonal_in":3.5,"width_px":480,"height_px":320,"dpr":1,"default_target":"axlcd","browser_notes":"USB libusb-win32 (v1.2.7.3) via Zadig. Import .axlcd under Preferences > LCD > AX206 / SmartCool."},{"id":"samsung-spf-800x480","name":"Samsung SPF / Photo Frame 7\" USB","make":"Samsung","model":"SPF-75H / SPF-85H","year":2010,"category":"USB & Mini LCDs","diagonal_in":7.0,"width_px":800,"height_px":480,"dpr":1,"default_target":"axlcd","browser_notes":"Requires samsung_spf.inf (2021) + installer_x64.exe (2014) + Zadig libusb-win32."},{"id":"turing-35-480x320","name":"Turing Smart Screen 3.5\"","make":"Turing","model":"3.5\" IPS USB-C","year":2022,"category":"USB & Mini LCDs","diagonal_in":3.5,"width_px":480,"height_px":320,"dpr":1,"default_target":"axlcd","browser_notes":"Supports landscape (480x320) or portrait (320x480) rotation."},{"id":"hdmi-5in-800x480","name":"5\" Mini HDMI Chassis Screen","make":"Generic HDMI","model":"5\" IPS","year":2023,"category":"USB & Mini LCDs","diagonal_in":5.0,"width_px":800,"height_px":480,"dpr":1,"default_target":"sensorpanel","browser_notes":"Windows secondary display. Lock Windows DPI scaling to 100% for crisp SensorPanel placement."},{"id":"hdmi-7in-1024x600","name":"7\" Mini HDMI Chassis Screen","make":"Generic HDMI","model":"7\" IPS","year":2023,"category":"USB & Mini LCDs","diagonal_in":7.0,"width_px":1024,"height_px":600,"dpr":1,"default_target":"sensorpanel","browser_notes":"Ideal for both .sensorpanel and 60 FPS fullscreen HTML Kiosk."},{"id":"bar-88-1920x480","name":"8.8\" Ultrawide Bar LCD","make":"Generic HDMI","model":"8.8\" Bar IPS","year":2024,"category":"USB & Mini LCDs","diagonal_in":8.8,"width_px":1920,"height_px":480,"dpr":1,"default_target":"sensorpanel","browser_notes":"Supports ultrawide horizontal (1920x480) or vertical case rail (480x1920)."},{"id":"bar-126-1920x515","name":"12.6\" Ultrawide Bar LCD","make":"Generic HDMI","model":"12.6\" Bar IPS","year":2024,"category":"USB & Mini LCDs","diagonal_in":12.6,"width_px":1920,"height_px":515,"dpr":1,"default_target":"sensorpanel","browser_notes":"Spacious horizontal telemetry strip or vertical radiator tower rail."},{"id":"wigidash-1016x590","name":"G.Skill WigiDash Command Panel","make":"G.Skill","model":"WigiDash PC","year":2024,"category":"USB & Mini LCDs","diagonal_in":7.0,"width_px":1016,"height_px":590,"dpr":1,"default_target":"sensorpanel","browser_notes":"Direct AIDA64 SensorPanel integration."},{"id":"mon-1080p","name":"Secondary Monitor 1080p","make":"Desktop","model":"Full HD","year":2024,"category":"USB & Mini LCDs","diagonal_in":24.0,"width_px":1920,"height_px":1080,"dpr":1,"default_target":"kiosk","browser_notes":"F11 fullscreen browser for 60 FPS animated HTML Kiosk."},{"id":"fire-7-2019","name":"Amazon Fire 7 (9th Gen, 2019)","make":"Amazon","model":"Fire 7 (9th Gen)","year":2019,"category":"Amazon Fire Tablets","diagonal_in":7.0,"width_px":1024,"height_px":600,"dpr":1,"default_target":"kiosk","browser_notes":"Silk Browser or Fully Kiosk Browser. Disable Screen Timeout via Developer Options > Stay Awake while charging."},{"id":"fire-7-2022","name":"Amazon Fire 7 (12th Gen, 2022)","make":"Amazon","model":"Fire 7 (12th Gen)","year":2022,"category":"Amazon Fire Tablets","diagonal_in":7.0,"width_px":1024,"height_px":600,"dpr":1,"default_target":"kiosk","browser_notes":"Lightweight animation preset recommended on 2 GB RAM Fire OS."},{"id":"fire-hd8-2018","name":"Amazon Fire HD 8 (8th Gen, 2018)","make":"Amazon","model":"Fire HD 8 (8th Gen)","year":2018,"category":"Amazon Fire Tablets","diagonal_in":8.0,"width_px":1280,"height_px":800,"dpr":1,"default_target":"kiosk","browser_notes":"Use Fully Kiosk Browser or Silk in fullscreen. Keep animations subtle for smooth frame pacing."},{"id":"fire-hd8-2020","name":"Amazon Fire HD 8 (10th Gen, 2020)","make":"Amazon","model":"Fire HD 8 (10th Gen)","year":2020,"category":"Amazon Fire Tablets","diagonal_in":8.0,"width_px":1280,"height_px":800,"dpr":1,"default_target":"kiosk","browser_notes":"USB-C powered; popular dedicated desk telemetry panel."},{"id":"fire-hd8-2022","name":"Amazon Fire HD 8 (12th Gen, 2022/2024)","make":"Amazon","model":"Fire HD 8 (12th Gen)","year":2022,"category":"Amazon Fire Tablets","diagonal_in":8.0,"width_px":1280,"height_px":800,"dpr":1,"default_target":"kiosk","browser_notes":"Clean 16:10 canvas; works well in both landscape stand and vertical portrait dock."},{"id":"fire-hd10-2019","name":"Amazon Fire HD 10 (9th Gen, 2019)","make":"Amazon","model":"Fire HD 10 (9th Gen)","year":2019,"category":"Amazon Fire Tablets","diagonal_in":10.1,"width_px":1920,"height_px":1200,"dpr":1.5,"default_target":"kiosk","browser_notes":"Sharp 1080p+ IPS screen; disable auto-brightness for consistent desk telemetry readability."},{"id":"fire-hd10-2021","name":"Amazon Fire HD 10 (11th Gen, 2021)","make":"Amazon","model":"Fire HD 10 (11th Gen)","year":2021,"category":"Amazon Fire Tablets","diagonal_in":10.1,"width_px":1920,"height_px":1200,"dpr":1.5,"default_target":"kiosk","browser_notes":"3 GB RAM handles full 60 FPS Canvas Kiosk backgrounds smoothly."},{"id":"fire-hd10-2023","name":"Amazon Fire HD 10 (13th Gen, 2023)","make":"Amazon","model":"Fire HD 10 (13th Gen)","year":2023,"category":"Amazon Fire Tablets","diagonal_in":10.1,"width_px":1920,"height_px":1200,"dpr":1.5,"default_target":"kiosk","browser_notes":"Best-value large desk/simrig Wi-Fi dashboard tablet."},{"id":"fire-max11-2023","name":"Amazon Fire Max 11 (2023)","make":"Amazon","model":"Fire Max 11","year":2023,"category":"Amazon Fire Tablets","diagonal_in":11.0,"width_px":2000,"height_px":1200,"dpr":1.5,"default_target":"kiosk","browser_notes":"Aluminum body with generous 5:3 resolution for dense multi-column telemetry."},{"id":"ipad-mini-5","name":"Apple iPad Mini 4/5 (2015-2019)","make":"Apple","model":"iPad Mini 4/5","year":2019,"category":"Apple iPads","diagonal_in":7.9,"width_px":1024,"height_px":768,"dpr":2,"default_target":"kiosk","browser_notes":"Physical 2048x1536 (CSS 1024x768 @ 2x). Add to Home Screen for standalone chromeless fullscreen."},{"id":"ipad-mini-6","name":"Apple iPad Mini 6 / A17 Pro (2021-2024)","make":"Apple","model":"iPad Mini 6","year":2024,"category":"Apple iPads","diagonal_in":8.3,"width_px":1133,"height_px":744,"dpr":2,"default_target":"kiosk","browser_notes":"Physical 2266x1488 (CSS 1133x744 @ 2x). Enable Guided Access & Auto-Lock Never."},{"id":"ipad-10","name":"Apple iPad 10th Gen (2022)","make":"Apple","model":"iPad 10th Gen","year":2022,"category":"Apple iPads","diagonal_in":10.9,"width_px":1180,"height_px":820,"dpr":2,"default_target":"kiosk","browser_notes":"Physical 2360x1640 (CSS 1180x820 @ 2x). Safari Add to Home Screen hides URL bar."},{"id":"ipad-pro-11","name":"Apple iPad Air / Pro 11\" (2020-2024)","make":"Apple","model":"iPad Pro 11\"","year":2024,"category":"Apple iPads","diagonal_in":11.0,"width_px":1194,"height_px":834,"dpr":2,"default_target":"kiosk","browser_notes":"Physical 2388x1668 (CSS 1194x834 @ 2x). OLED Pro pairs beautifully with OLED Void theme."},{"id":"galaxy-tab-a9","name":"Samsung Galaxy Tab A9 (2023)","make":"Samsung","model":"Galaxy Tab A9","year":2023,"category":"Android Tablets & Pi","diagonal_in":8.7,"width_px":1340,"height_px":800,"dpr":1.25,"default_target":"kiosk","browser_notes":"Chrome/Fully Kiosk. Enable Protect Battery (85% cap) for 24/7 plugged-in mounting."},{"id":"galaxy-tab-a9-plus","name":"Samsung Galaxy Tab A9+ (2023)","make":"Samsung","model":"Galaxy Tab A9+","year":2023,"category":"Android Tablets & Pi","diagonal_in":11.0,"width_px":1920,"height_px":1200,"dpr":1.5,"default_target":"kiosk","browser_notes":"90 Hz IPS display ideal for silky 60 FPS Canvas animations over LAN."},{"id":"pixel-tablet","name":"Google Pixel Tablet (2023)","make":"Google","model":"Pixel Tablet","year":2023,"category":"Android Tablets & Pi","diagonal_in":10.95,"width_px":1280,"height_px":800,"dpr":2,"default_target":"kiosk","browser_notes":"Physical 2560x1600 (CSS 1280x800 @ 2x). Pairs seamlessly with magnetic charging speaker dock."},{"id":"rpi-7in","name":"Raspberry Pi Official 7\" Touch","make":"Raspberry Pi","model":"7\" DSI Touch","year":2023,"category":"Android Tablets & Pi","diagonal_in":7.0,"width_px":800,"height_px":480,"dpr":1,"default_target":"kiosk","browser_notes":"Launch Chromium with --kiosk --noerrdialogs --disable-infobars pointing to LAN Kiosk URL."},{"id":"custom","name":"Custom Display (Diagonal + Resolution)","make":"Custom","model":"Custom","year":2026,"category":"Custom","diagonal_in":7.0,"width_px":1024,"height_px":600,"dpr":1,"default_target":"kiosk","browser_notes":"Enter screen diagonal inches and optional pixel resolution (W x H)."}],"sensors":[{"id":"TCPU","label":"CPU","unit":"°C","group":"temp","min":25,"max":95,"kind":"gauge","defaultOn":true},{"id":"TGPU1","label":"GPU","unit":"°C","group":"temp","min":25,"max":90,"kind":"gauge","defaultOn":true},{"id":"TCPUDIO","label":"CPU Diode","unit":"°C","group":"temp","min":25,"max":95,"kind":"simple","defaultOn":true},{"id":"SCPUUTI","label":"CPU Load","unit":"%","group":"sys","min":0,"max":100,"kind":"simple","defaultOn":true},{"id":"SGPU1UTI","label":"GPU Load","unit":"%","group":"sys","min":0,"max":100,"kind":"simple","defaultOn":true},{"id":"SMEMUTI","label":"RAM","unit":"%","group":"sys","min":0,"max":100,"kind":"simple","defaultOn":true},{"id":"PCPUPKG","label":"CPU Pwr","unit":" W","group":"pwr","min":0,"max":180,"kind":"simple","defaultOn":true},{"id":"PGPU1","label":"GPU Pwr","unit":" W","group":"pwr","min":0,"max":360,"kind":"simple","defaultOn":true},{"id":"THDD1","label":"SSD","unit":"°C","group":"temp","min":20,"max":75,"kind":"simple","defaultOn":true},{"id":"TDIMMTS1","label":"DIMM1","unit":"°C","group":"temp","min":20,"max":70,"kind":"simple","defaultOn":true},{"id":"TDIMMTS2","label":"DIMM2","unit":"°C","group":"temp","min":20,"max":70,"kind":"simple","defaultOn":true},{"id":"TVRM","label":"VRM","unit":"°C","group":"temp","min":25,"max":95,"kind":"simple","defaultOn":false},{"id":"SDSK1ACT","label":"Disk","unit":"%","group":"sys","min":0,"max":100,"kind":"simple","defaultOn":true},{"id":"SDSK1READSPD","label":"Disk R","unit":" MB/s","group":"sys","min":0,"max":5000,"kind":"simple","defaultOn":true},{"id":"SDSK1WRITESPD","label":"Disk W","unit":" MB/s","group":"sys","min":0,"max":5000,"kind":"simple","defaultOn":true},{"id":"PGPU112VHPWR","label":"12V","unit":" W","group":"pwr","min":0,"max":450,"kind":"simple","defaultOn":false},{"id":"STIMENS","label":"Clock","unit":"","group":"sys","min":0,"max":1,"kind":"simple","defaultOn":true}],"themes":[{"id":"cyber_cyan","name":"Cyber Cyan / Magenta","description":"High-contrast dark telemetry grid with electric cyan primary readouts and magenta thermal peak bars.","bgHex":"#080D18","cardHex":"#0E172A","primaryHex":"#05EAF5","accentHex":"#D735F9","warnHex":"#F59E0B","dangerHex":"#F43F5E","barBgHex":"#1F2937","animation":"pulse_grid","nativeNote":"Static procedural background PNG + 4-zone threshold bars in .axlcd/.sensorpanel."},{"id":"obsidian_brass","name":"Obsidian & Machined Brass","description":"Refined instrument cluster pairing charcoal anodized cards with warm amber-gold needles and crisp bone typography.","bgHex":"#0C0D10","cardHex":"#16181F","primaryHex":"#F59E0B","accentHex":"#E2E8F0","warnHex":"#FB923C","dangerHex":"#EF4444","barBgHex":"#27272A","animation":"scanline_hud","nativeNote":"Clean high-legibility look on small AX206 480x320 USB panels."},{"id":"oled_void","name":"OLED Pure-Black Stealth","description":"True #000000 pixel-off canvas built to eliminate backlight bleed and minimize burn-in on OLED tablets and mini screens.","bgHex":"#000000","cardHex":"#08080A","primaryHex":"#38BDF8","accentHex":"#22D3EE","warnHex":"#FACC15","dangerHex":"#FB7185","barBgHex":"#18181B","animation":"none","nativeNote":"Zero animation by design; ideal for 24/7 .oslcd and OLED iPad Pro."},{"id":"motorsport_hud","name":"Motorsport Sim-Rig HUD","description":"Carbon-dark cockpit aesthetic inspired by GT3/F1 steering wheels with green-amber-red shift-light thermal zones.","bgHex":"#0A0C10","cardHex":"#141820","primaryHex":"#22C55E","accentHex":"#FACC15","warnHex":"#F97316","dangerHex":"#EF4444","barBgHex":"#1E293B","animation":"radar_sweep","nativeNote":"Classic 4-zone thermal threshold bars replicate cockpit shift lights."},{"id":"swiss_minimal","name":"Swiss Technical Minimal","description":"Stark matte slate layout with generous breathing room, razor-thin hairline dividers, and ultra-clean monospace hierarchy.","bgHex":"#0F1419","cardHex":"#161E26","primaryHex":"#E6EDF3","accentHex":"#58A6FF","warnHex":"#D29922","dangerHex":"#F85149","barBgHex":"#26303B","animation":"none","nativeNote":"Renders sharply with Tahoma, Consolas, or Segoe UI system fonts."},{"id":"aurora_glass","name":"Aurora Glass Kiosk","description":"Drifting teal-violet ambient wave canvas behind frosted telemetry tiles engineered for 60 FPS Wi-Fi tablets.","bgHex":"#040814","cardHex":"#0C1529","primaryHex":"#67E8F9","accentHex":"#A78BFA","warnHex":"#FBBF24","dangerHex":"#FB7185","barBgHex":"#1E293B","animation":"aurora_wave","nativeNote":"Kiosk-only animated wave; native export embeds a crisp static aurora PNG."}],"layoutPresets":[{"id":"balanced_telemetry","name":"Balanced Telemetry Deck","tagline":"Dual gauges, NIC bars & clean metric footer","description":"All-purpose workstation layout pairing CPU and GPU arc gauges with live download/upload bars and a structured 3-column summary row.","recommendedTheme":"cyber_cyan","recommendedBrief":"Crisp balanced daily-driver deck with dual CPU/GPU gauges, live 10GbE throughput bars, and readable bottom thermals."},{"id":"cockpit_cluster","name":"Sim-Rig / Motorsport Cluster","tagline":"Hero center dials & shift-light thermal strip","description":"High-impact instrument cluster inspired by GT3/F1 steering wheels with top thermal load bars, oversized side-by-side dials, and compact bottom strip.","recommendedTheme":"motorsport_hud","recommendedBrief":"Carbon sim-rig vibe with high-contrast shift-light thermal bars across the top, giant CPU/GPU hero dials, and minimal distraction."},{"id":"minimal_studio","name":"Minimalist Desk Monolith","tagline":"Oversized clock centerpiece & quiet vitals","description":"Calm desk aesthetic led by a large digital clock, restrained CPU/GPU temperature badges, and ultra-slim network readout with generous negative space.","recommendedTheme":"oled_void","recommendedBrief":"Minimal zero-clutter OLED desk monolith featuring an oversized clock, quiet CPU/GPU vitals, and subtle network activity."},{"id":"network_ops","name":"Network & Homelab NOC","tagline":"Hero DL/UL throughput bars & system matrix","description":"Bandwidth-first operations layout dedicating the primary hero row to oversized download/upload meters with thermals, power, and storage below.","recommendedTheme":"swiss_minimal","recommendedBrief":"Emphasize 10GbE DL/UL throughput across the hero header with crisp hairline alignment for homelab thermals, SSD activity, and wattage."},{"id":"thermal_wall","name":"Overclocker Thermal Matrix","tagline":"Dense 4-tile thermals, power & VRM wall","description":"Tuning-focused multi-tile grid prioritizing CPU, GPU, Diode, SSD, DIMM1/2, VRM, and package wattage readouts with a compact NIC bar footer.","recommendedTheme":"obsidian_brass","recommendedBrief":"Highlight 12VHPWR wattage, package power, VRM, DIMM1/2, and diode thermals in a tight 4-tile tuning matrix."}]};
+
+    const DEFAULT_SPEC = {
+      schemaVersion: '1',
+      testedBaseline: 'AIDA64 Extreme v7.20.6802',
+      panelName: 'Workstation Telemetry',
+      displayId: 'ax206-480x320',
+      diagonal_in: 3.5,
+      width_px: 480,
+      height_px: 320,
+      orientation: 'both',
+      format: 'axlcd',
+      themeId: 'cyber_cyan',
+      layoutPreset: 'balanced_telemetry',
+      creativeBrief: '',
+      fontName: 'Tahoma',
+      cpuLabel: 'CPU',
+      gpuLabel: 'GPU',
+      nicBindingMode: 'drift_proof_import',
+      nicIndex: 5,
+      nicLabel: '10gbe',
+      maxDlMbps: 2000,
+      maxUlMbps: 1000,
+      customBgBase64: '',
+      wifiPort: 8765
+    };
+
+    const state = {
+      live: false,
+      buildId: null,
+      lanUrls: [],
+      profiles: EMBEDDED_PROFILES,
+      spec: JSON.parse(JSON.stringify(DEFAULT_SPEC)),
+      probe: null,
+      manifest: null,
+      telemetry: null,
+      useLiveTelemetry: false,
+      simLoad: 45,
+      pollTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const byId = (arr, id) => arr.find((x) => x.id === id) || arr[0];
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    function hexToBgrInt(hex) {
+      const s = hex.replace('#', '');
+      return (parseInt(s.slice(4, 6), 16) << 16) | (parseInt(s.slice(2, 4), 16) << 8) | parseInt(s.slice(0, 2), 16);
+    }
+
+    function simSensors() {
+      const p = state.simLoad / 100;
+      return {
+        TCPU: String(Math.round(32 + p * 56)),
+        TCPUDIO: String(Math.round(38 + p * 57)),
+        TGPU1: String(Math.round(30 + p * 52)),
+        SCPUUTI: String(Math.round(5 + p * 92)),
+        SGPU1UTI: String(Math.round(3 + p * 95)),
+        SMEMUTI: String(Math.round(28 + p * 54)),
+        PCPUPKG: String(Math.round(22 + p * 120)),
+        PGPU1: String(Math.round(18 + p * 290)),
+        THDD1: String(Math.round(34 + p * 24)),
+        TDIMMTS1: String(Math.round(33 + p * 22)),
+        TDIMMTS2: String(Math.round(32 + p * 21)),
+        dlMbps: Number((p * state.spec.maxDlMbps * 0.72).toFixed(1)),
+        ulMbps: Number((p * state.spec.maxUlMbps * 0.54).toFixed(1)),
+      };
+    }
+
+    function layoutWireframeSvg(presetId) {
+      const p = '#22d3ee', a = '#f59e0b', bg = '#0f172a', bar = '#1e293b';
+      if (presetId === 'cockpit_cluster') {
+        return `<svg viewBox="0 0 120 72" aria-hidden="true">
+          <rect x="5" y="5" width="52" height="9" rx="2" fill="${bar}" stroke="${a}" stroke-opacity="0.7"/>
+          <rect x="63" y="5" width="52" height="9" rx="2" fill="${bar}" stroke="${a}" stroke-opacity="0.7"/>
+          <rect x="5" y="18" width="110" height="35" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.5"/>
+          <circle cx="38" cy="36" r="13" fill="none" stroke="${p}" stroke-width="3"/>
+          <circle cx="82" cy="36" r="13" fill="none" stroke="${a}" stroke-width="3"/>
+          <rect x="5" y="57" width="110" height="10" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.4"/>
+          <rect x="10" y="60" width="46" height="4" rx="1" fill="${p}" opacity="0.75"/>
+          <rect x="64" y="60" width="38" height="4" rx="1" fill="${a}" opacity="0.75"/>
+        </svg>`;
+      }
+      if (presetId === 'minimal_studio') {
+        return `<svg viewBox="0 0 120 72" aria-hidden="true">
+          <rect x="12" y="9" width="96" height="32" rx="4" fill="${bg}" stroke="${p}" stroke-opacity="0.45"/>
+          <text x="60" y="31" text-anchor="middle" fill="${p}" font-family="ui-monospace,monospace" font-size="16" font-weight="700">12:48</text>
+          <rect x="12" y="47" width="96" height="16" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.35"/>
+          <rect x="20" y="52" width="22" height="3" rx="1" fill="${p}" opacity="0.8"/>
+          <rect x="49" y="52" width="22" height="3" rx="1" fill="${a}" opacity="0.8"/>
+          <rect x="78" y="52" width="22" height="3" rx="1" fill="${p}" opacity="0.5"/>
+          <rect x="20" y="58" width="80" height="2.5" rx="1" fill="${bar}"/>
+          <rect x="20" y="58" width="48" height="2.5" rx="1" fill="${p}"/>
+        </svg>`;
+      }
+      if (presetId === 'network_ops') {
+        return `<svg viewBox="0 0 120 72" aria-hidden="true">
+          <rect x="5" y="5" width="110" height="8" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.4"/>
+          <rect x="5" y="16" width="110" height="24" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.65"/>
+          <rect x="10" y="21" width="100" height="5" rx="2" fill="${bar}"/>
+          <rect x="10" y="21" width="76" height="5" rx="2" fill="${p}"/>
+          <rect x="10" y="30" width="100" height="5" rx="2" fill="${bar}"/>
+          <rect x="10" y="30" width="52" height="5" rx="2" fill="${a}"/>
+          <rect x="5" y="44" width="53" height="23" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.4"/>
+          <rect x="62" y="44" width="53" height="23" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.4"/>
+        </svg>`;
+      }
+      if (presetId === 'thermal_wall') {
+        return `<svg viewBox="0 0 120 72" aria-hidden="true">
+          <rect x="5" y="5" width="110" height="7" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.4"/>
+          <rect x="5" y="15" width="53" height="19" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.6"/>
+          <rect x="62" y="15" width="53" height="19" rx="2" fill="${bg}" stroke="${a}" stroke-opacity="0.6"/>
+          <rect x="5" y="37" width="53" height="19" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.45"/>
+          <rect x="62" y="37" width="53" height="19" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.45"/>
+          <rect x="5" y="59" width="110" height="8" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.4"/>
+          <rect x="10" y="61.5" width="46" height="3" rx="1" fill="${p}"/>
+          <rect x="64" y="61.5" width="38" height="3" rx="1" fill="${a}"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 120 72" aria-hidden="true">
+        <rect x="5" y="5" width="110" height="9" rx="2" fill="${bg}" stroke="${p}" stroke-opacity="0.45"/>
+        <rect x="5" y="17" width="60" height="30" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.6"/>
+        <circle cx="22" cy="32" r="9" fill="none" stroke="${p}" stroke-width="2.5"/>
+        <circle cx="48" cy="32" r="9" fill="none" stroke="${a}" stroke-width="2.5"/>
+        <rect x="69" y="17" width="46" height="30" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.5"/>
+        <rect x="74" y="25" width="36" height="4" rx="1" fill="${bar}"/><rect x="74" y="25" width="26" height="4" rx="1" fill="${p}"/>
+        <rect x="74" y="35" width="36" height="4" rx="1" fill="${bar}"/><rect x="74" y="35" width="18" height="4" rx="1" fill="${a}"/>
+        <rect x="5" y="50" width="110" height="17" rx="3" fill="${bg}" stroke="${p}" stroke-opacity="0.4"/>
+      </svg>`;
+    }
+
+    function initSelectors() {
+      const groups = {};
+      state.profiles.displays.forEach((d) => { (groups[d.category] = groups[d.category] || []).push(d); });
+      $('displaySelect').innerHTML = Object.entries(groups).map(([cat, list]) =>
+        `<optgroup label="${esc(cat)}">${list.map((d) => `<option value="${d.id}">${esc(d.name)} (${d.width_px}×${d.height_px})</option>`).join('')}</optgroup>`
+      ).join('');
+      $('fontSelect').innerHTML = ['Tahoma', 'Consolas', 'Segoe UI', 'Bahnschrift', 'Cascadia Mono', 'Verdana', 'Arial'].map((f) => `<option value="${f}">${f}</option>`).join('');
+      const layouts = state.profiles.layoutPresets || [];
+      $('layoutQuickSelect').innerHTML = layouts.map((lp) => `<option value="${lp.id}">${esc(lp.name)}</option>`).join('');
+      $('layoutGrid').innerHTML = layouts.map((lp) => `
+        <div class="layout-card" data-layout="${lp.id}" title="${esc(lp.description)}">
+          ${layoutWireframeSvg(lp.id)}
+          <b>${esc(lp.name)}</b>
+          <span class="tagline">${esc(lp.tagline)}</span>
+          <span class="pair-tag">Pairs: ${esc(byId(state.profiles.themes, lp.recommendedTheme).name.split(' ')[0])}</span>
+        </div>
+      `).join('');
+      $('layoutGrid').querySelectorAll('.layout-card').forEach((el) => el.addEventListener('click', () => {
+        const lp = byId(layouts, el.dataset.layout);
+        const patch = { layoutPreset: lp.id };
+        if ($('pairThemeToggle').checked && lp.recommendedTheme) patch.themeId = lp.recommendedTheme;
+        if (!state.spec.creativeBrief && lp.recommendedBrief) patch.creativeBrief = lp.recommendedBrief;
+        updateSpec(patch);
+      }));
+      $('themeGrid').innerHTML = state.profiles.themes.map((th) => `
+        <div class="theme-card" data-theme="${th.id}">
+          <b>${esc(th.name)}</b>
+          <div class="swatches">
+            <i style="background:${th.bgHex}"></i>
+            <i style="background:${th.cardHex}"></i>
+            <i style="background:${th.primaryHex}"></i>
+            <i style="background:${th.accentHex}"></i>
+          </div>
+          <div class="muted" style="font-size:11.5px">${esc(th.description)}</div>
+          <div class="muted" style="font-size:10.5px;margin-top:6px;color:var(--amber-soft)">Anim: ${esc(th.animation)} &middot; ${esc(th.nativeNote)}</div>
+        </div>
+      `).join('');
+      $('themeGrid').querySelectorAll('.theme-card').forEach((el) => el.addEventListener('click', () => updateSpec({ themeId: el.dataset.theme })));
+    }
+
+    function syncUI() {
+      const sp = state.spec;
+      const d = byId(state.profiles.displays, sp.displayId);
+      const th = byId(state.profiles.themes, sp.themeId);
+      const lp = byId(state.profiles.layoutPresets || [{ id: 'balanced_telemetry', name: 'Balanced Telemetry Deck' }], sp.layoutPreset || 'balanced_telemetry');
+      sp.layoutPreset = lp.id;
+      $('displaySelect').value = d.id;
+      $('displayNotes').textContent = d.browser_notes;
+      $('diagInput').value = sp.diagonal_in;
+      $('widthInput').value = sp.width_px;
+      $('heightInput').value = sp.height_px;
+      $('formatSelect').value = sp.format;
+      $('fontSelect').value = sp.fontName;
+      $('panelNameInput').value = sp.panelName;
+      $('layoutQuickSelect').value = lp.id;
+      $('creativeBriefInput').value = sp.creativeBrief || '';
+      const briefEl = $('briefActiveNote');
+      if (sp.creativeBrief && sp.creativeBrief.trim()) {
+        briefEl.style.display = 'block';
+        briefEl.innerHTML = `<b>Creative Brief:</b> ${esc(sp.creativeBrief.trim())}`;
+      } else {
+        briefEl.style.display = 'none';
+      }
+      $('cpuLabelInput').value = sp.cpuLabel;
+      $('gpuLabelInput').value = sp.gpuLabel;
+      $('nicBindingMode').value = sp.nicBindingMode;
+      $('nicIndexInput').value = sp.nicIndex;
+      $('nicLabelInput').value = sp.nicLabel;
+      $('maxDlInput').value = sp.maxDlMbps;
+      $('maxUlInput').value = sp.maxUlMbps;
+      $('simLoadSlider').value = state.simLoad;
+      $('simLoadVal').textContent = `${state.simLoad}%`;
+      $('srcLiveBtn').classList.toggle('active', state.useLiveTelemetry);
+      $('srcSimBtn').classList.toggle('active', !state.useLiveTelemetry);
+      document.querySelectorAll('[data-orient]').forEach((b) => b.classList.toggle('active', b.dataset.orient === sp.orientation));
+      document.querySelectorAll('.theme-card').forEach((c) => c.classList.toggle('active', c.dataset.theme === sp.themeId));
+      document.querySelectorAll('.layout-card').forEach((c) => c.classList.toggle('active', c.dataset.layout === lp.id));
+
+      $('bgrPreviewBox').innerHTML = `
+        <div><b>Primary:</b> <code>${th.primaryHex}</code> &rarr; Delphi BGR <code>${hexToBgrInt(th.primaryHex)}</code></div>
+        <div><b>Accent:</b> <code>${th.accentHex}</code> &rarr; Delphi BGR <code>${hexToBgrInt(th.accentHex)}</code></div>
+        <div><b>Background:</b> <code>${th.bgHex}</code> &rarr; Delphi BGR <code>${hexToBgrInt(th.bgHex)}</code></div>
+      `;
+
+      const shmLive = !!(state.probe && state.probe.aida64 && state.probe.aida64.available);
+      $('specStrip').innerHTML = [
+        `<span class="spec-chip">Display: <b>${esc(d.name)}</b></span>`,
+        `<span class="spec-chip">Layout: <b>${esc(lp.name)}</b></span>`,
+        `<span class="spec-chip">Res: <b>${sp.width_px}×${sp.height_px}</b></span>`,
+        `<span class="spec-chip">Orient: <b>${sp.orientation.toUpperCase()}</b></span>`,
+        `<span class="spec-chip">Export: <b>.${sp.format} + Kiosk</b></span>`,
+        `<span class="spec-chip">NIC: <b>${sp.nicBindingMode === 'drift_proof_import' ? 'SIMPORTDW1/2 (Drift-Proof)' : 'SNIC' + sp.nicIndex}</b></span>`,
+        `<span class="spec-chip ${shmLive ? 'ok' : 'warn'}">AIDA64 ShMem: <b>${shmLive ? 'LIVE' : 'SIM'}</b></span>`,
+        `<span class="spec-chip">Baseline: <b>v7.20.6802</b></span>`,
+      ].join('');
+
+      renderProbe();
+      renderFirewall();
+      renderExports();
+      renderProofBezels();
+    }
+
+    function renderProbe() {
+      if (!state.probe) {
+        $('aidaStatusBox').innerHTML = `<div class="alert">Running in standalone browser sandbox. Run <code>python .skills/aida64/scripts/probe_workstation.py --summary</code> locally for live AIDA64 Shared Memory &amp; NIC detection.</div>`;
+        return;
+      }
+      const a = state.probe.aida64;
+      $('aidaStatusBox').innerHTML = a.available
+        ? `<div class="alert ok">✓ Connected to <code>${esc(a.source)}</code> (${a.sensors.length} live sensors)</div>` + (a.hints || []).map((h) => `<div class="alert">⚠ ${esc(h)}</div>`).join('')
+        : (a.hints || []).map((h) => `<div class="alert">⚠ ${esc(h)}</div>`).join('');
+      $('sensorTableBody').innerHTML = (a.sensors || []).slice(0, 18).map((s) => `<tr><td>${esc(s.category)}</td><td><code>${esc(s.id)}</code></td><td>${esc(s.label)}</td><td><b>${esc(s.value)}</b></td></tr>`).join('');
+      $('nicTableBody').innerHTML = (state.probe.network.adapters || []).map((n) => `
+        <tr class="${n.recommendedDaily ? 'daily' : ''}">
+          <td><b>${esc(n.name)}</b>${n.recommendedDaily ? ' ★' : ''}</td>
+          <td style="font-size:11px">${esc(n.description)}</td>
+          <td>${esc(n.status)}</td>
+          <td><code>${esc(n.ipv4 || '')}</code></td>
+          <td>${n.virtual ? 'Virtual' : 'Physical'}</td>
+        </tr>`).join('');
+      const disp = state.probe.display;
+      $('displayAuditBox').innerHTML = `<div class="alert ${disp.dpiWarning ? '' : 'ok'}">DPI Scale: <b>${disp.scalePct}%</b> ${disp.dpiWarning ? '(Recommended: lock secondary screen to 100% for native SensorPanel)' : '(OK for native SensorPanel)'} &middot; Screens: ${disp.screens.map((s) => `${s.width}×${s.height} (${s.orientation})`).join(', ')}</div>`;
+      if (disp.fonts && disp.fonts.length) {
+        $('fontSelect').innerHTML = disp.fonts.slice(0, 60).map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+        $('fontSelect').value = state.spec.fontName;
+      }
+    }
+
+    function renderFirewall() {
+      const fw = (state.probe && state.probe.firewall) || {
+        port: state.spec.wifiPort || 8765,
+        verdict: 'likely_blocked',
+        allowCommand: `New-NetFirewallRule -DisplayName "AIDA64 Kiosk LAN" -Direction Inbound -Protocol TCP -LocalPort ${state.spec.wifiPort || 8765} -Profile Private -Action Allow`,
+        recommendations: [
+          'Connect your tablet/Kindle Fire/iPad to the same Wi-Fi SSID and subnet as this PC.',
+          'Disable Guest Network and AP Client Isolation on your router.',
+          'Set a router DHCP reservation so the Kiosk URL stays permanent.',
+        ]
+      };
+      $('lanCmdBox').textContent = `python .skills/aida64/scripts/panel_server.py --project ./my-panel --lan --port ${fw.port}`;
+      $('fwReportBox').innerHTML = `<div class="alert ${fw.verdict === 'allowed' ? 'ok' : ''}">Firewall Verdict (TCP ${fw.port}): <b>${fw.verdict.toUpperCase()}</b>${state.lanUrls.length ? ' &middot; Kiosk URL: <code>' + esc(state.lanUrls[0]) + '</code>' : ''}</div>`;
+      $('fwRuleBox').textContent = fw.allowCommand;
+      $('fwRecsList').innerHTML = (fw.recommendations || []).map((r) => `<li>${esc(r)}</li>`).join('');
+    }
+
+    function renderExports() {
+      const wrap = $('exportButtons');
+      const sp = state.spec;
+      if (state.live && !IS_STATIC_SANDBOX && state.manifest) {
+        wrap.innerHTML = (state.manifest.artifacts || []).map((a) => `<a class="btn ${a.format === 'html' ? 'amber' : 'green'}" href="/api/export/${encodeURIComponent(a.file)}" download="${esc(a.file)}">Download ${esc(a.file)} (${Math.round(a.bytes / 1024)} KB)</a>`).join('');
+      } else {
+        wrap.innerHTML = `
+          <button class="btn green" type="button" id="dlSandboxSpecBtn">Download panel.spec.json</button>
+          <span class="muted">Run <code>aida64_compiler.py --config panel.spec.json --out build/</code> locally for full hex-PNG <code>.${sp.format}</code> exports.</span>
+        `;
+        $('dlSandboxSpecBtn').addEventListener('click', () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(state.spec, null, 2)], { type: 'application/json' }));
+          a.download = 'panel.spec.json'; a.click();
+        });
+      }
+    }
+
+    function drawPanelCanvas(canvas, orient) {
+      const sp = state.spec;
+      const th = byId(state.profiles.themes, sp.themeId);
+      const bw = Math.max(160, Number(sp.width_px) || 480), bh = Math.max(160, Number(sp.height_px) || 320);
+      const w = orient === 'portrait' ? Math.min(bw, bh) : Math.max(bw, bh);
+      const h = orient === 'portrait' ? Math.max(bw, bh) : Math.min(bw, bh);
+      canvas.width = w; canvas.height = h;
+      const scaleView = Math.min(1, 560 / Math.max(w, h));
+      canvas.style.width = Math.round(w * scaleView) + 'px';
+      const ctx = canvas.getContext('2d');
+
+      const s = (state.useLiveTelemetry && state.telemetry) ? {
+        ...state.telemetry.sensors,
+        dlMbps: state.telemetry.nic ? state.telemetry.nic.dlMbps : 0,
+        ulMbps: state.telemetry.nic ? state.telemetry.nic.ulMbps : 0,
+      } : simSensors();
+
+      ctx.fillStyle = th.bgHex; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = th.primaryHex + '22'; ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += Math.max(24, w / 16)) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += Math.max(24, h / 12)) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const pad = Math.max(6, Math.min(w, h) / 40);
+      const card = (x, y, cw, ch) => {
+        ctx.fillStyle = th.cardHex + 'DD'; ctx.fillRect(x, y, cw, ch);
+        ctx.strokeStyle = th.primaryHex + '66'; ctx.strokeRect(x, y, cw, ch);
+      };
+      const gauge = (cx, cy, r, val, min, max, lbl) => {
+        const pct = Math.max(0, Math.min(1, (val - min) / Math.max(1, max - min)));
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25);
+        ctx.strokeStyle = th.barBgHex; ctx.lineWidth = Math.max(5, r * 0.18); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * pct);
+        ctx.strokeStyle = pct > 0.85 ? th.dangerHex : pct > 0.7 ? th.warnHex : th.primaryHex; ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.font = `700 ${Math.round(r * 0.5)}px ui-monospace,monospace`; ctx.textAlign = 'center';
+        ctx.fillText(`${Math.round(val)}°`, cx, cy + r * 0.18);
+        ctx.fillStyle = th.accentHex; ctx.font = `700 ${Math.max(9, Math.round(r * 0.25))}px ui-monospace,monospace`;
+        ctx.fillText(lbl, cx, cy + r * 0.92);
+      };
+      const bar = (x, y, bwBar, bhBar, lbl, val, max, unit = ' Mbps') => {
+        const pct = Math.max(0, Math.min(1, val / Math.max(1, max)));
+        ctx.fillStyle = th.primaryHex; ctx.font = `700 ${Math.max(10, Math.round(bhBar * 0.72))}px ui-monospace,monospace`; ctx.textAlign = 'left';
+        ctx.fillText(`${lbl}  ${val.toFixed(0)}${unit}`, x, y - 4);
+        ctx.fillStyle = th.barBgHex; ctx.fillRect(x, y, bwBar, bhBar);
+        ctx.fillStyle = pct > 0.9 ? th.accentHex : th.primaryHex; ctx.fillRect(x, y, bwBar * pct, bhBar);
+      };
+
+      const cpuT = Number(s.TCPU || s.TCPUDIO || 0);
+      const gpuT = Number(s.TGPU1 || 0);
+      const lpId = sp.layoutPreset || 'balanced_telemetry';
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const drawHeader = (heightFrac) => {
+        card(pad, pad, w - pad * 2, h * heightFrac);
+        ctx.fillStyle = th.primaryHex;
+        ctx.font = `700 ${Math.max(12, Math.round((orient === 'portrait' ? w : h) * 0.048))}px ${sp.fontName},sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(sp.panelName, pad * 2, pad + h * heightFrac * 0.68);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#f8fafc';
+        ctx.fillText(nowStr, w - pad * 2, pad + h * heightFrac * 0.68);
+      };
+      const tileText = (x, y, lines, fs) => {
+        ctx.textAlign = 'left';
+        ctx.font = `600 ${Math.max(9, Math.round(fs))}px ui-monospace,monospace`;
+        lines.forEach((ln, idx) => {
+          ctx.fillStyle = idx === 0 ? th.accentHex : th.primaryHex;
+          ctx.fillText(ln, x, y + idx * fs * 1.48);
+        });
+      };
+
+      if (lpId === 'cockpit_cluster') {
+        if (orient === 'portrait') {
+          card(pad, pad, w - pad * 2, h * 0.13);
+          card(pad, h * 0.16, w - pad * 2, h * 0.45);
+          card(pad, h * 0.63, w - pad * 2, h * 0.18);
+          card(pad, h * 0.83, w - pad * 2, h * 0.15);
+          bar(pad * 2, h * 0.085, w - pad * 4, Math.max(10, h * 0.028), 'CPU LOAD', Number(s.SCPUUTI || 0), 100, '%');
+          gauge(w * 0.28, h * 0.37, Math.min(w * 0.19, h * 0.13), cpuT, 25, 95, sp.cpuLabel);
+          gauge(w * 0.72, h * 0.37, Math.min(w * 0.19, h * 0.13), gpuT, 25, 90, sp.gpuLabel);
+          bar(pad * 2, h * 0.69, w - pad * 4, Math.max(10, h * 0.026), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+          bar(pad * 2, h * 0.77, w - pad * 4, Math.max(10, h * 0.026), 'UL', Number(s.ulMbps || 0), sp.maxUlMbps);
+          tileText(pad * 2, h * 0.90, [`PWR  CPU ${s.PCPUPKG || '--'}W · GPU ${s.PGPU1 || '--'}W`, `SYS  RAM ${s.SMEMUTI || '--'}% · SSD ${s.THDD1 || '--'}°C`], w * 0.036);
+        } else {
+          const half = (w - pad * 5) / 2;
+          card(pad, pad, half, h * 0.16);
+          card(pad * 2 + half, pad, half, h * 0.16);
+          card(pad, h * 0.20, w - pad * 2, h * 0.52);
+          card(pad, h * 0.75, w - pad * 2, h * 0.22);
+          bar(pad * 2, h * 0.10, half - pad * 2, Math.max(10, h * 0.038), 'CPU LOAD', Number(s.SCPUUTI || 0), 100, '%');
+          bar(pad * 3 + half, h * 0.10, half - pad * 2, Math.max(10, h * 0.038), 'GPU LOAD', Number(s.SGPU1UTI || 0), 100, '%');
+          gauge(w * 0.28, h * 0.45, Math.min(w * 0.12, h * 0.19), cpuT, 25, 95, sp.cpuLabel);
+          gauge(w * 0.72, h * 0.45, Math.min(w * 0.12, h * 0.19), gpuT, 25, 90, sp.gpuLabel);
+          bar(pad * 2, h * 0.85, half - pad * 2, Math.max(10, h * 0.042), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+          bar(pad * 3 + half, h * 0.85, half - pad * 2, Math.max(10, h * 0.042), 'UL', Number(s.ulMbps || 0), sp.maxUlMbps);
+        }
+      } else if (lpId === 'minimal_studio') {
+        if (orient === 'portrait') {
+          card(pad * 2, h * 0.08, w - pad * 4, h * 0.36);
+          card(pad * 2, h * 0.48, w - pad * 4, h * 0.24);
+          card(pad * 2, h * 0.76, w - pad * 4, h * 0.16);
+          ctx.fillStyle = th.accentHex; ctx.textAlign = 'center'; ctx.font = `600 ${Math.max(10, Math.round(w * 0.04))}px ui-monospace,monospace`;
+          ctx.fillText(sp.panelName.toUpperCase(), w / 2, h * 0.16);
+          ctx.fillStyle = th.primaryHex; ctx.font = `700 ${Math.max(32, Math.round(w * 0.20))}px ui-monospace,monospace`;
+          ctx.fillText(nowStr, w / 2, h * 0.32);
+          ctx.font = `600 ${Math.max(13, Math.round(w * 0.055))}px ui-monospace,monospace`;
+          ctx.fillText(`${sp.cpuLabel}  ${cpuT}°C`, w / 2, h * 0.57);
+          ctx.fillStyle = th.accentHex;
+          ctx.fillText(`${sp.gpuLabel}  ${gpuT}°C`, w / 2, h * 0.66);
+          bar(pad * 3, h * 0.84, w - pad * 6, Math.max(8, h * 0.022), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+        } else {
+          card(pad * 2, h * 0.08, w - pad * 4, h * 0.48);
+          card(pad * 2, h * 0.60, w - pad * 4, h * 0.30);
+          ctx.fillStyle = th.accentHex; ctx.textAlign = 'center'; ctx.font = `600 ${Math.max(10, Math.round(h * 0.036))}px ui-monospace,monospace`;
+          ctx.fillText(sp.panelName.toUpperCase(), w / 2, h * 0.18);
+          ctx.fillStyle = th.primaryHex; ctx.font = `700 ${Math.max(36, Math.round(h * 0.24))}px ui-monospace,monospace`;
+          ctx.fillText(nowStr, w / 2, h * 0.41);
+          ctx.font = `600 ${Math.max(12, Math.round(h * 0.055))}px ui-monospace,monospace`;
+          ctx.fillText(`${sp.cpuLabel} ${cpuT}°C     ·     ${sp.gpuLabel} ${gpuT}°C     ·     RAM ${s.SMEMUTI || '--'}%`, w / 2, h * 0.70);
+          bar(pad * 4, h * 0.81, w - pad * 8, Math.max(8, h * 0.03), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+        }
+      } else if (lpId === 'network_ops') {
+        if (orient === 'portrait') {
+          drawHeader(0.09);
+          card(pad, h * 0.12, w - pad * 2, h * 0.30);
+          card(pad, h * 0.44, w - pad * 2, h * 0.26);
+          card(pad, h * 0.72, w - pad * 2, h * 0.25);
+          bar(pad * 2, h * 0.21, w - pad * 4, Math.max(14, h * 0.045), `DOWN · ${sp.nicLabel}`, Number(s.dlMbps || 0), sp.maxDlMbps);
+          bar(pad * 2, h * 0.34, w - pad * 4, Math.max(14, h * 0.045), 'UP', Number(s.ulMbps || 0), sp.maxUlMbps);
+          gauge(w * 0.28, h * 0.57, Math.min(w * 0.14, h * 0.085), cpuT, 25, 95, sp.cpuLabel);
+          gauge(w * 0.72, h * 0.57, Math.min(w * 0.14, h * 0.085), gpuT, 25, 90, sp.gpuLabel);
+          tileText(pad * 2, h * 0.79, ['STORAGE & SYS', `SSD ${s.THDD1 || '--'}°C  ·  RAM ${s.SMEMUTI || '--'}%`, `CPU ${s.PCPUPKG || '--'}W  ·  GPU ${s.PGPU1 || '--'}W`], w * 0.036);
+        } else {
+          drawHeader(0.12);
+          card(pad, h * 0.15, w - pad * 2, h * 0.39);
+          card(pad, h * 0.56, w * 0.48 - pad, h * 0.41);
+          card(w * 0.51, h * 0.56, w * 0.49 - pad, h * 0.41);
+          bar(pad * 2, h * 0.26, w - pad * 4, Math.max(16, h * 0.068), `DOWN · ${sp.nicLabel}`, Number(s.dlMbps || 0), sp.maxDlMbps);
+          bar(pad * 2, h * 0.42, w - pad * 4, Math.max(16, h * 0.068), 'UP', Number(s.ulMbps || 0), sp.maxUlMbps);
+          tileText(pad * 2, h * 0.65, ['COMPUTE', `CPU ${cpuT}°C  ·  ${s.SCPUUTI || '--'}%`, `GPU ${gpuT}°C  ·  ${s.SGPU1UTI || '--'}%`, `RAM ${s.SMEMUTI || '--'}%`], h * 0.044);
+          tileText(w * 0.53, h * 0.65, ['POWER & STORAGE', `CPU ${s.PCPUPKG || '--'}W  ·  GPU ${s.PGPU1 || '--'}W`, `SSD ${s.THDD1 || '--'}°C  ·  DIMM1 ${s.TDIMMTS1 || '--'}°C`, `DIMM2 ${s.TDIMMTS2 || '--'}°C`], h * 0.044);
+        }
+      } else if (lpId === 'thermal_wall') {
+        const midX = w / 2;
+        if (orient === 'portrait') {
+          drawHeader(0.08);
+          card(pad, h * 0.10, midX - pad * 1.5, h * 0.34);
+          card(midX + pad * 0.5, h * 0.10, midX - pad * 1.5, h * 0.34);
+          card(pad, h * 0.46, midX - pad * 1.5, h * 0.33);
+          card(midX + pad * 0.5, h * 0.46, midX - pad * 1.5, h * 0.33);
+          card(pad, h * 0.81, w - pad * 2, h * 0.17);
+          const fs = w * 0.036;
+          tileText(pad * 2, h * 0.17, ['CPU ZONE', `Core ${cpuT}°C`, `Diode ${s.TCPUDIO || '--'}°C`, `Load ${s.SCPUUTI || '--'}%`, `Pkg ${s.PCPUPKG || '--'}W`], fs);
+          tileText(midX + pad * 1.5, h * 0.17, ['GPU ZONE', `Core ${gpuT}°C`, `Load ${s.SGPU1UTI || '--'}%`, `Pwr ${s.PGPU1 || '--'}W`, `12VHPWR --W`], fs);
+          tileText(pad * 2, h * 0.54, ['MEMORY', `DIMM1 ${s.TDIMMTS1 || '--'}°C`, `DIMM2 ${s.TDIMMTS2 || '--'}°C`, `RAM ${s.SMEMUTI || '--'}%`], fs);
+          tileText(midX + pad * 1.5, h * 0.54, ['BOARD / SSD', `SSD ${s.THDD1 || '--'}°C`, `VRM --°C`, `Disk --%`], fs);
+          bar(pad * 2, h * 0.90, w - pad * 4, Math.max(10, h * 0.025), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+        } else {
+          drawHeader(0.11);
+          card(pad, h * 0.14, midX - pad * 1.5, h * 0.31);
+          card(midX + pad * 0.5, h * 0.14, midX - pad * 1.5, h * 0.31);
+          card(pad, h * 0.47, midX - pad * 1.5, h * 0.32);
+          card(midX + pad * 0.5, h * 0.47, midX - pad * 1.5, h * 0.32);
+          card(pad, h * 0.81, w - pad * 2, h * 0.16);
+          const fs = h * 0.043;
+          tileText(pad * 2, h * 0.22, ['CPU THERMAL', `Core ${cpuT}°C · Diode ${s.TCPUDIO || '--'}°C`, `Pkg ${s.PCPUPKG || '--'}W · Load ${s.SCPUUTI || '--'}%`], fs);
+          tileText(midX + pad * 1.5, h * 0.22, ['GPU THERMAL', `Core ${gpuT}°C · Load ${s.SGPU1UTI || '--'}%`, `Pwr ${s.PGPU1 || '--'}W · 12VHPWR --W`], fs);
+          tileText(pad * 2, h * 0.55, ['MEMORY MATRIX', `DIMM1 ${s.TDIMMTS1 || '--'}°C · DIMM2 ${s.TDIMMTS2 || '--'}°C`, `RAM Util ${s.SMEMUTI || '--'}%`], fs);
+          tileText(midX + pad * 1.5, h * 0.55, ['BOARD & STORAGE', `SSD ${s.THDD1 || '--'}°C · VRM --°C`, `Disk Active --%`], fs);
+          const half = (w - pad * 6) / 2;
+          bar(pad * 2, h * 0.90, half, Math.max(9, h * 0.032), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+          bar(pad * 4 + half, h * 0.90, half, Math.max(9, h * 0.032), 'UL', Number(s.ulMbps || 0), sp.maxUlMbps);
+        }
+      } else if (orient === 'portrait') {
+        drawHeader(0.09);
+        card(pad, h * 0.11, w - pad * 2, h * 0.33);
+        card(pad, h * 0.46, w - pad * 2, h * 0.26);
+        card(pad, h * 0.74, w - pad * 2, h * 0.24);
+        gauge(w * 0.28, h * 0.26, Math.min(w * 0.17, h * 0.1), cpuT, 25, 95, sp.cpuLabel);
+        gauge(w * 0.72, h * 0.26, Math.min(w * 0.17, h * 0.1), gpuT, 25, 90, sp.gpuLabel);
+        bar(pad * 2, h * 0.54, w - pad * 4, Math.max(12, h * 0.032), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+        bar(pad * 2, h * 0.64, w - pad * 4, Math.max(12, h * 0.032), 'UL', Number(s.ulMbps || 0), sp.maxUlMbps);
+        ctx.fillStyle = th.primaryHex; ctx.textAlign = 'left'; ctx.font = `600 ${Math.max(10, Math.round(w * 0.035))}px ui-monospace,monospace`;
+        ctx.fillText(`CPU ${s.SCPUUTI || '--'}%   GPU ${s.SGPU1UTI || '--'}%`, pad * 2, h * 0.82);
+        ctx.fillText(`CPU ${s.PCPUPKG || '--'}W   GPU ${s.PGPU1 || '--'}W`, pad * 2, h * 0.89);
+        ctx.fillText(`SSD ${s.THDD1 || '--'}°C  RAM ${s.SMEMUTI || '--'}%`, pad * 2, h * 0.95);
+      } else {
+        const sx = w * 0.57;
+        drawHeader(0.13);
+        card(pad, h * 0.16, sx - pad * 1.5, h * 0.45);
+        card(sx + pad * 0.5, h * 0.16, w - sx - pad * 1.5, h * 0.45);
+        card(pad, h * 0.64, w - pad * 2, h * 0.33);
+        gauge(w * 0.17, h * 0.36, Math.min(w * 0.09, h * 0.135), cpuT, 25, 95, sp.cpuLabel);
+        gauge(w * 0.41, h * 0.36, Math.min(w * 0.09, h * 0.135), gpuT, 25, 90, sp.gpuLabel);
+        bar(sx + pad * 1.6, h * 0.29, w - sx - pad * 3.8, Math.max(12, h * 0.05), `DL (${sp.nicLabel})`, Number(s.dlMbps || 0), sp.maxDlMbps);
+        bar(sx + pad * 1.6, h * 0.46, w - sx - pad * 3.8, Math.max(12, h * 0.05), 'UL', Number(s.ulMbps || 0), sp.maxUlMbps);
+        ctx.fillStyle = th.primaryHex; ctx.textAlign = 'left'; ctx.font = `600 ${Math.max(10, Math.round(h * 0.04))}px ui-monospace,monospace`;
+        ctx.fillText(`CPU ${s.SCPUUTI || '--'}%  |  GPU ${s.SGPU1UTI || '--'}%  |  RAM ${s.SMEMUTI || '--'}%`, pad * 2, h * 0.74);
+        ctx.fillText(`CPU ${s.PCPUPKG || '--'}W  |  GPU ${s.PGPU1 || '--'}W  |  SSD ${s.THDD1 || '--'}°C`, pad * 2, h * 0.83);
+        ctx.fillText(`DIMM1 ${s.TDIMMTS1 || '--'}°C  |  DIMM2 ${s.TDIMMTS2 || '--'}°C  |  Diode ${s.TCPUDIO || '--'}°C`, pad * 2, h * 0.92);
+      }
+    }
+
+    function renderProofBezels() {
+      const orients = state.spec.orientation === 'both' ? ['landscape', 'portrait'] : [state.spec.orientation];
+      $('proofDimLabel').textContent = `${state.spec.width_px}×${state.spec.height_px} · ${state.spec.orientation.toUpperCase()}`;
+      $('bezelGrid').innerHTML = orients.map((o) => {
+        const bw = state.spec.width_px, bh = state.spec.height_px;
+        const w = o === 'portrait' ? Math.min(bw, bh) : Math.max(bw, bh);
+        const h = o === 'portrait' ? Math.max(bw, bh) : Math.min(bw, bh);
+        return `<div class="bezel"><canvas id="cv-${o}"></canvas><small>${o.toUpperCase()} · ${w}×${h} px (.${state.spec.format})</small></div>`;
+      }).join('');
+      orients.forEach((o) => drawPanelCanvas($(`cv-${o}`), o));
+    }
+
+    function updateSpec(patch) {
+      Object.assign(state.spec, patch);
+      if (state.live && !IS_STATIC_SANDBOX) {
+        fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.spec) })
+          .then((r) => r.json()).then((d) => {
+            state.buildId = d.buildId; state.spec = d.spec; state.manifest = d.manifest; state.probe = d.probe; state.lanUrls = d.lanUrls || [];
+            syncUI();
+          }).catch(() => syncUI());
+      } else {
+        syncUI();
+      }
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
+        if (btn.dataset.tab === 'proof') renderProofBezels();
+      }));
+      document.querySelectorAll('[data-orient]').forEach((b) => b.addEventListener('click', () => updateSpec({ orientation: b.dataset.orient })));
+      $('srcLiveBtn').addEventListener('click', () => { state.useLiveTelemetry = true; syncUI(); });
+      $('srcSimBtn').addEventListener('click', () => { state.useLiveTelemetry = false; syncUI(); });
+      $('simLoadSlider').addEventListener('input', (e) => { state.simLoad = Number(e.target.value); $('simLoadVal').textContent = `${state.simLoad}%`; renderProofBezels(); });
+      $('panelNameInput').addEventListener('change', (e) => updateSpec({ panelName: e.target.value }));
+      $('layoutQuickSelect').addEventListener('change', (e) => updateSpec({ layoutPreset: e.target.value }));
+      $('creativeBriefInput').addEventListener('change', (e) => updateSpec({ creativeBrief: e.target.value }));
+      $('briefChips').querySelectorAll('.brief-chip').forEach((chip) => chip.addEventListener('click', () => {
+        const cur = (state.spec.creativeBrief || '').trim();
+        const add = chip.dataset.chip;
+        if (!cur.toLowerCase().includes(add.toLowerCase())) {
+          updateSpec({ creativeBrief: cur ? `${cur}; ${add}` : add });
+        }
+      }));
+      $('clearBriefBtn').addEventListener('click', () => updateSpec({ creativeBrief: '' }));
+      $('cpuLabelInput').addEventListener('change', (e) => updateSpec({ cpuLabel: e.target.value }));
+      $('gpuLabelInput').addEventListener('change', (e) => updateSpec({ gpuLabel: e.target.value }));
+      $('nicBindingMode').addEventListener('change', (e) => updateSpec({ nicBindingMode: e.target.value }));
+      $('nicIndexInput').addEventListener('change', (e) => updateSpec({ nicIndex: Number(e.target.value) }));
+      $('nicLabelInput').addEventListener('change', (e) => updateSpec({ nicLabel: e.target.value }));
+      $('maxDlInput').addEventListener('change', (e) => updateSpec({ maxDlMbps: Number(e.target.value) }));
+      $('maxUlInput').addEventListener('change', (e) => updateSpec({ maxUlMbps: Number(e.target.value) }));
+      $('fontSelect').addEventListener('change', (e) => updateSpec({ fontName: e.target.value }));
+      $('formatSelect').addEventListener('change', (e) => updateSpec({ format: e.target.value }));
+      $('diagInput').addEventListener('change', (e) => updateSpec({ diagonal_in: Number(e.target.value) }));
+      $('widthInput').addEventListener('change', (e) => updateSpec({ width_px: Number(e.target.value) }));
+      $('heightInput').addEventListener('change', (e) => updateSpec({ height_px: Number(e.target.value) }));
+      $('displaySelect').addEventListener('change', (e) => {
+        const d = byId(state.profiles.displays, e.target.value);
+        updateSpec({ displayId: d.id, diagonal_in: d.diagonal_in, width_px: d.width_px, height_px: d.height_px, format: d.default_target === 'kiosk' ? 'rslcd' : d.default_target });
+      });
+      $('refreshProbeBtn').addEventListener('click', () => {
+        if (!state.live) return;
+        fetch('/api/refresh-probe', { method: 'POST' }).then((r) => r.json()).then((p) => { state.probe = p; syncUI(); });
+      });
+      $('customBgInput').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { $('bgStatus').textContent = `Embedded ${f.name} (${Math.round(f.size / 1024)} KB)`; updateSpec({ customBgBase64: r.result }); };
+        r.readAsDataURL(f);
+      });
+      $('clearBgBtn').addEventListener('click', () => { $('bgStatus').textContent = 'Using procedural theme PNG.'; updateSpec({ customBgBase64: '' }); });
+      $('copySpecBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(JSON.stringify(state.spec, null, 2)).then(() => {
+          $('copySpecBtn').textContent = 'Copied!';
+          setTimeout(() => { $('copySpecBtn').textContent = 'Copy panel.spec.json'; }, 1400);
+        }).catch(() => {});
+      });
+    }
+
+    async function boot() {
+      initSelectors();
+      bindEvents();
+      if (!IS_STATIC_SANDBOX) {
+        try {
+          const r = await fetch('/api/state', { cache: 'no-store' });
+          if (r.ok) {
+            const d = await r.json();
+            state.live = true; state.buildId = d.buildId; state.spec = d.spec; state.probe = d.probe;
+            state.manifest = d.manifest; state.profiles = d.profiles || state.profiles; state.lanUrls = d.lanUrls || [];
+            state.useLiveTelemetry = !!(d.probe && d.probe.aida64 && d.probe.aida64.available);
+            $('syncPill').className = 'sync-pill live'; $('syncText').textContent = 'Live Auto-Refresh';
+            $('kioskLink').style.display = 'inline-flex'; $('altViewLink').style.display = 'inline-flex';
+            syncUI();
+            state.pollTimer = setInterval(async () => {
+              try {
+                const sr = await fetch('/api/state', { cache: 'no-store' });
+                if (sr.ok) {
+                  const sd = await sr.json();
+                  if (sd.buildId !== state.buildId) {
+                    state.buildId = sd.buildId; state.spec = sd.spec; state.manifest = sd.manifest; state.probe = sd.probe; syncUI();
+                  }
+                }
+                if (state.useLiveTelemetry) {
+                  const tr = await fetch('/api/telemetry', { cache: 'no-store' });
+                  if (tr.ok) { state.telemetry = await tr.json(); renderProofBezels(); }
+                }
+              } catch (_) {}
+            }, 1500);
+            return;
+          }
+        } catch (_) {}
+      }
+      syncUI();
+    }
+    boot();
+  </script>
+</body>
+</html>

@@ -24,6 +24,7 @@ Welcome to the official **Code Scaffold Skills Library**. This curated registry 
 
 | Skill | Description | Search Keywords | Version | Path |
 | :--- | :--- | :--- | :--- | :--- |
+| **AIDA64 Telemetry Studio** | AIDA64 Extreme v7.20.6802 SensorPanel, AX206 .axlcd, RemoteSensor .rslcd, and 60 FPS Wi-Fi Kiosk studio with live Shared Memory discovery, drift-proof physical NIC binding, landscape/portrait/both reflow, firewall expectation reporting, and live-refreshing HTML proof. | `aida64`, `sensorpanel`, `axlcd`, `rslcd`, `oslcd` | v1 | `.skills/aida64` |
 | **Braille Animations** | Create and manage unicode braille animations and spinners for CLIs and web apps. | `braille-animations`, `braille-art`, `terminal-animations`, `ascii-art`, `cli-spinners` | v5 | `.skills/braille-animations` |
 | **CAD Tools** | Comprehensive CAD/CAM engineering skill for AI agents: orchestrating generative design, topology optimization with the Alien Meter slider, OpenSCAD CSG compilation, CadQuery and build123d parametric scripting, FreeCAD socket automation, and multi-format conversion. | `cad-tools`, `cad`, `generative-design`, `topology-optimization`, `alien-meter` | v19 | `.skills/cad-tools` |
 | **Floorplan Architect** | Turn any 2D floorplan into furnished 3D stills and walkthrough video with BYOF app imports, style templates, and headless Blender rendering. | `floorplan-architect`, `3d-walkthrough`, `byof-import`, `magicplan`, `roomsketcher` | v1 | `.skills/floorplan-architect` |

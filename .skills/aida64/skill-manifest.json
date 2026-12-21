@@ -1,0 +1,50 @@
+{
+  "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
+  "specification": "https://code-scaffold.com/spec/v1",
+  "name": "aida64",
+  "version": "1",
+  "description": "AIDA64 Extreme v7.20.6802 dashboard studio for connected displays (HDMI chassis screens, ultrawide bar LCDs, secondary monitors), dedicated AIDA64 USB/OEM LCD devices (AX206, SmartCool, Samsung SPF, Turing, WigiDash), and Wi-Fi LAN devices (Kindle Fire, iPad, Android tablets, phones) with SensorPanel, .axlcd, .rslcd, .oslcd, and 60 FPS Kiosk outputs, live Shared Memory discovery, drift-proof NIC binding, landscape/portrait/both reflow, and firewall reporting.",
+  "entryPoint": "./SKILL.md",
+  "engines": {
+    "python": ">=3.10"
+  },
+  "requiredPermissions": [
+    "fs:read",
+    "fs:write",
+    "net:connect",
+    "process:spawn"
+  ],
+  "category": "Animation & Graphics",
+  "keywords": [
+    "aida64",
+    "sensorpanel",
+    "axlcd",
+    "rslcd",
+    "oslcd",
+    "ax206-lcd",
+    "smartcool-lcd",
+    "samsung-spf",
+    "zadig-libusb",
+    "shared-memory",
+    "nic-drift-fix",
+    "importvalues-bridge",
+    "delphi-bgr",
+    "hardware-telemetry",
+    "pc-stats-dashboard",
+    "wifi-kiosk",
+    "kindle-fire-dashboard",
+    "ipad-telemetry",
+    "portrait-landscape",
+    "windows-firewall-report",
+    "remotesensor-sse",
+    "usb-lcd-driver",
+    "live-proof-preview",
+    "custom-gauges",
+    "system-monitoring",
+    "connected-displays",
+    "hdmi-chassis-screen",
+    "secondary-monitor"
+  ],
+  "hasSandbox": true,
+  "integrity": "cs:sha256:bca2f3ab6d39e0775f0cd485664a5073aaa97dd1f82e4984d518836407670efd"
+}

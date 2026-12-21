@@ -1,6 +1,6 @@
 {
     "metadata": {
-        "version": "7.56.0",
+        "version": "7.57.0",
         "lastUpdated": "2026-09-07T01:09:00Z"
     },
     "env": {
@@ -133,6 +133,13 @@
             "label": "AgentWire Multi-Surface Engine",
             "source": ".skills/agentwire",
             "target": ".skills/agentwire",
+            "method": "copy"
+        },
+        {
+            "id": "aida64",
+            "label": "AIDA64 Telemetry Studio",
+            "source": ".skills/aida64",
+            "target": ".skills/aida64",
             "method": "copy"
         },
         {
