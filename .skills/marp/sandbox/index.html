@@ -2,118 +2,160 @@
 <html lang="en">
 <head>
   <!-- Code Scaffold Specification Schema: https://code-scaffold.com/spec/v1 -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marp - Sandbox</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <style>
-        body { margin: 0; padding: 0; width: 100vw; min-height: 100vh; overflow-x: hidden; background-color: #020617; color: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-        .glass-panel { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(34, 211, 238, 0.2); }
-        .ascii-logo { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; white-space: pre; line-height: 1.2; font-size: 0.6rem; }
-        @media (min-width: 768px) { .ascii-logo { font-size: 0.8rem; } }
-        .grid-bg { background-image: radial-gradient(rgba(34, 211, 238, 0.1) 1px, transparent 1px); background-size: 30px 30px; }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-        
-        /* Pulse Animation for Terminal Cursor */
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-        .cursor { display: inline-block; width: 8px; height: 1.2em; background-color: #22d3ee; vertical-align: text-bottom; animation: blink 1s step-end infinite; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marp 16:9 Live Slide Studio | Code Scaffold</title>
+  <style>
+    :root { --bg:#020617; --panel:#0f172a; --line:#1e293b; --line2:#334155; --ink:#e2e8f0; --muted:#94a3b8; --cyan:#22d3ee; --green:#10b981; --amber:#f59e0b; --red:#f43f5e; --mono:ui-monospace,Consolas,monospace; --sans:system-ui,-apple-system,Segoe UI,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:#020617; color:var(--ink); font:13px/1.45 var(--sans); min-height:100vh; display:flex; flex-direction:column; }
+    header { padding:10px 16px; border-bottom:1px solid var(--line); background:rgba(2,6,23,.95); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    h1 { font-size:15px; display:flex; align-items:center; gap:8px; }
+    .tag { font:700 10px var(--mono); padding:2px 7px; border-radius:999px; background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.45); }
+    a { color:var(--cyan); text-decoration:none; }
+    .row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    select, .btn { padding:5px 10px; border-radius:6px; border:1px solid var(--line2); background:#0b1220; color:var(--ink); font:600 11px var(--mono); cursor:pointer; }
+    .btn.pri { border-color:rgba(34,211,238,.5); background:rgba(34,211,238,.14); color:var(--cyan); }
+    main { flex:1; display:grid; grid-template-columns:420px 1fr; min-height:0; }
+    @media(max-width:960px){ main { grid-template-columns:1fr; } }
+    .editor { border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:8px; background:#070d1a; }
+    textarea { flex:1; min-height:420px; width:100%; background:#040914; color:#cbd5e1; border:1px solid var(--line2); border-radius:8px; padding:10px; font:12px/1.45 var(--mono); resize:none; }
+    .stage-wrap { padding:16px; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center; }
+    .slide-frame { width:100%; max-width:860px; aspect-ratio:16/9; border-radius:12px; border:1px solid var(--line2); padding:44px 56px; display:flex; flex-direction:column; justify-content:center; gap:12px; box-shadow:0 24px 60px rgba(0,0,0,.55); overflow:hidden; transition:.18s; }
+    .slide-frame h1 { font-size:clamp(22px,3.2vw,38px); line-height:1.18; }
+    .slide-frame h2 { font-size:clamp(18px,2.5vw,28px); }
+    .slide-frame ul { padding-left:24px; font-size:clamp(13px,1.5vw,18px); line-height:1.55; }
+    .slide-frame p { font-size:clamp(13px,1.5vw,17px); opacity:.92; }
+    .slide-frame pre { background:rgba(0,0,0,.35); padding:10px; border-radius:7px; font:12px var(--mono); overflow:hidden; }
+    .th-executive-dark { background:radial-gradient(circle at top right,#0e1e36,#060b16 62%); color:#e2e8f0; }
+    .th-executive-dark h1, .th-executive-dark h2 { color:#22d3ee; }
+    .th-swiss-editorial { background:#f8fafc; color:#0f172a; }
+    .th-swiss-editorial h1, .th-swiss-editorial h2 { color:#0284c7; }
+    .th-terminal-mono { background:#050a07; color:#d1fae5; font-family:var(--mono); }
+    .th-terminal-mono h1, .th-terminal-mono h2 { color:#10b981; }
+    .th-investor-clean { background:#ffffff; color:#111827; }
+    .th-investor-clean h1, .th-investor-clean h2 { color:#2563eb; }
+    .pill { padding:2px 8px; border-radius:999px; font:700 10px var(--mono); }
+    .ok { background:rgba(16,185,129,.16); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); }
+    .dense { background:rgba(245,158,11,.16); color:#fcd34d; border:1px solid rgba(245,158,11,.45); }
+    .over { background:rgba(244,63,94,.18); color:#fda4af; border:1px solid rgba(244,63,94,.45); }
+    .notes { width:100%; max-width:860px; background:#0b1220; border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:11.5px; color:var(--muted); }
+    footer { padding:9px 16px; border-top:1px solid var(--line); color:var(--muted); font-size:11.5px; display:flex; justify-content:space-between; }
+  </style>
 </head>
-<body class="grid-bg relative antialiased selection:bg-cyan-500/30">
-    
-    <!-- Background Glow -->
-    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-cyan-600/10 rounded-full blur-[150px] pointer-events-none"></div>
+<body>
+  <header>
+    <div>
+      <h1>Marp 16:9 Live Slide Studio <span class="tag">v4</span></h1>
+      <small style="color:var(--muted)">Overflow Linter, 4 Bespoke Themes &amp; Standalone HTML Export &middot; <a href="https://code-scaffold.com" target="_blank" rel="noopener">code-scaffold.com</a></small>
+    </div>
+    <div class="row">
+      <select id="themeSel">
+        <option value="executive-dark">Theme: Executive Dark</option>
+        <option value="swiss-editorial">Theme: Swiss Editorial</option>
+        <option value="terminal-mono">Theme: Terminal Mono</option>
+        <option value="investor-clean">Theme: Investor Clean</option>
+      </select>
+      <button class="btn" id="btnDlMd">Download .MD</button>
+      <button class="btn pri" id="btnDlHtml">Export Standalone .HTML</button>
+    </div>
+  </header>
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-50 glass-panel border-x-0 border-t-0 border-b-slate-800/80 px-6 py-4">
-        <div class="max-w-6xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded bg-cyan-500/20 flex items-center justify-center border border-cyan-500/50 text-cyan-400 font-bold">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                </div>
-                <h1 class="text-xl font-black uppercase tracking-widest text-white">Marp</h1>
-            </div>
-            <span class="px-3 py-1 bg-cyan-500/10 text-cyan-400 text-xs font-bold rounded-full border border-cyan-500/30 uppercase tracking-widest hidden sm:inline-block">v2</span>
+  <main>
+    <div class="editor">
+      <div class="row" style="justify-content:space-between">
+        <span style="font:700 10.5px var(--mono);color:var(--cyan)">MARKDOWN SOURCE</span>
+        <span id="deckCount" style="font:10.5px var(--mono);color:var(--muted)">0 slides</span>
+      </div>
+      <textarea id="mdInput" spellcheck="false"></textarea>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="row" style="width:100%;max-width:860px;justify-content:space-between">
+        <div class="row">
+          <button class="btn" id="btnPrev">&larr; Prev</button>
+          <span id="slidePos" style="font:700 11px var(--mono)">1 / 1</span>
+          <button class="btn" id="btnNext">Next &rarr;</button>
         </div>
-    </header>
+        <span id="densityPill" class="pill ok">OK</span>
+      </div>
+      <div id="slideFrame" class="slide-frame th-executive-dark"></div>
+      <div id="notesBox" class="notes">Speaker notes appear here.</div>
+    </div>
+  </main>
 
-    <main class="max-w-6xl mx-auto px-6 py-12 relative z-10 space-y-16">
-        
-        <!-- Hero Section -->
-        <section id="hero" class="text-center max-w-4xl mx-auto space-y-8">
-            <div id="logo-container" class="p-6 bg-slate-950 rounded-xl border border-slate-800 shadow-inner w-full overflow-x-auto text-cyan-400 ascii-logo text-left flex justify-center mx-auto opacity-0 translate-y-8">
-  ███╗   ███╗ █████╗ ██████╗ ██████╗   
-  ████╗ ████║██╔══██╗██╔══██╗██╔══██╗  
-  ██╔████╔██║███████║██████╔╝██████╔╝  
-  ██║╚██╔╝██║██╔══██║██╔══██╗██╔═══╝   
-  ██║ ╚═╝ ██║██║  ██║██║  ██║██║       
-  ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝       
-            </div>
-            
-            <p id="desc" class="text-lg md:text-xl text-slate-400 leading-relaxed opacity-0 translate-y-4">
-                Generates Marp presentation slides from Markdown
-            </p>
-        </section>
+  <footer>
+    <span>Marp Skill v4 &middot; Run <code>python .skills/marp/scripts/marp_lint.py deck.md</code> before exporting PDF/PPTX</span>
+    <span><a href="https://code-scaffold.com" target="_blank" rel="noopener">Code Scaffold</a></span>
+  </footer>
 
-        <!-- Context & Details -->
-        <section id="context" class="grid md:grid-cols-2 gap-8 opacity-0 translate-y-8">
-            
-            <div class="glass-panel p-8 rounded-2xl flex flex-col gap-4">
-                <div class="flex items-center gap-3 border-b border-slate-800/50 pb-4">
-                    <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-                    <h3 class="text-xl font-bold text-white tracking-wide">Skill Context</h3>
-                </div>
-                <p class="text-slate-400 leading-relaxed">
-                    This sandbox provides a high-fidelity presentation layer for the <strong class="text-slate-200">marp</strong> skill. Whether this is an interactive GUI skill or a headless CI/CD backend integration, the Code Scaffold runtime seamlessly provisions its exact structural constraints directly into your workspace.
-                </p>
-            </div>
+  <script>
+    const SAMPLE_MD = `---\nmarp: true\ntheme: executive-dark\npaginate: true\n---\n\n# Ship Faster With Less Drift\n\n* Keep every slide under 70 words\n* Pair one clear idea with concise bullets\n* Validate decks automatically before export\n\n<!-- Welcome everyone and frame the 10-minute walkthrough. -->\n\n---\n\n## Overflow Guardrails\n\n* Word budget: <= 70 ideal, 95 max\n* Bullet budget: <= 5 ideal, 7 max\n* Code lines: <= 14 per slide\n\n\`\`\`bash\npython .skills/marp/scripts/marp_lint.py deck.md\n\`\`\`\n\n<!-- Highlight the zero-dependency linter check in CI. -->\n\n---\n\n## Ready to Present\n\n* Arrow keys navigate live decks\n* Export standalone HTML in one click\n* Share PDF or PPTX via Marp CLI\n\n<!-- Close with Q&A. -->\n`;
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let cur = 0, slides = [];
 
-            <div class="glass-panel p-8 rounded-2xl flex flex-col gap-4">
-                <div class="flex items-center gap-3 border-b border-slate-800/50 pb-4">
-                    <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <h3 class="text-xl font-bold text-white tracking-wide">CLI Deployment</h3>
-                </div>
-                <p class="text-slate-400 leading-relaxed mb-2">
-                    To inject this specialized knowledge graph and scaffolding payload directly into your project architecture, run the following command in your terminal:
-                </p>
-                <div class="relative flex items-center bg-slate-950 border border-slate-800 rounded-lg p-4 shadow-xl group cursor-pointer overflow-hidden">
-                    <div class="absolute -inset-0.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
-                    <code class="relative text-cyan-400 font-mono text-sm md:text-base text-left w-full">npx @code-scaffold/skills install marp<span class="cursor"></span></code>
-                </div>
-            </div>
+    function parseDeck(md) {
+      const body = md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+      return body.split(/\r?\n\s*---\s*\r?\n/).map((s) => s.trim()).filter(Boolean);
+    }
 
-        </section>
-        
-        <div id="footer-spacer" class="h-12"></div>
-    </main>
+    function renderSlideHtml(raw) {
+      const vis = raw.replace(/<!--[\s\S]*?-->/g, '').trim();
+      const blocks = [];
+      let inCode = false, code = [], inUl = false;
+      for (const ln of vis.split(/\r?\n/)) {
+        if (ln.trim().startsWith('```')) {
+          if (inUl) { blocks.push('</ul>'); inUl = false; }
+          if (!inCode) { inCode = true; code = []; }
+          else { inCode = false; blocks.push(`<pre>${esc(code.join('\n'))}</pre>`); }
+          continue;
+        }
+        if (inCode) { code.push(ln); continue; }
+        if (ln.startsWith('# ')) { if (inUl) { blocks.push('</ul>'); inUl = false; } blocks.push(`<h1>${esc(ln.slice(2))}</h1>`); }
+        else if (ln.startsWith('## ')) { if (inUl) { blocks.push('</ul>'); inUl = false; } blocks.push(`<h2>${esc(ln.slice(3))}</h2>`); }
+        else if (/^\s*[\*\-]\s+/.test(ln)) { if (!inUl) { blocks.push('<ul>'); inUl = true; } blocks.push(`<li>${esc(ln.replace(/^\s*[\*\-]\s+/, ''))}</li>`); }
+        else if (ln.trim()) { if (inUl) { blocks.push('</ul>'); inUl = false; } blocks.push(`<p>${esc(ln)}</p>`); }
+      }
+      if (inUl) blocks.push('</ul>');
+      return blocks.join('');
+    }
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const tl = gsap.timeline();
-            
-            tl.to("#logo-container", {
-                y: 0,
-                opacity: 1,
-                duration: 0.8,
-                ease: "back.out(1.4)"
-            })
-            .to("#desc", {
-                y: 0,
-                opacity: 1,
-                duration: 0.6,
-                ease: "power3.out"
-            }, "-=0.5")
-            .to("#context", {
-                y: 0,
-                opacity: 1,
-                duration: 0.8,
-                ease: "power3.out"
-            }, "-=0.4");
-        });
-    </script>
+    function update() {
+      slides = parseDeck($('mdInput').value);
+      cur = Math.max(0, Math.min(slides.length - 1, cur));
+      $('deckCount').textContent = `${slides.length} slide(s)`;
+      $('slidePos').textContent = slides.length ? `${cur + 1} / ${slides.length}` : '0 / 0';
+      const th = $('themeSel').value;
+      const frame = $('slideFrame');
+      frame.className = `slide-frame th-${th}`;
+      const raw = slides[cur] || '';
+      frame.innerHTML = renderSlideHtml(raw);
+      const notes = [...raw.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1].trim()).join(' | ');
+      $('notesBox').textContent = notes ? `Speaker Notes: ${notes}` : 'Speaker Notes: (none on this slide)';
+      const vis = raw.replace(/<!--[\s\S]*?-->/g, '').replace(/```[\s\S]*?```/g, '');
+      const words = (vis.match(/\b\w+\b/g) || []).length;
+      const bullets = (vis.match(/^\s*[\*\-]\s+/gm) || []).length;
+      const st = (words > 95 || bullets > 7) ? ['over', `OVERFLOW (${words}w / ${bullets}b)`] : (words > 70 || bullets > 5) ? ['dense', `DENSE (${words}w / ${bullets}b)`] : ['ok', `OK (${words}w / ${bullets}b)`];
+      $('densityPill').className = `pill ${st[0]}`;
+      $('densityPill').textContent = st[1];
+    }
+
+    function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+    $('btnPrev').onclick = () => { cur--; update(); };
+    $('btnNext').onclick = () => { cur++; update(); };
+    $('themeSel').onchange = update;
+    $('mdInput').oninput = update;
+    $('btnDlMd').onclick = () => dl(new Blob([$('mdInput').value], { type:'text/markdown' }), 'deck.md');
+    $('btnDlHtml').onclick = () => {
+      const th = $('themeSel').value;
+      const secs = slides.map((s) => `<section class="slide th-${th}">${renderSlideHtml(s)}</section>`).join('');
+      const out = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Marp Deck</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif}.slide{width:100vw;height:100vh;padding:8vh 8vw;display:none;flex-direction:column;justify-content:center}.slide.active{display:flex}.th-executive-dark{background:#060b16;color:#e2e8f0}.th-executive-dark h1,.th-executive-dark h2{color:#22d3ee}.th-swiss-editorial{background:#f8fafc;color:#0f172a}.th-terminal-mono{background:#050a07;color:#d1fae5;font-family:monospace}.th-investor-clean{background:#fff;color:#111827}</style></head><body>${secs}<script>const s=[...document.querySelectorAll('.slide')];let i=0;const f=n=>{i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,k)=>e.classList.toggle('active',k===i))};addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')f(i+1);if(e.key==='ArrowLeft')f(i-1)});f(0)<\/script></body></html>`;
+      dl(new Blob([out], { type:'text/html' }), 'deck.html');
+    };
+    addEventListener('keydown', (e) => { if (document.activeElement.tagName === 'TEXTAREA') return; if (e.key === 'ArrowRight') { cur++; update(); } if (e.key === 'ArrowLeft') { cur--; update(); } });
+    $('mdInput').value = SAMPLE_MD;
+    update();
+  </script>
 </body>
 </html>

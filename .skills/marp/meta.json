@@ -1,9 +1,9 @@
 {
   "label": "Marp",
-  "description": "Generates Marp presentation slides from Markdown",
-  "version": "3",
+  "description": "Marp Markdown slide deck builder with 16:9 overflow linter, 4 bespoke CSS themes, standalone HTML deck exporter, and interactive Live Slide Studio.",
+  "version": "4",
   "target": ".skills/marp",
-  "hasSandbox": false,
+  "hasSandbox": true,
   "logo": [
     "  ███╗   ███╗ █████╗ ██████╗ ██████╗   ",
     "  ████╗ ████║██╔══██╗██╔══██╗██╔══██╗  ",

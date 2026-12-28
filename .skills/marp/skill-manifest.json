@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_marp_skill",
-  "version": "3",
-  "description": "Generates Marp presentation slides from Markdown",
+  "version": "4",
+  "description": "Marp Markdown slide deck builder with 16:9 overflow linter, 4 bespoke CSS themes, standalone HTML deck exporter, and interactive Live Slide Studio.",
   "entryPoint": "./SKILL.md",
   "engines": {
     "node": ">=18.0.0"
@@ -29,8 +29,10 @@
     "html-slides",
     "presentation-automation",
     "marp-directives",
-    "speaker-notes"
+    "speaker-notes",
+    "slide-overflow-linter",
+    "standalone-html-deck"
   ],
-  "hasSandbox": false,
-  "integrity": "cs:sha256:c082f10a6c7d56800438ff6d4057eaada41d10309132e85d3bf2d6499c65ad78"
+  "hasSandbox": true,
+  "integrity": "cs:sha256:80ba0417a62ce636574fbe2aae533f22cb6e2fab81aef1e20122d4456b218771"
 }

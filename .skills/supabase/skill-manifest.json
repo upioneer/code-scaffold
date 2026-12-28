@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_supabase_skill",
-  "version": "4",
-  "description": "Supabase database and authentication integration",
+  "version": "5",
+  "description": "Supabase PostgreSQL, RLS policy auditing, safe migrations, Edge Functions, pgvector, TypeScript type sync, and interactive Schema & RLS Policy Studio.",
   "entryPoint": "./SKILL.md",
   "engines": {
     "node": ">=18.0.0"
@@ -29,8 +29,10 @@
     "database-migrations",
     "typescript-types",
     "pgvector",
-    "postgres-backend"
+    "postgres-backend",
+    "rls-auditor",
+    "migration-safety"
   ],
-  "hasSandbox": false,
-  "integrity": "cs:sha256:de207ff2daead4e01da0b2b2463af4f835b0f5ab92b09c1391fb53ba8f50b03e"
+  "hasSandbox": true,
+  "integrity": "cs:sha256:2cfb0f1c80581d822c185573632461abeeb4d855847a2ffc072cac0e991a8935"
 }

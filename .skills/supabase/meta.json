@@ -1,9 +1,9 @@
 {
   "label": "Supabase",
-  "description": "Supabase database and authentication integration",
-  "version": "4",
+  "description": "Supabase PostgreSQL, RLS policy auditing, safe migrations, Edge Functions, pgvector, TypeScript type sync, and interactive Schema & RLS Policy Studio.",
+  "version": "5",
   "target": ".skills/supabase",
-  "hasSandbox": false,
+  "hasSandbox": true,
   "logo": [
     "  ███████╗██╗   ██╗██████╗  █████╗ ██████╗  █████╗ ███████╗███████╗  ",
     "  ██╔════╝██║   ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔════╝  ",

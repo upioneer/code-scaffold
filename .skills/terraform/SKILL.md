@@ -1,6 +1,6 @@
 ---
 ​‌‍name: Terraform
-description: Infrastructure as Code (IaC) provisioning and state management using Terraform or OpenTofu.
+description: Terraform and OpenTofu IaC provisioning, HCL security auditing, tfplan.json blast-radius analysis, modern state refactoring, OIDC CI, and interactive Plan Studio.
 keywords:
   - terraform
   - opentofu
@@ -17,6 +17,8 @@ keywords:
   - iac-best-practices
   - multi-cloud
   - workspaces
+  - blast-radius-audit
+  - hcl-security
 ---
 
 # Terraform Engineering Skill
@@ -60,7 +62,19 @@ When operating Terraform, use the following execution wrappers:
 - **Planning:** Provide wrappers to generate execution strategies using the `terraform plan` command. Review the plan output to ensure intended resource mutations.
 - **Application:** Implement strict safety checks for `terraform apply`. When fully automated, require explicit `-auto-approve` flags, but ONLY after a plan has been verified or when explicitly instructed by the user.
 
-## 5. Troubleshooting & Logging
+## 5. Security, Blast-Radius Audit & Modern IaC Patterns
+Before running `terraform apply` (or `tofu apply`), ALWAYS run the zero-dependency auditor against both HCL files and the saved JSON plan:
+```bash
+terraform plan -out=tfplan.bin
+terraform show -json tfplan.bin > tfplan.json
+python .skills/terraform/scripts/tf_auditor.py terraform --plan tfplan.json
+```
+* **Security Gate:** Flags `0.0.0.0/0` SSH/RDP/DB ingress, public storage ACLs, unencrypted volumes/DBs, hardcoded `AKIA...` keys/passwords, missing `prevent_destroy = true` on stateful resources, and missing `required_version`.
+* **Blast-Radius Gate:** Highlights `create`, `update`, `replace`, and `destroy` counts; blocks stateful database or bucket replacements until backups and `moved {}` refactoring blocks are verified.
+* **Modern Patterns (`references/MODERN_IAC_PATTERNS.md`):** Use `moved {}`, `import {}`, `removed {}`, `ephemeral` secret values (no credentials in `.tfstate`), S3 native `use_lockfile = true`, and Node.js 24 native OIDC GitHub Actions CI.
+* **Interactive Plan Studio (`sandbox/index.html`):** Paste any `tfplan.json` or `.tf` snippet to inspect blast-radius diffs, stateful replace traps, HCL security checks, and rough monthly cloud cost estimates.
+
+## 6. Troubleshooting & Logging
 
 When encountering execution errors or state locks:
 1. **Debug Logging:** Expose configuration for the `TF_LOG` environment variable (e.g., `TF_LOG=DEBUG` or `TF_LOG=TRACE`) to control debugging levels when tracing failures.

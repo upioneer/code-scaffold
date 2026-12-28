@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "code_scaffold_terraform_skill",
-  "version": "3",
-  "description": "Infrastructure as Code (IaC) provisioning and state management using Terraform or OpenTofu.",
+  "version": "4",
+  "description": "Terraform and OpenTofu IaC provisioning, HCL security auditing, tfplan.json blast-radius analysis, modern state refactoring, OIDC CI, and interactive Plan Studio.",
   "entryPoint": "./SKILL.md",
   "engines": {
     "node": ">=18.0.0"
@@ -29,8 +29,10 @@
     "terraform-providers",
     "iac-best-practices",
     "multi-cloud",
-    "workspaces"
+    "workspaces",
+    "blast-radius-audit",
+    "hcl-security"
   ],
-  "hasSandbox": false,
-  "integrity": "cs:sha256:7397a4d65d14255e0ca0e4e4dbf12bd752ff43f746fb6ef31926bcee7b49e697"
+  "hasSandbox": true,
+  "integrity": "cs:sha256:3c184a4d2f8366a14cb8a3029980d6eb1a0a20b93719e51b38c4a7525bec63b8"
 }

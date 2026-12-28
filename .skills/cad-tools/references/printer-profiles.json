@@ -1,0 +1,212 @@
+{
+  "schemaVersion": "2",
+  "updated": "2026-12-24",
+  "printers": [
+    { "id": "bambu-a1-mini", "name": "Bambu Lab A1 Mini", "brand": "Bambu Lab", "process": "FDM", "bed_x": 180, "bed_y": 180, "bed_z": 180, "nozzle_mm": 0.4, "speed_cm3_hr": 18, "notes": "Compact high-speed bedslinger; great for brackets and enclosures." },
+    { "id": "bambu-a1", "name": "Bambu Lab A1", "brand": "Bambu Lab", "process": "FDM", "bed_x": 256, "bed_y": 256, "bed_z": 256, "nozzle_mm": 0.4, "speed_cm3_hr": 22, "notes": "256mm cube open-frame bedslinger; PLA/PETG/TPU recommended." },
+    { "id": "bambu-p1s", "name": "Bambu Lab P1S", "brand": "Bambu Lab", "process": "FDM", "bed_x": 256, "bed_y": 256, "bed_z": 256, "nozzle_mm": 0.4, "speed_cm3_hr": 24, "notes": "Enclosed CoreXY; handles PLA, PETG, ABS, ASA, and PA12-CF (with hardened nozzle)." },
+    { "id": "bambu-x1c", "name": "Bambu Lab X1-Carbon", "brand": "Bambu Lab", "process": "FDM", "bed_x": 256, "bed_y": 256, "bed_z": 256, "nozzle_mm": 0.4, "speed_cm3_hr": 26, "notes": "Enclosed CoreXY with hardened steel nozzle for CF/GF engineering filaments." },
+    { "id": "bambu-h2d", "name": "Bambu Lab H2D", "brand": "Bambu Lab", "process": "FDM", "bed_x": 350, "bed_y": 320, "bed_z": 325, "nozzle_mm": 0.4, "speed_cm3_hr": 30, "notes": "Large-format dual-nozzle enclosed CoreXY for multi-material structural parts." },
+    { "id": "prusa-mini", "name": "Prusa MINI+", "brand": "Prusa", "process": "FDM", "bed_x": 180, "bed_y": 180, "bed_z": 180, "nozzle_mm": 0.4, "speed_cm3_hr": 13, "notes": "Reliable compact cantilever printer with Input Shaper." },
+    { "id": "prusa-mk4s", "name": "Prusa MK4S", "brand": "Prusa", "process": "FDM", "bed_x": 250, "bed_y": 210, "bed_z": 220, "nozzle_mm": 0.4, "speed_cm3_hr": 18, "notes": "Workhorse open-frame precision printer with high-flow nozzle." },
+    { "id": "prusa-core-one", "name": "Prusa CORE One", "brand": "Prusa", "process": "FDM", "bed_x": 250, "bed_y": 220, "bed_z": 270, "nozzle_mm": 0.4, "speed_cm3_hr": 24, "notes": "Enclosed CoreXY with active chamber temperature management." },
+    { "id": "prusa-xl", "name": "Prusa XL", "brand": "Prusa", "process": "FDM", "bed_x": 360, "bed_y": 360, "bed_z": 360, "nozzle_mm": 0.4, "speed_cm3_hr": 28, "notes": "Large-format multi-toolhead CoreXY; ideal for full enclosures and drones." },
+    { "id": "voron-02", "name": "Voron 0.2", "brand": "Voron", "process": "FDM", "bed_x": 120, "bed_y": 120, "bed_z": 120, "nozzle_mm": 0.4, "speed_cm3_hr": 20, "notes": "Mini enclosed CoreXY built for fast ABS/ASA small parts." },
+    { "id": "voron-24-250", "name": "Voron 2.4 (250mm)", "brand": "Voron", "process": "FDM", "bed_x": 250, "bed_y": 250, "bed_z": 230, "nozzle_mm": 0.4, "speed_cm3_hr": 25, "notes": "Flying-gantry enclosed CoreXY tuned for ABS/ASA/PA engineering parts." },
+    { "id": "voron-24-300", "name": "Voron 2.4 (300mm)", "brand": "Voron", "process": "FDM", "bed_x": 300, "bed_y": 300, "bed_z": 280, "nozzle_mm": 0.4, "speed_cm3_hr": 26, "notes": "Mid-large enclosed CoreXY; strong thermal stability for warp-prone filaments." },
+    { "id": "voron-24-350", "name": "Voron 2.4 (350mm)", "brand": "Voron", "process": "FDM", "bed_x": 350, "bed_y": 350, "bed_z": 330, "nozzle_mm": 0.4, "speed_cm3_hr": 28, "notes": "Full-size enclosed CoreXY for large single-piece functional prints." },
+    { "id": "creality-ender3-v3", "name": "Creality Ender-3 V3", "brand": "Creality", "process": "FDM", "bed_x": 220, "bed_y": 220, "bed_z": 250, "nozzle_mm": 0.4, "speed_cm3_hr": 16, "notes": "CoreXZ open-frame printer; best with PLA, PETG, and TPU." },
+    { "id": "creality-k1c", "name": "Creality K1C", "brand": "Creality", "process": "FDM", "bed_x": 220, "bed_y": 220, "bed_z": 250, "nozzle_mm": 0.4, "speed_cm3_hr": 22, "notes": "Enclosed CoreXY with hardened nozzle for carbon-fiber filaments." },
+    { "id": "creality-k1-max", "name": "Creality K1 Max", "brand": "Creality", "process": "FDM", "bed_x": 300, "bed_y": 300, "bed_z": 300, "nozzle_mm": 0.4, "speed_cm3_hr": 25, "notes": "300mm enclosed CoreXY suitable for oversized housings and brackets." },
+    { "id": "creality-k2-plus", "name": "Creality K2 Plus", "brand": "Creality", "process": "FDM", "bed_x": 350, "bed_y": 350, "bed_z": 350, "nozzle_mm": 0.4, "speed_cm3_hr": 28, "notes": "350mm actively heated chamber CoreXY for structural polymers." },
+    { "id": "elegoo-neptune4-plus", "name": "Elegoo Neptune 4 Plus", "brand": "Elegoo", "process": "FDM", "bed_x": 320, "bed_y": 320, "bed_z": 385, "nozzle_mm": 0.4, "speed_cm3_hr": 20, "notes": "Large open-frame bedslinger for tall PLA/PETG prototypes." },
+    { "id": "elegoo-centauri-carbon", "name": "Elegoo Centauri Carbon", "brand": "Elegoo", "process": "FDM", "bed_x": 256, "bed_y": 256, "bed_z": 256, "nozzle_mm": 0.4, "speed_cm3_hr": 24, "notes": "Enclosed CoreXY built for filled engineering filaments." },
+    { "id": "qidi-plus4", "name": "QIDI Plus4", "brand": "QIDI", "process": "FDM", "bed_x": 305, "bed_y": 305, "bed_z": 280, "nozzle_mm": 0.4, "speed_cm3_hr": 24, "notes": "Actively heated chamber CoreXY rated for PA/PC/PPS-CF." },
+    { "id": "ratrig-vcore4-300", "name": "RatRig V-Core 4 (300)", "brand": "RatRig", "process": "FDM", "bed_x": 300, "bed_y": 300, "bed_z": 300, "nozzle_mm": 0.4, "speed_cm3_hr": 28, "notes": "Rigid aluminum-extrusion CoreXY for high-speed engineering builds." },
+    { "id": "anycubic-kobra-s1", "name": "Anycubic Kobra S1", "brand": "Anycubic", "process": "FDM", "bed_x": 250, "bed_y": 250, "bed_z": 250, "nozzle_mm": 0.4, "speed_cm3_hr": 22, "notes": "Enclosed 250mm CoreXY suited for everyday functional parts." },
+    { "id": "formlabs-form4", "name": "Formlabs Form 4", "brand": "Formlabs", "process": "SLA", "bed_x": 200, "bed_y": 125, "bed_z": 210, "nozzle_mm": 0.05, "speed_cm3_hr": 32, "notes": "MSLA resin printer; near-isotropic precision parts with tight tolerances." },
+    { "id": "dmls-std-250", "name": "Standard Metal PBF (DMLS)", "brand": "Industrial", "process": "DMLS", "bed_x": 250, "bed_y": 250, "bed_z": 300, "nozzle_mm": 0.08, "speed_cm3_hr": 12, "notes": "Direct Metal Laser Sintering envelope for AlSi10Mg, Ti-6Al-4V, and Inconel 718." },
+    { "id": "custom", "name": "Custom Printer / Build Volume", "brand": "Custom", "process": "FDM", "bed_x": 250, "bed_y": 250, "bed_z": 250, "nozzle_mm": 0.4, "speed_cm3_hr": 20, "notes": "Define exact usable bed dimensions X x Y x Z in millimeters." }
+  ],
+  "materials": [
+    { "id": "al10", "name": "AlSi10Mg Aluminum", "process": "DMLS", "yield_mpa": 270.0, "modulus_gpa": 70.0, "density_g_cm3": 2.67, "cost_per_kg_usd": 85.0, "color_hex": "#94a3b8", "roughness": 0.35, "metalness": 0.82, "anisotropic": false, "z_factor": 0.95, "default_infill": 100 },
+    { "id": "ti64", "name": "Titanium Ti-6Al-4V", "process": "DMLS", "yield_mpa": 880.0, "modulus_gpa": 114.0, "density_g_cm3": 4.43, "cost_per_kg_usd": 240.0, "color_hex": "#64748b", "roughness": 0.42, "metalness": 0.86, "anisotropic": false, "z_factor": 0.96, "default_infill": 100 },
+    { "id": "in718", "name": "Inconel 718 Superalloy", "process": "DMLS", "yield_mpa": 1100.0, "modulus_gpa": 205.0, "density_g_cm3": 8.19, "cost_per_kg_usd": 310.0, "color_hex": "#475569", "roughness": 0.30, "metalness": 0.90, "anisotropic": false, "z_factor": 0.96, "default_infill": 100 },
+    { "id": "al6061", "name": "6061-T6 Aluminum (CNC)", "process": "CNC", "yield_mpa": 276.0, "modulus_gpa": 68.9, "density_g_cm3": 2.70, "cost_per_kg_usd": 22.0, "color_hex": "#cbd5e1", "roughness": 0.28, "metalness": 0.88, "anisotropic": false, "z_factor": 1.00, "default_infill": 100 },
+    { "id": "steel4140", "name": "4140 Alloy Steel (CNC)", "process": "CNC", "yield_mpa": 655.0, "modulus_gpa": 205.0, "density_g_cm3": 7.85, "cost_per_kg_usd": 14.0, "color_hex": "#52525b", "roughness": 0.38, "metalness": 0.92, "anisotropic": false, "z_factor": 1.00, "default_infill": 100 },
+    { "id": "pa12", "name": "PA12 Nylon (SLS)", "process": "SLS", "yield_mpa": 48.0, "modulus_gpa": 1.7, "density_g_cm3": 1.01, "cost_per_kg_usd": 65.0, "color_hex": "#d4d4d8", "roughness": 0.78, "metalness": 0.08, "anisotropic": false, "z_factor": 0.90, "default_infill": 100 },
+    { "id": "pla", "name": "PLA+ (FDM)", "process": "FDM", "yield_mpa": 52.0, "modulus_gpa": 3.1, "density_g_cm3": 1.24, "cost_per_kg_usd": 22.0, "color_hex": "#38bdf8", "roughness": 0.55, "metalness": 0.05, "anisotropic": true, "z_factor": 0.55, "default_infill": 35 },
+    { "id": "petg", "name": "PETG (FDM)", "process": "FDM", "yield_mpa": 46.0, "modulus_gpa": 2.1, "density_g_cm3": 1.27, "cost_per_kg_usd": 24.0, "color_hex": "#0ea5e9", "roughness": 0.45, "metalness": 0.05, "anisotropic": true, "z_factor": 0.58, "default_infill": 40 },
+    { "id": "abs", "name": "ABS / ASA (FDM)", "process": "FDM", "yield_mpa": 42.0, "modulus_gpa": 2.0, "density_g_cm3": 1.04, "cost_per_kg_usd": 28.0, "color_hex": "#475569", "roughness": 0.62, "metalness": 0.05, "anisotropic": true, "z_factor": 0.50, "default_infill": 40 },
+    { "id": "pa12cf", "name": "PA12-CF Carbon Nylon (FDM)", "process": "FDM", "yield_mpa": 78.0, "modulus_gpa": 6.4, "density_g_cm3": 1.16, "cost_per_kg_usd": 78.0, "color_hex": "#27272a", "roughness": 0.72, "metalness": 0.14, "anisotropic": true, "z_factor": 0.52, "default_infill": 50 },
+    { "id": "birch", "name": "Baltic Birch Plywood", "process": "CNC/Laser", "yield_mpa": 40.0, "modulus_gpa": 10.5, "density_g_cm3": 0.68, "cost_per_kg_usd": 10.0, "color_hex": "#c8a06a", "roughness": 0.80, "metalness": 0.0, "anisotropic": true, "z_factor": 0.65, "default_infill": 100 }
+  ],
+  "loadCases": [
+    {
+      "id": "cantilever_tip",
+      "name": "Cantilever Bracket",
+      "description": "Left wall fully clamped; vertical point load applied downward at bottom-right tip.",
+      "default_load_n": 1800,
+      "nx": 28,
+      "ny": 12,
+      "thickness_mm": 12,
+      "domain_w_mm": 140,
+      "domain_h_mm": 60
+    },
+    {
+      "id": "mbb_beam",
+      "name": "MBB Simply-Supported Beam",
+      "description": "Half-symmetric beam clamped on X at left edge, roller at bottom-right, downward load top-left.",
+      "default_load_n": 2400,
+      "nx": 30,
+      "ny": 10,
+      "thickness_mm": 14,
+      "domain_w_mm": 180,
+      "domain_h_mm": 60
+    },
+    {
+      "id": "suspension_arm",
+      "name": "Suspension Control Arm",
+      "description": "Twin inboard pivot mounts fixed at left corners; upward/downward hub force at right mid-height.",
+      "default_load_n": 3200,
+      "nx": 28,
+      "ny": 14,
+      "thickness_mm": 16,
+      "domain_w_mm": 160,
+      "domain_h_mm": 80
+    },
+    {
+      "id": "l_bracket",
+      "name": "L-Bracket Gusset",
+      "description": "L-shaped passive void corner with top-left flange bolted and downward shear load on lower-right arm.",
+      "default_load_n": 1200,
+      "nx": 18,
+      "ny": 18,
+      "thickness_mm": 10,
+      "domain_w_mm": 110,
+      "domain_h_mm": 110
+    }
+  ],
+  "jointStrategies": [
+    {
+      "id": "heat_set_inserts",
+      "name": "Heat-Set Brass Inserts + Machine Screws",
+      "serviceable": true,
+      "loadRating": "heavy",
+      "hardware": "Knurled brass heat-set inserts (M2 to M5) + ISO 4762 socket head screws",
+      "clearances": "M3 bore 4.4mm top, 8 deg draft, 0.5mm lead-in chamfer, 1.0mm bottom well, >=1.6mm wall",
+      "bestFor": "Repeatedly assembled housings, functional brackets, drones, and high-load polymer joints.",
+      "caveats": [
+        "Requires a soldering iron / insert tip and modest hardware stock.",
+        "Undersized walls (<40% insert OD) crack radially during thermal press-in.",
+        "Avoid near thin outer perimeters or unvented pockets where molten plastic blocks threads."
+      ],
+      "bomItem": { "label": "M3 Heat-Set Inserts + SHCS Kit", "qty": 8, "unitUsd": 0.35 }
+    },
+    {
+      "id": "captive_nut_bolts",
+      "name": "Captive Hex / Square Nut Pockets + Bolts",
+      "serviceable": true,
+      "loadRating": "heavy",
+      "hardware": "Standard metric hex or square nuts + matching machine screws",
+      "clearances": "Hex pocket AF + 0.20mm; through-hole normal fit (+0.4mm); >=2.0mm backing wall",
+      "bestFor": "Zero-heat strong clamped joints, high-vibration rigs, and parts that must survive heavy pull-out.",
+      "caveats": [
+        "Requires access slot or mid-print pause for enclosed blind pockets.",
+        "Side-insertion pockets should align perpendicular to pull-out force.",
+        "Use nylon locknuts or threadlocker when exposed to sustained vibration."
+      ],
+      "bomItem": { "label": "M3/M4 Bolts + Hex Nuts", "qty": 6, "unitUsd": 0.25 }
+    },
+    {
+      "id": "self_tapping_plastic",
+      "name": "Self-Tapping Plastic Screws",
+      "serviceable": false,
+      "loadRating": "medium",
+      "hardware": "Thread-forming plastic screws (e.g., M3 plastite / PT screws)",
+      "clearances": "Pilot bore = 0.85x screw OD (M3 -> 2.5mm); >=2.0x OD boss wall",
+      "bestFor": "Quick low-cost assembly lids or brackets opened only rarely (1 to 3 times).",
+      "caveats": [
+        "Strips quickly after 2 to 5 removal cycles in PLA or PETG.",
+        "Undersized pilot holes split bosses along Z layer lines.",
+        "Lower pull-out strength than brass inserts or captive nuts."
+      ],
+      "bomItem": { "label": "M3 Thread-Forming Screws", "qty": 8, "unitUsd": 0.12 }
+    },
+    {
+      "id": "snap_fit_cantilever",
+      "name": "Cantilever Snap-Fit Hooks & Catch Ledges",
+      "serviceable": true,
+      "loadRating": "light",
+      "hardware": "None (printed integral features)",
+      "clearances": "0.25mm latch clearance; 0.8 to 1.4mm undercut; beam L/t >= 6:1; base fillet >=0.5t",
+      "bestFor": "Tool-free lightweight enclosures, cable covers, clips, and quick-release guards.",
+      "caveats": [
+        "NEVER print snap beams vertically along Z: interlayer tension snaps them instantly.",
+        "PLA creeps and relaxes under constant deflection; PETG, ABS, or PA12 perform far better.",
+        "Requires a 12-minute fit test coupon to dial latch snap feel without whitening/cracking."
+      ],
+      "bomItem": { "label": "Fit Test Coupon Filament (Snap)", "qty": 1, "unitUsd": 0.25 }
+    },
+    {
+      "id": "dovetail_taper_lock",
+      "name": "Wedged Dovetail / Taper Interlock + Stop",
+      "serviceable": true,
+      "loadRating": "medium",
+      "hardware": "Optional dowel pin, detent, or single set screw to prevent back-out",
+      "clearances": "0.15 to 0.25mm flank clearance per side; 1 to 2 deg wedge taper; >=3.0mm cheek wall",
+      "bestFor": "Multi-piece bed-split large prints, modular wall mounts, and sliding rails.",
+      "caveats": [
+        "Without a positive stop, lip, or locking pin, vibration walks dovetails apart.",
+        "Tight elephant's-foot bottom layers can bind insertion: chamfer bottom edges 0.6mm.",
+        "Sensitive to printer dimensional calibration: always verify with a short coupon."
+      ],
+      "bomItem": { "label": "M3 Locking Set Screw / Stop Pin", "qty": 2, "unitUsd": 0.20 }
+    },
+    {
+      "id": "bayonet_twist_lock",
+      "name": "Bayonet / Quarter-Turn Twist Lock",
+      "serviceable": true,
+      "loadRating": "medium",
+      "hardware": "None (integral cam lugs + detent bump)",
+      "clearances": "0.25mm axial ramp gap; 0.30mm radial lug gap; 0.40mm over-center detent bump",
+      "bestFor": "Cylindrical shrouds, sensor caps, bayonet lens adapters, and tool-free canisters.",
+      "caveats": [
+        "Requires a detent bump or locking pin so twisting vibration cannot unlatch it.",
+        "Overhanging helical lugs need <=45 deg ramps or support cleanup.",
+        "Not ideal for heavy asymmetric side bending moments."
+      ],
+      "bomItem": { "label": "Silicone O-Ring / Friction Shim", "qty": 1, "unitUsd": 0.60 }
+    },
+    {
+      "id": "friction_press_fit",
+      "name": "Crush-Rib Press / Friction Fit",
+      "serviceable": false,
+      "loadRating": "light",
+      "hardware": "None (3 to 4 integral crush ribs inside bore or on peg)",
+      "clearances": "Nominal +0.08mm gap with 3 to 4 crush ribs protruding 0.25mm; >=2.5mm wall",
+      "bestFor": "Low-load locating caps, bushings, bearing seats, and semi-permanent light pegs.",
+      "caveats": [
+        "Bare smooth interference cylinders vary wildly across filament brands and split Z layers.",
+        "Friction degrades over repeated removal cycles and thermal cycling (PLA creeps loose).",
+        "NOT safe for tension or overhead loads: pair with a fastener or adhesive."
+      ],
+      "bomItem": { "label": "Tolerance Fit Test Coupon", "qty": 1, "unitUsd": 0.20 }
+    },
+    {
+      "id": "adhesive_registered",
+      "name": "Keyed Adhesive Joint (Alignment Pins + Glue Channel)",
+      "serviceable": false,
+      "loadRating": "heavy",
+      "hardware": "Material-matched adhesive (CA+activator for PLA, toughened epoxy for PETG, acetone for ABS)",
+      "clearances": "0.15mm glue bondline gap; +0.25mm alignment pin slip fit; >=8mm shear overlap",
+      "bestFor": "Permanent multi-part assemblies, large split shells, wood joinery, and watertight seams.",
+      "caveats": [
+        "Smooth unkeyed faces shear or slide while curing: always include registration pins/steps.",
+        "Standard CA is brittle on smooth PETG and peels off PA12 Nylon entirely: match adhesive to polymer.",
+        "Permanent bond cannot be repaired or swapped without cutting the part."
+      ],
+      "bomItem": { "label": "2-Part Epoxy / CA + Activator", "qty": 1, "unitUsd": 4.50 }
+    }
+  ]
+}

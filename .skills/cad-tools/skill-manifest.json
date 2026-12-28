@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "cad-tools",
-  "version": "19",
-  "description": "Comprehensive CAD/CAM engineering skill for AI agents: orchestrating generative design, topology optimization with the Alien Meter slider, OpenSCAD CSG compilation, CadQuery and build123d parametric scripting, FreeCAD automation, cadcraft precision 2D drafting with DXF interchange and sheet plotting, Pali Ijo headless BREP modeling, PhysCAD MCP driven CAD/CAM, and multi-format conversion.",
+  "version": "20",
+  "description": "Comprehensive CAD/CAM engineering skill for AI agents: iterative Q4 SIMP topology optimization with Factor of Safety verification, 5-station 3D Part Studio (section planes, exploded assemblies, caliper measurement, spatial pins, printer build plate nesting, real binary STL/3MF/OBJ exports), multi-format CAD intake, OpenSCAD, CadQuery, build123d, FreeCAD, cadcraft, Pali Ijo, and PhysCAD.",
   "entryPoint": "./SKILL.md",
   "engines": {
     "python": ">=3.10",
@@ -21,7 +21,7 @@
     "cad",
     "generative-design",
     "topology-optimization",
-    "alien-meter",
+    "build-plate-nesting",
     "fea-stress",
     "additive-manufacturing",
     "3d-modeling",
@@ -49,5 +49,5 @@
     "physcad"
   ],
   "hasSandbox": true,
-  "integrity": "cs:sha256:c708e93ea3dbc6a5877084da33e52e035ed8b6999ac23f8a5a6943356490c370"
+  "integrity": "cs:sha256:e641bda6145f5054a1f143cfbc13f2a61b55cc7b59cd52009e96f279d880b4e9"
 }

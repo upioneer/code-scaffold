@@ -14,7 +14,7 @@ In conventional CAD modeling workflows with AI assistants, the interaction loop 
 
 The **Real-Time Interactive Workbench** closes this loop:
 * The user operates inside a single unified 3D canvas with an integrated conversational chat drawer.
-* User prompts stream directly to the agent runtime alongside the live geometric context (active bounding box, material selections, and Alien Meter settings).
+* User prompts stream directly to the agent runtime alongside the live geometric context (active bounding box, material selections, and SIMP topology optimization parameters).
 * The agent commands the headless FreeCAD engine and topology optimization solver in the background.
 * Updated B-Rep geometry and recalculated FEA stress tensors stream directly back into the Three.js viewport in real time.
 
@@ -52,7 +52,7 @@ The **Real-Time Interactive Workbench** closes this loop:
 ## 2. Current State: Phase 0 Baseline
 
 The skill currently provides a solid foundation of modular components:
-* **Interactive 3D Sandbox (`sandbox/index.html`):** Client-side WebGL Three.js canvas featuring the Alien Meter continuum slider, dark slate styling, four engineering presets, FEA stress shader, PBR alloy materials, and multi-format export buttons.
+* **Interactive 3D Part Studio (`templates/studio.html` & `sandbox/index.html`):** Client-side 5-station WebGL Three.js workbench featuring iterative Q4 SIMP topology optimization, section clipping, exploded views, 3D caliper measurement, spatial pin annotations, build plate nesting, real binary STL/3MF/OBJ exports, and step-by-step assembly playback.
 * **FreeCAD Socket Bridge (`scripts/freecad_bridge.py`):** Python socket client capable of talking to running FreeCAD GUI instances via Streamable HTTP (`POST /mcp`), legacy SSE (`GET /sse`), or running batch scripts headlessly via `FreeCADCmd`.
 * **Topology Engine (`scripts/topo_engine.py`):** SIMP power-law optimization math ($E_e = \rho_e^p E_0$), mass reduction calculators, and Engineering Compromise Card generation.
 * **Declarative Pipeline (`workflows/parametric_pipeline.yaml`):** Structured task orchestration file mapping input parameters to compiled STEP and STL deliverables.
@@ -80,7 +80,7 @@ The skill currently provides a solid foundation of modular components:
   * A sliding glass drawer anchored to the left flank of the sandbox interface, styled to match the dark slate and cyan Code Scaffold theme.
   * Message thread showing user prompts, agent progress tokens, and structured engineering cards (e.g. proposed dimension changes, FEA warnings).
   * State Context Injection: Every outgoing chat message automatically attaches a JSON metadata block summarizing active scene properties:
-    * `alien_meter_value` (0 to 100).
+    * `simp_volume_fraction` (0.20 to 0.90) and `target_fs`.
     * `active_material` (e.g. AlSi10Mg Aluminum, Ti-6Al-4V Titanium).
     * `bounding_box` dimensions.
     * `selected_features` or face IDs.
@@ -96,8 +96,8 @@ The skill currently provides a solid foundation of modular components:
 * **Mechanics:**
   * A lightweight background Python WebSocket server running via `scripts/freecad_bridge.py --daemon --port 8765`.
   * The sandbox opens a persistent socket connection (`ws://localhost:8765`) when launched with `?live=1`; standalone viewing stays silent.
-  * When the user adjusts the Alien Meter slider in the browser:
-    1. Browser emits `param_scrub` event with new alien percentage and target mass fraction.
+  * When the user submits a topology optimization run in the browser:
+    1. Browser emits `simp_solve` request with load case, service load, target volume fraction, material, and FDM settings.
     2. Daemon executes a fast parametric update in FreeCAD or runs a SIMP density pass.
     3. Daemon streams the re-meshed geometry buffer directly back over the socket.
     4. Viewport morphs the mesh seamlessly without a full page refresh.
@@ -133,7 +133,7 @@ The skill currently provides a solid foundation of modular components:
     "prompt": "Increase the mounting boss thickness to 8mm and recalculate safety factor",
     "context": {
       "model_type": "bracket",
-      "alien_level": 45,
+      "volume_fraction": 0.45,
       "material": "al10",
       "active_mass_g": 210.5,
       "camera": { "x": 12.5, "y": 8.2, "z": 15.0 }

@@ -1,9 +1,9 @@
 {
   "label": "React Modernization",
-  "description": "Comprehensive guide and references for modern React 19 development, best practices, validatons, and UI styling using HeroUI, Radix, shadcn/ui, and Framer Motion.",
-  "version": "2",
+  "description": "Modern React 19 playbook, migration auditor (flagging deprecated forwardRef, defaultProps, propTypes, useEffect fetches), validations, Tailwind v4 tokens, and interactive Pattern Playground.",
+  "version": "3",
   "target": ".skills/react-modernization",
-  "hasSandbox": false,
+  "hasSandbox": true,
   "logo": [
     "  ██████╗ ███████╗ █████╗  ██████╗████████╗  ",
     "  ██╔══██╗██╔════╝██╔══██╗██╔════╝╚══██╔══╝  ",

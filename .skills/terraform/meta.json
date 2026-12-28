@@ -1,9 +1,9 @@
 {
   "label": "Terraform",
-  "description": "Infrastructure as Code (IaC) provisioning and state management using Terraform or OpenTofu.",
-  "version": "3",
+  "description": "Terraform and OpenTofu IaC provisioning, HCL security auditing, tfplan.json blast-radius analysis, modern state refactoring, OIDC CI, and interactive Plan Studio.",
+  "version": "4",
   "target": ".skills/terraform",
-  "hasSandbox": false,
+  "hasSandbox": true,
   "logo": [
     "  ████████╗███████╗██████╗ ██████╗  █████╗ ███████╗ ██████╗ ██████╗ ███╗   ███╗  ",
     "  ╚══██╔══╝██╔════╝██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔═══██╗██╔══██╗████╗ ████║  ",

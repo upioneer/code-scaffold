@@ -1,14 +1,14 @@
 ---
 name: CAD Tools
-description: Comprehensive CAD/CAM engineering skill for AI agents: orchestrating generative design, topology optimization with the Alien Meter slider, FreeCAD socket and headless automation, parametric 3D modeling, OpenSCAD CSG compilation, CadQuery and build123d Python script modeling, cadcraft precision 2D drafting with DXF interchange and sheet plotting, additive manufacturing (DMLS/SLS), and multi-format conversion. Trigger when the user requests parametric 3D CAD modeling, OpenSCAD scripts, CadQuery code, generative design, topology optimization, organic skeletal geometry, FreeCAD automation, PartDesign sketches, extrusion or pocketing, B-Rep solid generation, STEP/STL export, 2D drafting, DXF inspection or conversion, drawing audit, or plotted sheets. Activate when interacting with FreeCAD via Streamable HTTP/SSE MCP socket or headless CLI, compiling OpenSCAD designs with parameter overrides (-D), evaluating the Alien Meter tradeoff between rigidity and bio-morphology, script-based geometry with build123d/CadQuery/OpenCASCADE, AutoCAD/ZWCAD desktop CAD via COM, driving cadcraft headlessly via CLI/MCP/control channel, or 3D print/CNC manufacturing validation, Pali Ijo headless BREP modeling, or PhysCAD MCP driven CAD/CAM.
-version: 16
+description: Comprehensive CAD/CAM engineering skill for AI agents: iterative Q4 SIMP topology optimization with Factor of Safety verification, 5-station 3D Part Studio (section planes, exploded assemblies, 3D caliper measurement, spatial pin annotations, printer build plate nesting, real binary STL/3MF/OBJ exports), multi-format CAD intake, FreeCAD socket and headless automation, parametric 3D modeling, OpenSCAD CSG compilation, CadQuery and build123d Python script modeling, cadcraft precision 2D drafting with DXF interchange and sheet plotting, Pali Ijo headless BREP modeling, and PhysCAD MCP driven CAD/CAM.
+version: 20
 target: .skills/cad-tools
 keywords:
   - cad-tools
   - cad
   - generative-design
   - topology-optimization
-  - alien-meter
+  - build-plate-nesting
   - fea-stress
   - additive-manufacturing
   - 3d-modeling
@@ -37,7 +37,7 @@ keywords:
 ---
 ​‌‍# CAD Tools Skill
 
-A power-user engineering skill that equips AI agents with deep CAD/CAM capabilities across the full design-to-manufacture pipeline. Featuring generative design and topology optimization with the Alien Meter slider, native FreeCAD socket and headless automation, parametric OpenSCAD CSG compilation, CadQuery and `build123d` OpenCASCADE scripting, cloud-based generative B-Rep generation via the Zoo API, desktop COM automation for AutoCAD/ZWCAD/GstarCAD, and a multi-format export pipeline (STEP, STL, DXF, 3MF, glTF, native FCStd), this skill is a complete engineering companion for autonomous technical workflows.
+A power-user engineering skill that equips AI agents with deep CAD/CAM capabilities across the full design-to-manufacture pipeline. Featuring iterative Q4 SIMP topology optimization with structural Factor of Safety verification, a 5-station 3D Part Studio, native FreeCAD socket and headless automation, parametric OpenSCAD CSG compilation, CadQuery and `build123d` OpenCASCADE scripting, cloud-based generative B-Rep generation via the Zoo API, desktop COM automation for AutoCAD/ZWCAD/GstarCAD, and a multi-format export pipeline (STEP, STL, DXF, 3MF, glTF, native FCStd), this skill is a complete engineering companion for autonomous technical workflows.
 
 ---
 
@@ -51,7 +51,7 @@ User Prompt / Engineering Specification
 │                        CAD Tools Skill Router                          │
 │                                                                        │
 │  ┌──────────────────────────────┐  ┌────────────────────────────────┐  │
-│  │  Generative Topo & Alien     │  │   FreeCAD AI Connector         │  │
+│  │  Iterative Q4 SIMP Topo &    │  │   FreeCAD AI Connector         │  │
 │  │  Meter Engine (SIMP / FEA)   │  │   (Streamable HTTP / SSE /     │  │
 │  │  (scripts/topo_engine.py)    │  │    Headless STDIO Bridge)      │  │
 │  └──────────────┬───────────────┘  └───────────────┬────────────────┘  │
@@ -99,91 +99,37 @@ User Prompt / Engineering Specification
 
 ---
 
-## Section 1: Generative Design, Topology Optimization & The Alien Meter
+## Section 1: Iterative Q4 SIMP Topology Optimization & Structural Verification
 
-Generative design and Topology Optimization (Topo) represent the frontier of AI and algorithmic mechanical engineering. Rather than modeling geometry manually, an engineer or agent defines load boundaries, keep-out zones, mounting points, and manufacturing constraints. The solver then iteratively optimizes the distribution of material using Finite Element Analysis (FEA) to minimize structural compliance (maximize stiffness) for a targeted mass fraction.
+Topology optimization computes optimal material layout directly from applied service loads, boundary supports, and material properties using Solid Isotropic Material with Penalization (SIMP). Unlike heuristic sliders, `scripts/topo_engine.py` performs real finite element equilibrium solves (`K(rho) U = F`) and computes Factor of Safety (`FS`) against effective material yield strength.
 
-### The Mathematics: SIMP Topology Optimization
-The skill employs the Solid Isotropic Material with Penalization (SIMP) framework. In SIMP, each finite voxel in the design domain has a continuous relative density $\rho_e \in [0, 1]$. Young's modulus $E_e$ of each element is penalized:
+### Solver Pipeline (`scripts/topo_engine.py`)
+* **Element Formulation:** Exact bilinear Q4 plane-stress element stiffness matrix (`8x8`, `nu = 0.3`, 2x2 Gauss quadrature).
+* **Linear Solver:** Jacobi-preconditioned Conjugate Gradient (`PCG`) displacement solver with warm-started iterations.
+* **Filtering & Update:** Spatial sensitivity filter (`r_min`) suppressing checkerboard artifacts plus Optimality Criteria (`OC`) Lagrange bisection enforcing the target volume fraction (`Vf`).
+* **Stress & Verdict:** Element Von Mises stress computed from `B * u_e` and plane-stress `D` (98th percentile stress reported to suppress point-load corner singularities). Verdicts classify results strictly as `PASS` (`FS >= target_FS`), `WARN` (`1.10 <= FS < target_FS`), or `FAIL` (`FS < 1.10`).
+* **FDM Anisotropy & Infill Knockdowns:** For anisotropic polymers (`PLA+`, `PETG`, `ABS/ASA`, `PA12-CF`), applies cellular infill scaling for modulus and yield plus build orientation knockdown (`xy_flat`, `angled_45`, `z_upright`).
 
-$$E_e(\rho_e) = E_{min} + \rho_e^p (E_0 - E_{min})$$
-
-Where:
-* $E_0$ is the solid material modulus (e.g. 70 GPa for Aluminum, 114 GPa for Titanium).
-* $E_{min}$ is a tiny stiffness assigned to void elements ($10^{-9} E_0$) to prevent FEA singularity.
-* $p$ is the penalization power (typically $p = 3.0$), which forces intermediate densities toward 0 (void) or 1 (solid).
-
-The optimization objective minimizes compliance subject to a volume constraint:
-
-$$\min_{\boldsymbol{\rho}} \quad c(\boldsymbol{\rho}) = \mathbf{U}^T \mathbf{K} \mathbf{U} = \sum_{e=1}^N \left(E_{min} + \rho_e^p (E_0 - E_{min})\right) \mathbf{u}_e^T \mathbf{k}_0 \mathbf{u}_e$$
-
-$$\text{subject to} \quad \frac{V(\boldsymbol{\rho})}{V_0} \le V_f, \quad \mathbf{K}(\boldsymbol{\rho}) \mathbf{U} = \mathbf{F}, \quad 0 \le \rho_e \le 1$$
-
-Because natural load paths curve, branch, and split along principal stress trajectories, the resulting structures exhibit bone-like, organic, or biomechanical morphology.
-
----
-
-### The "Alien Meter" Spectrum (0% to 100%)
-
-The **Alien Meter** provides an intuitive, calibrated dial that controls how aggressively the model deviates from classical prismatic geometry toward organic bio-morphology, balancing structural stiffness against visual drama:
-
-```
-[0% Prismatic] ────────── [50% Aerospace Topo] ────────── [100% Biomechanical Art]
-  High Stiffness               Balanced Rigidity                  Hyper-Organic
-  Traditional CNC               DMLS/SLS Additive                  Sculptural / Porous
-  FS >= 3.0                     FS 1.5 - 2.0                       FS < 1.0 (Art Only)
-```
-
-#### 1. Level 0 to 25% : Classical Prismatic CAD (Low Alien)
-* **Design Philosophy:** Maximum stiffness, deterministic safety, conventional subtractive manufacturing (3-axis CNC milling, turning) or basic FDM printing.
-* **Geometric Attributes:** Flat orthogonal datum faces, uniform wall thickness, standard circular fillets and chamfers.
-* **Structural Metrics:** Factor of Safety ($FS \ge 3.0$). Negligible elastic deflection under rated operational loads.
-
-#### 2. Level 26 to 60% : Aerospace Topology Optimization (Balanced Alien)
-* **Design Philosophy:** Weight reduction for aerospace, motorsports, and robotics via metal powder bed fusion (DMLS, SLS).
-* **Geometric Attributes:** FEA-governed branching load struts, parabolic arch ribbing, stress-guided webs, smooth organic fillets around bolt bosses.
-* **Structural Metrics:** Factor of Safety ($FS \approx 1.5 - 2.0$). Optimized compliance. Material is removed strictly from dead-weight zones experiencing near-zero stress.
-
-#### 3. Level 61 to 85% : Aggressive Biomimicry (High Alien)
-* **Design Philosophy:** Advanced generative brackets, skeletal drone arms, organic heat sinks.
-* **Geometric Attributes:** Thin tendon-like tension members, bone-like cortical channels, high-curvature surfaces, porous internal web networks.
-* **Structural Metrics:** Reduced Factor of Safety ($FS \approx 1.1 - 1.4$). Noticeable elastic deflection under peak transient forces. Requires engineer approval.
-
-#### 4. Level 86 to 100% : Biomechanical & Generative Art (Maximum Alien)
-* **Design Philosophy:** Sci-fi props, wearable tech, kinetic sculptures, generative architecture.
-* **Geometric Attributes:** Triply Periodic Minimal Surfaces (TPMS : Gyroids, Schwarz D, Neovius), cellular Voronoi degradation, skeletal tendril webs.
-* **Structural Metrics:** Factor of Safety drops below structural threshold ($FS < 1.0$ under rated loads). Clearly classified as **Decorative / Art-Only**.
-
----
-
-### The Engineering Compromise Card
-
-Whenever an agent or user invokes generative design or topology optimization, the skill computes and reports a standardized **Engineering Compromise Card** via `scripts/topo_engine.py`:
-
-```
-======================================================================
-  Code Scaffold Generative Telemetry : Engineering Compromise Card
-======================================================================
-* Alien Meter Setting     : 50% (AEROSPACE TOPO OPTIMIZATION (DMLS/SLS))
-* Material Selected       : AlSi10Mg Aluminum [Direct Metal Laser Sintering (DMLS)]
-* Mass Reduction          : -37.2% (934.5g -> 586.4g)
-* Factor of Safety (FS)   : 1.63 [AEROSPACE COMPLIANT]
-* Max Von Mises Stress    : 165.2 MPa (Yield: 270.0 MPa)
-* Max Peak Deflection     : 0.472 mm
-* Additive Printability   : 92% Self-Supporting (Additive DMLS)
-* Structural Verdict      : PASSED: Verified compliance with industrial Factor of Safety (FS >= 1.5).
-* Fabrication Advice      : Optimized for Direct Metal Laser Sintering (DMLS) or SLS Nylon. Overhang angles remain under 45 degrees. Safe for critical flight envelopes.
-======================================================================
-```
-
-CLI Command to generate telemetry:
+CLI usage:
 ```bash
-python .skills/cad-tools/scripts/topo_engine.py --alien-meter 50 --material al10 --load 2500
+# Run iterative Q4 SIMP topology optimization
+python .skills/cad-tools/scripts/topo_engine.py --load-case cantilever_tip --material al10 --load 1800 --volume-fraction 0.45 --target-fs 1.5
+
+# Auto-solve for the minimum volume fraction achieving target Factor of Safety
+python .skills/cad-tools/scripts/topo_engine.py --load-case l_bracket --material petg --infill 40 --orientation z_upright --load 450 --target-fs 1.5 --auto-solve-fs --json
+
+# Run built-in physics verification tests
+python .skills/cad-tools/scripts/topo_engine.py --self-test
 ```
-Or emit as programmatic JSON:
+
+### Multi-Format CAD Intake (`scripts/cad_intake.py`)
 ```bash
-python .skills/cad-tools/scripts/topo_engine.py --alien-meter 75 --material ti64 --json
+python .skills/cad-tools/scripts/cad_intake.py part.step --json
+python .skills/cad-tools/scripts/cad_intake.py --self-test
 ```
+
+### Engineering Caveats
+Always report that the built-in solver provides a 2D plane-stress linear-elastic single-part estimate. It does not model buckling, dynamic impact, fatigue, joint friction, or temperature creep. Safety-critical or load-bearing physical parts must undergo dedicated 3D FEA and physical testing.
 
 ---
 
@@ -198,21 +144,20 @@ Organic generative geometries require specific additive manufacturing considerat
 
 ---
 
-## Section 2: Interactive 3D WebGL Generative Sandbox
+## Section 2: 5-Station Interactive 3D Part Studio
 
-The skill bundles an interactive browser-native 3D WebGL canvas located at `.skills/cad-tools/sandbox/index.html`. It serves as a visual showroom and real-time simulator for generative topology optimization.
+The skill bundles a unified browser-native 3D workbench at `.skills/cad-tools/templates/studio.html` (live server mode via `scripts/workbench_server.py`) and `.skills/cad-tools/sandbox/index.html` (zero-backend CDN sandbox).
 
-* **Real-Time Procedural Mesh Morphing:** Dragging the master **Alien Meter (0% to 100%)** slider dynamically re-solves and deforms the 3D geometry in real time.
-* **Hero Model (Wishbone Suspension Corner):** A double A-arm suspension corner on a display rig: C-channel chassis rail, upper plus lower arms with pivot bushings, knuckle with hub plus brake disc, wound coilover spring, and tie rod. The Alien Meter melts prismatic bars into tapered spars, then organic blades with chassis braces.
-* **Demo Assemblies:** Six Section 25 parametric assemblies share the unified model bar with the hero model.
-* **Render Modes:**
-  * *Shaded Solid:* PBR metallic shading with material presets (Titanium Ti-6Al-4V, AlSi10Mg Aluminum, Inconel 718, PA12 Nylon).
-  * *FEA Stress Heatmap:* Jet/Rainbow gradient mapping simulated Von Mises stress (Blue = 0 MPa low stress, Green/Yellow = nominal stress, Red = peak stress concentration) with an onscreen legend.
-  * *DfAM Overhangs:* Red, amber, and green printability audit by overhang angle with an onscreen legend.
-  * *Blueprint:* Flat 2D drawing sheet: third-angle front, top, and right views with dashed hidden lines, true millimeter overall dimensions, and a title block with projection symbol.
-  * *X-Ray Voids:* Semitransparent transmission mode to inspect internal hollow channels and depowdering passages.
-  * *Wireframe:* Visualizing underlying mesh facet density.
-* **Launch Instructions:** Open `.skills/cad-tools/sandbox/index.html` directly in any modern web browser or embed via the Code Scaffold web platform iframe.
+* **Station `01 Design & Inspect`:** `Shaded`, `FEA Stress`, `DfAM Overhangs`, `Blueprint`, `X-Ray`, and `Wireframe` modes; live `X / Y / Z` section clipping plane with invert; `0 to 100%` exploded assembly slider; 2-point 3D caliper measurement (`mm` + `ΔX/ΔY/ΔZ`); click-on-mesh spatial pin annotations exporting structured edit briefs (persisted to `cad/pin_feedback.json` in live mode); direct part dimension editing, quick primitive insertion, and snapshot rollback.
+* **Station `02 Topology & Stress`:** Full iterative Q4 SIMP topology optimization (matches `topo_engine.py`) with live convergence sparkline, `Auto-Solve Target FS`, FDM infill & orientation anisotropy controls, Structural Verification Report (`PASS`/`WARN`/`FAIL`), animated elastic deflection with force vector and anchor markers, gravity/CoM tipping stability check, and kinematic joint sliders.
+* **Station `03 Build Plate & Export`:** 25 pre-baked 3D printer profiles (`references/printer-profiles.json`) + custom bed wireframe, lockable workshop profile (`cad/workshop.json`), multi-plate 2D bin packing, filament/cost/time estimation, and **real** browser exports for binary `.STL`, valid multi-object ZIP `.3MF`, `.OBJ`, and parametric `build123d` `.PY`.
+* **Station `04 Assembly & BOM`:** Interactive step-by-step build player (`Prev / Next / Play`) plus editable multi-currency BOM table with CSV export.
+* **Station `05 Intake & Bridge`:** Drag-and-drop `.STL` / `.OBJ` / `.3MF` loader, CLI commands for `scripts/cad_intake.py` (`.STEP`, `.DXF`, `.SVG`), and detected local CAD kernel status badges.
+
+Launch locally with live persistence:
+```bash
+python .skills/cad-tools/scripts/workbench_server.py --project . --sandbox .skills/cad-tools/sandbox/index.html --port 0
+```
 
 ---
 
@@ -353,9 +298,9 @@ Executes parametric `PartDesign::Boolean` operations between bodies, preserving 
 
 ### Verification Prompt Library
 * **Generative Topo Cantilever:**
-  `"Run topology optimization on an aerospace mounting bracket with an Alien Meter setting of 50%. Material is AlSi10Mg. Target factor of safety 1.6."`
-* **Biomechanical Sculpture:**
-  `"Generate an organic biomechanical drone arm with an Alien Meter setting of 85%. Emit the Engineering Compromise Card."`
+  `"Run Q4 SIMP topology optimization on the cantilever_tip load case at 45% volume fraction in AlSi10Mg under 1800 N. Target factor of safety 1.5."`
+* **Auto-Solve Structural Bracket:**
+  `"Auto-solve an L-bracket in PETG (40% infill, Z upright) for 450 N with target FS >= 1.5 and emit the Structural Verification Report."`
 * **Connection Baseline:**
   `"Create a new document in FreeCAD called 'Test Part'. Add a box 50 mm long, 30 mm wide and 20 mm high. Fit the view so I can see it."`
 * **Bolt Flange with PCD Holes:**
@@ -456,6 +401,30 @@ def audit_mesh_quality(stl_path: str) -> dict:
     }
 ```
 
+### The 4-Part Dynamic Joint Audit (Mandatory Over Nominal-Only Checks)
+A boolean check showing `0.000 mm^3` collision at exact nominal position (`dx=0, dy=0, dz=0`) is insufficient: a `0.10 mm` pinched gap passes CAD checks while failing as an uninsertable interference jam on real PETG/FDM printers (wasting 18hr+ prints). Every mating joint (dovetails, mortise and tenon, sliding bars, clips, diffusers, slots) MUST pass all four automated checks on the actual exported STL/B-Rep meshes before sign-off:
+
+* **Station-by-Station Perpendicular Clearance Profile:** Slice both mating parts at `>= 6` stations spanning the full length of the joint AND at both mid-body height and the leading bottom bevel rim. Assert true perpendicular flank clearance matches the target spec uniformly everywhere (no hidden taper mismatch or corner pinch).
+  * **Recommended PETG defaults (`0.4 mm` nozzle, especially large `300 to 420 mm` beds):** `0.40 to 0.50 mm/side` perpendicular for blind/drop-in dovetails and large interlocking bars; `0.25 to 0.35 mm/side` for small precision sliding bars/clips; `0.45 to 0.65 mm` for blind socket end clearances.
+* **Lateral & Longitudinal Wiggle-Envelope Test:** Translate the seated companion part by `+/- 85 to 90%` of its target clearance along both lateral and longitudinal axes and assert `0.000 mm^3` collision. This catches pinched shoulders, tilted angles, and protruding bevel artifacts immediately.
+* **Full Physical Insertion-Path Sweep Test:** Sweep the mating part along its real assembly trajectory (vertical drop-in, horizontal slide-in from outside the part, tilt-in) and assert `0.000 mm^3` collision against all walls, stiffening ribs, gussets, and adjacent installed hardware.
+* **Functional Retention / Pullout-Lock Bite Test:** Translate the locking part in the failure/pullout direction (e.g., `+3 to +5 mm` rearward or splay pullout) and assert positive solid mechanical interlock volume (`> threshold mm^3`) so widening tolerances never silently defeats the lock.
+
+Run the zero-dependency verifier directly on exported STLs:
+```bash
+python .skills/cad-tools/scripts/joint_audit.py dynamic-audit --host host.stl --companion comp.stl --clearance 0.40 --insert-axis +z --pullout-axis +y --stations 6
+```
+
+### Retrofit Safety Protocol for Already-Printed Parts (SHA-256 Immutability Guard)
+When fixing fit issues on companion parts after main bodies have already been printed:
+* **Freeze Shared Socket Parameters:** NEVER alter shared socket/pocket parameters (`dovetail_mouth`, `dovetail_floor`, `dovetail_depth`, `lip_rear_gap`, etc.) that modify the main bodies. Apply all clearance offsets exclusively inside the companion part builder.
+* **Enforce a SHA-256 Hash Guard:** Lock hashes of already-printed STLs before regenerating and verify byte-for-byte identity afterward:
+  ```bash
+  python .skills/cad-tools/scripts/joint_audit.py hash-lock cad/output/main_left.stl cad/output/main_right.stl --manifest cad/printed_locks.sha256.json
+  python .skills/cad-tools/scripts/joint_audit.py hash-verify --manifest cad/printed_locks.sha256.json
+  ```
+* **Audit & Inspect Before Batching:** For multi-variant or long prints, build and forensically verify one baseline variant (or fit test coupon) before batch-generating all variants, and give an honest evidence-backed confidence check based on measured STL clearances rather than nominal parameters.
+
 ---
 
 ## Section 9: Project Structure Convention & Workflows
@@ -494,8 +463,8 @@ To transform the 3D visual sandbox (`sandbox/index.html`) from a standalone proc
   * Companion script `scripts/freecad_bridge.py sync` stages geometry into `.cad_runtime/current_part.stl` and `.cad_runtime/current_part.json` for live workbench reflection.
 * **Phase 2: In-Page Conversational AI Co-Pilot Chat Drawer (Active):**
   * Integrates an expandable dark-slate glass chat drawer directly on the left flank of the 3D canvas, styled with Code Scaffold cyan and emerald status indicators.
-  * Real-Time Intent Parser: Automatically detects instructions for Alien Meter levels (0% to 100%), alloy switching (AlSi10Mg, Ti-6Al-4V, Inconel 718, PA12), model presets, and render modes (FEA Stress, X-Ray, Wireframe, Solid), mutating the 3D stage and telemetry dynamically.
-  * Context Ribbon: Outgoing messages automatically package active 3D metadata (current part, alloy, Alien level, Factor of Safety) into the conversation state.
+  * Real-Time Intent Parser: Automatically detects instructions for SIMP volume fraction, service load, target FS, alloy/FDM switching, exploded views, section planes, build bed display, and render modes (FEA Stress, DfAM, X-Ray, Wireframe, Blueprint, Solid), mutating the 3D stage and telemetry dynamically.
+  * Context Ribbon: Outgoing messages automatically package active 3D metadata (current model, computed Factor of Safety, verdict) into the conversation state.
 * **Phase 3: Bidirectional WebSocket & IPC Daemon (Active Foundation):**
   * Local socket daemon (`scripts/freecad_bridge.py daemon --port 8765`) runs headlessly on `127.0.0.1`, serving runtime assets and providing WebSocket endpoints for external agent processes.
 * **Phase 4: Real-Time FEA Stream & Multi-Agent Co-Design:**
@@ -867,6 +836,21 @@ Every board, leg, rail, slat, and sheet good owns a dedicated volume. No two par
 * **Travel check**: drawers, doors, lids, and leaves get open and closed positions verified against neighbors plus finger clearance.
 * **Cut list reconciliation**: every part in the model appears in the cut list with final dimensions including allowances, grain direction for solid wood, and edge banding notes for sheet goods.
 
+### 23.4 Joint Retention, Fastening & Adhesion Protocol
+Geometric contact alone NEVER secures manufactured parts. Faces meeting at `0.0 mm` or sliding into bare loose slots will rattle, creep, or fall apart after printing. Every multi-part assembly must enforce positive retention using `references/JOINT_RETENTION.md`:
+* **Mandatory Agent Decision Gate**: Before generating final CAD geometry or exporting print files for ANY multi-part model, inspect each mating interface (pull-apart axis, shear load, vibration, material, print orientation, serviceability), present 3 to 5 viable retention options (`heat_set_inserts`, `captive_nut_bolts`, `self_tapping_plastic`, `snap_fit_cantilever`, `dovetail_taper_lock`, `bayonet_twist_lock`, `friction_press_fit` with crush ribs, `adhesive_registered` with alignment keys and glue gap channels), clearly mark **one Best Recommendation** with reasoning, state **all caveats and failure modes** (Z-layer snap risk, polymer creep, glue incompatibility, boss splitting, hardware needs), and wait for the user's choice before finalizing retention geometry.
+* **No Bare Friction Cylinders or Blind Gravity Rests**: For press fits, use 3 to 4 crush ribs instead of smooth interference walls. For adhesive joints, always include mechanical alignment keys plus a `0.10 to 0.20 mm` glue channel and verify adhesive compatibility for the chosen polymer (e.g., never rely on bare CA for PETG or PA12 Nylon).
+* **Fit Test Coupon Before Multi-Hour Prints**: Whenever a design relies on snap fits, crush-rib press fits, dovetails, bayonets, or heat-set bores, offer a fast 12-minute Fit Test Coupon (available directly in Station `04 Assembly & BOM` as binary `.STL`) so fitment is proven before committing spool and hours of print time.
+* **Zero "Mystery Friction" Multi-Part Splits**: Any split assembly with slip-fit alignment clearance (`>= 0.25 mm` radial) MUST explicitly design and document its retention mechanism from Day 0: either a positive mechanical lock (bolts plus captive nuts/inserts, cross-key/pin, bayonet lock) OR an explicitly specified gap-filling adhesive (e.g., 2-part epoxy for PETG with wire-bore masking instructions). Never rely on vague "dry press fit" on loose slip-fit tolerances.
+* **Prefer Positive Mechanical Captive Locks Over Squeezed Friction Clips**: For panels or racks that can flex or take bumps, use rigid captive cross-bars (hard stop head plus split-tip detent barb plus `< 1.5%` low-strain integrated leaf-spring pads) or drop-in J-hooks/fasteners rather than squeezed spring clips that creep or pop out under PETG relaxation.
+* **Continuous Stiffening Load Paths Across Cable Cutouts**: Whenever cable slots or windows interrupt a plate edge, bridge behind the slot with a continuous structural beam (using `45 deg` self-supporting ramps and chamfered arch transitions) so thin faces cannot hinge across the middle.
+
+### 23.5 Banned Geometry Anti-Patterns for Dovetails & Lead-In Bevels
+* **NEVER use `Manifold.hull()` (convex hull) on concave profiles:** Calling convex `hull()` on flared dovetail tongues, hourglass tie bars, T-slots, or notched bars to build bottom elephant-foot or lead-in bevels bridges straight across concave necks and creates a protruding bottom fin on the leading edge that pinches entry clearance.
+  * **Required Pattern:** Build smooth `45 deg` bottom lead-in bevels (`0.60 to 0.80 mm x 45 deg`) using an exact inward 2D vertex-miter offset (`pts_in` at `Z = 0` -> `pts` at `Z = ef` -> `pts` at `Z = h`, triangulated cleanly via `manifold3d.triangulate` or exact B-Rep chamfer/loft). Always assert `bottom_bevel_clearance >= mid_body_clearance` at every station AND `ov_gt50_cm2 == 0.00`.
+* **NEVER evaluate chamfer shoulder width at full tip depth on tapered dovetails:** When adding a corner relief chamfer (`cham`) to a dovetail tip, compute the shoulder half-width strictly at `tenon_depth - cham`, NOT at `tenon_depth`. Placing full-depth width at `tenon_depth - cham` makes the tenon flank steeper than the socket and pinches clearance at the back of the pocket.
+* **NEVER use stair-stepped Z layers for `> 0.40 mm` chamfers:** Flat micro-steps register as horizontal `90 deg` undersides in overhang checks (`ov > 50 deg`). Always generate true `45 deg` sloped faces.
+
 ---
 
 ## Section 24: Real-Time Watchers & Live Reload
@@ -937,12 +921,14 @@ Open the sandbox, pick a model in the unified model bar, and orbit the auto-fram
 * **Architectural Compliance**: When synthesizing or scaffolding project code, align generated components with Code Scaffold architectural specification standards.
 * **Precision Drafting Backend**: Route headless 2D drafting, DXF interchange, drawing audit, and sheet plotting through cadcraft (CLI, MCP, or control channel) per Sections 16 to 20; verify business critical sheets in AutoCAD or ZWCAD before release.
 * **Deterministic Parameter Naming**: All physical dimensions must be named constants defined at the head of the model file : magic numbers are strictly forbidden.
-* **Alien Meter Governance**: When topology optimization is requested, evaluate the Alien Meter tradeoff and output the Engineering Compromise Card. Explicitly warn the user if Factor of Safety falls below 1.5.
+* **Topology Optimization Governance**: When topology optimization is requested, run `scripts/topo_engine.py` (never heuristic guesses) and emit the Structural Verification Report. Explicitly warn the user if computed Factor of Safety falls below target FS or `1.5`, and note FDM anisotropy/infill assumptions and single-part 2D plane-stress caveats.
 * **Transactional Hygiene**: In FreeCAD scripts, always wrap feature generation in `openTransaction` and `commitTransaction`, with explicit `abortTransaction` calls in exception blocks.
 * **Format Decision Protocol**:
   * Use **STEP** for mechanical engineering exchange and CNC machining.
   * Use **STL / 3MF** for additive manufacturing and mesh slicing.
   * Use **DXF** for laser cutting, waterjet profiling, and 2D drafting; DXF is the required interchange format for cadcraft round-trips until DWG is verified lossless.
   * Use **glTF/GLB** for Three.js web embedding and AR visualization.
+* **4-Part Dynamic Joint Audit & Concave Bevel Ban**: Never sign off multi-part joints on nominal `0.000 mm^3` collision checks alone. Run `scripts/joint_audit.py dynamic-audit` (station profile, `+/- 85 to 90%` wiggle envelope, insertion sweep, pullout bite, and `ov_gt50_cm2 == 0.00`), obey the Section 23.5 bans (`hull()` on concave profiles, wrong dovetail tip chamfer width, stair-stepped `> 0.40 mm` chamfers), and enforce `joint_audit.py hash-lock` / `hash-verify` whenever retrofitting already-printed parts.
+* **Joint Retention & Positive Securing Gate**: Never deliver multi-part assemblies that merely touch or slide together without engineered retention. Before modeling final connection features, follow Section 23.4 and `references/JOINT_RETENTION.md`: present tailored securing options with ONE Best Recommendation, explicit caveats/failure modes, material-matched adhesive compatibility, hardware BOM items, and offer a 12-minute Fit Test Coupon before multi-hour prints.
 * **Part Ownership**: Every board, leg, rail, slat, and sheet good holds a dedicated, non-overlapping spatial boundary per Section 23; mating faces coincide exactly, voids belong to their host part, and the union-volume check passes before release.
 * **Live Reload Discipline**: Prefer native watcher surfaces per Section 24 (FreeCAD observers, OpenSCAD auto reload, CQ-editor autoreload, AutoCAD reactors); use `scripts/file_watcher.py` everywhere else, and never leave a watcher running past its task.

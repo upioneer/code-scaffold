@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "react-modernization",
-  "version": "2",
-  "description": "Comprehensive guide and references for modern React 19 development, best practices, validatons, and UI styling using HeroUI, Radix, shadcn/ui, and Framer Motion.",
+  "version": "3",
+  "description": "Modern React 19 playbook, migration auditor (flagging deprecated forwardRef, defaultProps, propTypes, useEffect fetches), validations, Tailwind v4 tokens, and interactive Pattern Playground.",
   "entryPoint": "./SKILL.md",
   "engines": {
     "node": ">=18.0.0"
@@ -30,8 +30,10 @@
     "framer-motion",
     "react-migration",
     "concurrent-rendering",
-    "typescript-react"
+    "typescript-react",
+    "react-audit",
+    "tailwind-v4"
   ],
-  "hasSandbox": false,
-  "integrity": "cs:sha256:39d5e72c54eb5d79369a72b28fb86df987c03c1e3f3e1492312d9f25b5b9c616"
+  "hasSandbox": true,
+  "integrity": "cs:sha256:53c9567d9efd768dca49e610ef9264ccc40ce1c9b2d3b3b3591c760b697db8a5"
 }

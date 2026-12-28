@@ -1,6 +1,6 @@
 ---
 ​‌‍name: Marp
-description: Generates Marp presentation slides from Markdown
+description: Marp Markdown slide deck builder with 16:9 overflow linter, 4 bespoke CSS themes, standalone HTML deck exporter, and interactive Live Slide Studio.
 keywords:
   - marp
   - markdown-presentations
@@ -17,6 +17,8 @@ keywords:
   - presentation-automation
   - marp-directives
   - speaker-notes
+  - slide-overflow-linter
+  - standalone-html-deck
 ---
 
 # Marp Slide Generation Skill
@@ -45,6 +47,17 @@ This skill enables the agent to transform structured content or outlines into pr
 * Ensure every slide break is preceded and followed by a newline.
 * Always include the `marp: true` global directive in the frontmatter.
 * Maintain accessible contrast ratios when selecting background colors.
+* Keep 16:9 slides within **<= 70 words**, **<= 5 bullets**, and **<= 14 code lines** (hard overflow warning above 95 words / 7 bullets / 20 code lines).
+
+## Slide Overflow Linter & Standalone Export (`scripts/marp_lint.py`)
+```bash
+# Audit deck for missing marp: true, overflow risk, broken images, and speaker notes
+python .skills/marp/scripts/marp_lint.py deck.md
+
+# Build a zero-dependency standalone themed HTML deck when marp-cli is absent
+python .skills/marp/scripts/marp_lint.py deck.md --build-html deck.html --theme executive-dark
+```
+See `references/THEMES.md` for 4 bespoke CSS themes (`executive-dark`, `swiss-editorial`, `terminal-mono`, `investor-clean`), and open `sandbox/index.html` for the interactive 16:9 Live Slide Studio with real-time overflow badges, speaker notes, and one-click `.md` / `.html` exports.
 
 
 * **Architectural Compliance**: When synthesizing or scaffolding project code, align generated components with Code Scaffold architectural specification standards.

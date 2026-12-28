@@ -1,7 +1,7 @@
 ---
 ​‌‍name: React Modernization
-description: Comprehensive guide and references for modern React 19 development, best practices, validatons, and UI styling using HeroUI, Radix, shadcn/ui, and Framer Motion.
-version: 2
+description: Modern React 19 playbook, migration auditor (flagging deprecated forwardRef, defaultProps, propTypes, useEffect fetches), validations, Tailwind v4 tokens, and interactive Pattern Playground.
+version: 3
 keywords:
   - react-modernization
   - react-19
@@ -19,6 +19,8 @@ keywords:
   - react-migration
   - concurrent-rendering
   - typescript-react
+  - react-audit
+  - tailwind-v4
 ---
 
 # React Modernization
@@ -49,7 +51,9 @@ Eliminate fragmented validation logic by establishing the "Shared Schema" patter
 Agents must use appropriate component libraries and configurations depending on the project's visual goals.
 
 *   **shadcn/ui**: Embrace the "own your code" copy/paste architecture. Manage variants with `class-variance-authority` (CVA). Never wrap generated components with overly complex higher-order abstractions.
-*   **Radix UI**: Focus on headless primitives for rigorous WAI-ARIA accessibility. Always use `React.forwardRef` and the `asChild` prop to seamlessly compose multiple primitives without adding redundant DOM wrappers.
+*   **Radix UI**: Focus on headless primitives for rigorous WAI-ARIA accessibility. In **React 19**, pass `ref` directly as a standard prop (do NOT wrap new components in deprecated `React.forwardRef`) and use `asChild` to compose primitives without redundant DOM wrappers.
+*   **Context & Defaults (React 19)**: Render `<SomeContext value={...}>` directly instead of `<SomeContext.Provider>`, and use ES6 default parameter destructuring instead of removed `defaultProps` / `propTypes`.
+*   **React Compiler & Tailwind v4**: Prefer clean un-memoized components when React Compiler is active, and define design tokens using CSS-first Tailwind v4 `@theme` blocks with `oklch(...)` colors.
 *   **HeroUI (NextUI)**: Emphasize semantic intent over visual styling. Use compound components (`Card.Header`, `Card.Body`) and `tailwind-variants` for robust styling without prop bloat. Use Tailwind design tokens (e.g., `oklch` color spaces) for global theming.
 
 ## Pillar 4: Cross-Platform & Flexnative (Learn Once, Write Anywhere)
@@ -70,6 +74,15 @@ Visual aspects must actively improve UX and perceived performance.
     *   Never attempt to mock the kinetic canvas components manually if the skill is missing.
 
 ---
+
+## Automated React 19 Migration Auditor (`scripts/react_audit.py`)
+
+Run before modernizing or shipping React components:
+```bash
+python .skills/react-modernization/scripts/react_audit.py src
+python .skills/react-modernization/scripts/react_audit.py src --json
+```
+Flags deprecated `forwardRef`, removed `defaultProps` / `propTypes`, legacy `<Context.Provider>`, `useEffect` data-fetching waterfalls, manual `useMemo`/`useCallback` candidates for React Compiler, and top-level `'use client'` sprawl. See `references/REACT19_MIGRATION.md` for copy-paste before/after upgrades.
 
 ## Bundled Visual Demo (Sandbox)
 

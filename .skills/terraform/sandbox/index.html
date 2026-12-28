@@ -2,118 +2,146 @@
 <html lang="en">
 <head>
   <!-- Code Scaffold Specification Schema: https://code-scaffold.com/spec/v1 -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terraform - Sandbox</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <style>
-        body { margin: 0; padding: 0; width: 100vw; min-height: 100vh; overflow-x: hidden; background-color: #020617; color: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-        .glass-panel { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(34, 211, 238, 0.2); }
-        .ascii-logo { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; white-space: pre; line-height: 1.2; font-size: 0.6rem; }
-        @media (min-width: 768px) { .ascii-logo { font-size: 0.8rem; } }
-        .grid-bg { background-image: radial-gradient(rgba(34, 211, 238, 0.1) 1px, transparent 1px); background-size: 30px 30px; }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-        
-        /* Pulse Animation for Terminal Cursor */
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-        .cursor { display: inline-block; width: 8px; height: 1.2em; background-color: #22d3ee; vertical-align: text-bottom; animation: blink 1s step-end infinite; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terraform &amp; OpenTofu Plan Studio | Code Scaffold</title>
+  <style>
+    :root { --bg:#020617; --panel:#0f172a; --line:#1e293b; --line2:#334155; --ink:#e2e8f0; --muted:#94a3b8; --cyan:#22d3ee; --purple:#a78bfa; --green:#10b981; --amber:#f59e0b; --red:#f43f5e; --mono:ui-monospace,Consolas,monospace; --sans:system-ui,-apple-system,Segoe UI,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:radial-gradient(circle at top right,#1d1438 0%,var(--bg) 52%); color:var(--ink); font:13px/1.45 var(--sans); min-height:100vh; display:flex; flex-direction:column; }
+    header { padding:11px 18px; border-bottom:1px solid var(--line); background:rgba(2,6,23,.94); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    h1 { font-size:15px; display:flex; align-items:center; gap:8px; }
+    .tag { font:700 10px var(--mono); padding:2px 7px; border-radius:999px; background:rgba(167,139,250,.15); color:#c4b5fd; border:1px solid rgba(167,139,250,.4); }
+    a { color:var(--cyan); text-decoration:none; }
+    main { max-width:1400px; width:100%; margin:0 auto; padding:16px; display:grid; grid-template-columns:1fr 1fr; gap:14px; flex:1; }
+    @media(max-width:960px){ main { grid-template-columns:1fr; } }
+    .card { background:rgba(15,23,42,.92); border:1px solid var(--line); border-radius:10px; padding:13px; display:flex; flex-direction:column; gap:9px; }
+    .card h2 { font:700 11px var(--mono); text-transform:uppercase; letter-spacing:.07em; color:#c4b5fd; display:flex; justify-content:space-between; align-items:center; }
+    textarea { width:100%; min-height:220px; background:#040914; color:#cbd5e1; border:1px solid var(--line2); border-radius:8px; padding:10px; font:11.5px/1.45 var(--mono); resize:vertical; }
+    .btn { padding:6px 10px; border-radius:6px; border:1px solid var(--line2); background:#0b1220; color:var(--ink); font:600 11.5px var(--mono); cursor:pointer; }
+    .btn.pri { border-color:rgba(167,139,250,.55); background:rgba(167,139,250,.16); color:#ddd6fe; }
+    .row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .kpi div { background:#060c1a; border:1px solid var(--line); border-radius:8px; padding:8px; text-align:center; font:11px var(--mono); }
+    .kpi b { display:block; font-size:20px; }
+    table { width:100%; border-collapse:collapse; font:11.5px var(--mono); }
+    th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-size:10px; text-transform:uppercase; }
+    .pill { display:inline-block; padding:2px 7px; border-radius:999px; font:700 9.5px var(--mono); text-transform:uppercase; }
+    .create { background:rgba(16,185,129,.16); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); }
+    .update { background:rgba(34,211,238,.16); color:#67e8f9; border:1px solid rgba(34,211,238,.4); }
+    .replace { background:rgba(245,158,11,.18); color:#fcd34d; border:1px solid rgba(245,158,11,.45); }
+    .destroy, .bad { background:rgba(244,63,94,.18); color:#fda4af; border:1px solid rgba(244,63,94,.45); }
+    .finding { padding:7px 10px; border-radius:7px; border:1px solid var(--line2); background:#070d1a; font-size:12px; }
+    footer { padding:10px 18px; border-top:1px solid var(--line); color:var(--muted); font-size:11.5px; display:flex; justify-content:space-between; }
+  </style>
 </head>
-<body class="grid-bg relative antialiased selection:bg-cyan-500/30">
-    
-    <!-- Background Glow -->
-    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-cyan-600/10 rounded-full blur-[150px] pointer-events-none"></div>
+<body>
+  <header>
+    <div>
+      <h1>Terraform &amp; OpenTofu Plan Studio <span class="tag">v4</span></h1>
+      <small style="color:var(--muted)">Blast-Radius Diff, Stateful Replace Traps, HCL Security &amp; Cost Estimator &middot; <a href="https://code-scaffold.com" target="_blank" rel="noopener">code-scaffold.com</a></small>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnPresetRisk">Sample: Stateful Replace Trap</button>
+      <button class="btn pri" id="btnPresetSafe">Sample: Clean Rollout</button>
+    </div>
+  </header>
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-50 glass-panel border-x-0 border-t-0 border-b-slate-800/80 px-6 py-4">
-        <div class="max-w-6xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded bg-cyan-500/20 flex items-center justify-center border border-cyan-500/50 text-cyan-400 font-bold">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                </div>
-                <h1 class="text-xl font-black uppercase tracking-widest text-white">Terraform</h1>
-            </div>
-            <span class="px-3 py-1 bg-cyan-500/10 text-cyan-400 text-xs font-bold rounded-full border border-cyan-500/30 uppercase tracking-widest hidden sm:inline-block">v2</span>
-        </div>
-    </header>
+  <main>
+    <div class="card">
+      <h2><span>tfplan.json Input</span><button class="btn pri" id="btnAnalyzePlan">Analyze Plan</button></h2>
+      <textarea id="planInput" spellcheck="false"></textarea>
+      <div class="kpi">
+        <div><b id="kCreate" style="color:var(--green)">0</b>Create</div>
+        <div><b id="kUpdate" style="color:var(--cyan)">0</b>Update</div>
+        <div><b id="kReplace" style="color:var(--amber)">0</b>Replace</div>
+        <div><b id="kDestroy" style="color:var(--red)">0</b>Destroy</div>
+      </div>
+    </div>
 
-    <main class="max-w-6xl mx-auto px-6 py-12 relative z-10 space-y-16">
-        
-        <!-- Hero Section -->
-        <section id="hero" class="text-center max-w-4xl mx-auto space-y-8">
-            <div id="logo-container" class="p-6 bg-slate-950 rounded-xl border border-slate-800 shadow-inner w-full overflow-x-auto text-cyan-400 ascii-logo text-left flex justify-center mx-auto opacity-0 translate-y-8">
-  ████████╗███████╗██████╗ ██████╗  █████╗ ███████╗ ██████╗ ██████╗ ███╗   ███╗  
-  ╚══██╔══╝██╔════╝██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔═══██╗██╔══██╗████╗ ████║  
-     ██║   █████╗  ██████╔╝██████╔╝███████║█████╗  ██║   ██║██████╔╝██╔████╔██║  
-     ██║   ██╔══╝  ██╔══██╗██╔══██╗██╔══██║██╔══╝  ██║   ██║██╔══██╗██║╚██╔╝██║  
-     ██║   ███████╗██║  ██║██║  ██║██║  ██║██║     ╚██████╔╝██║  ██║██║ ╚═╝ ██║  
-     ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝      ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝  
-            </div>
-            
-            <p id="desc" class="text-lg md:text-xl text-slate-400 leading-relaxed opacity-0 translate-y-4">
-                Infrastructure as Code (IaC) provisioning and state management using Terraform or OpenTofu.
-            </p>
-        </section>
+    <div class="card">
+      <h2><span>Blast-Radius Resource Graph</span><span id="estCost" style="color:var(--cyan)">Est: $0/mo</span></h2>
+      <table>
+        <thead><tr><th>Address</th><th>Type</th><th>Action</th><th>Risk</th></tr></thead>
+        <tbody id="planBody"></tbody>
+      </table>
+      <div id="planBlockers" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
 
-        <!-- Context & Details -->
-        <section id="context" class="grid md:grid-cols-2 gap-8 opacity-0 translate-y-8">
-            
-            <div class="glass-panel p-8 rounded-2xl flex flex-col gap-4">
-                <div class="flex items-center gap-3 border-b border-slate-800/50 pb-4">
-                    <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-                    <h3 class="text-xl font-bold text-white tracking-wide">Skill Context</h3>
-                </div>
-                <p class="text-slate-400 leading-relaxed">
-                    This sandbox provides a high-fidelity presentation layer for the <strong class="text-slate-200">terraform</strong> skill. Whether this is an interactive GUI skill or a headless CI/CD backend integration, the Code Scaffold runtime seamlessly provisions its exact structural constraints directly into your workspace.
-                </p>
-            </div>
+    <div class="card" style="grid-column:1/-1">
+      <h2><span>HCL Security Quick-Check (.tf Snippet)</span><button class="btn pri" id="btnAuditHcl">Scan HCL</button></h2>
+      <textarea id="hclInput" style="min-height:140px" spellcheck="false"></textarea>
+      <div id="hclFindings" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </main>
 
-            <div class="glass-panel p-8 rounded-2xl flex flex-col gap-4">
-                <div class="flex items-center gap-3 border-b border-slate-800/50 pb-4">
-                    <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <h3 class="text-xl font-bold text-white tracking-wide">CLI Deployment</h3>
-                </div>
-                <p class="text-slate-400 leading-relaxed mb-2">
-                    To inject this specialized knowledge graph and scaffolding payload directly into your project architecture, run the following command in your terminal:
-                </p>
-                <div class="relative flex items-center bg-slate-950 border border-slate-800 rounded-lg p-4 shadow-xl group cursor-pointer overflow-hidden">
-                    <div class="absolute -inset-0.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
-                    <code class="relative text-cyan-400 font-mono text-sm md:text-base text-left w-full">npx @code-scaffold/skills install terraform<span class="cursor"></span></code>
-                </div>
-            </div>
+  <footer>
+    <span>Terraform Skill v4 &middot; Run <code>python .skills/terraform/scripts/tf_auditor.py . --plan tfplan.json</code></span>
+    <span><a href="https://code-scaffold.com" target="_blank" rel="noopener">Code Scaffold</a></span>
+  </footer>
 
-        </section>
-        
-        <div id="footer-spacer" class="h-12"></div>
-    </main>
+  <script>
+    const STATEFUL = new Set(['aws_db_instance','aws_rds_cluster','aws_s3_bucket','google_sql_database_instance','google_storage_bucket','azurerm_postgresql_flexible_server']);
+    const COSTS = { aws_db_instance: 145, aws_rds_cluster: 260, aws_instance: 38, aws_nat_gateway: 35, aws_lb: 24, aws_s3_bucket: 8, google_sql_database_instance: 130, aws_eks_cluster: 73 };
+    const RISK_PLAN = { resource_changes: [
+      { address:'aws_db_instance.primary', type:'aws_db_instance', change:{ actions:['delete','create'] } },
+      { address:'aws_s3_bucket.uploads', type:'aws_s3_bucket', change:{ actions:['update'] } },
+      { address:'aws_instance.worker_1', type:'aws_instance', change:{ actions:['create'] } },
+      { address:'aws_nat_gateway.main', type:'aws_nat_gateway', change:{ actions:['create'] } },
+      { address:'aws_lb.edge', type:'aws_lb', change:{ actions:['update'] } }
+    ]};
+    const SAFE_PLAN = { resource_changes: [
+      { address:'aws_instance.api', type:'aws_instance', change:{ actions:['update'] } },
+      { address:'aws_s3_bucket.assets', type:'aws_s3_bucket', change:{ actions:['create'] } },
+      { address:'aws_lb.edge', type:'aws_lb', change:{ actions:['create'] } }
+    ]};
+    const SAMPLE_HCL = `terraform {}\nresource "aws_security_group" "web" {\n  ingress { from_port = 22 to_port = 22 cidr_blocks = ["0.0.0.0/0"] }\n}\nresource "aws_db_instance" "primary" {\n  storage_encrypted = false\n}`;
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const tl = gsap.timeline();
-            
-            tl.to("#logo-container", {
-                y: 0,
-                opacity: 1,
-                duration: 0.8,
-                ease: "back.out(1.4)"
-            })
-            .to("#desc", {
-                y: 0,
-                opacity: 1,
-                duration: 0.6,
-                ease: "power3.out"
-            }, "-=0.5")
-            .to("#context", {
-                y: 0,
-                opacity: 1,
-                duration: 0.8,
-                ease: "power3.out"
-            }, "-=0.4");
-        });
-    </script>
+    function analyzePlan() {
+      let data;
+      try { data = JSON.parse($('planInput').value); }
+      catch (e) { $('planBlockers').innerHTML = `<div class="finding"><span class="pill bad">ERROR</span> Invalid JSON: ${esc(e.message)}</div>`; return; }
+      const c = { create:0, update:0, replace:0, destroy:0 };
+      const rows = [], blockers = [];
+      let cost = 0;
+      for (const rc of (data.resource_changes || [])) {
+        const a = (rc.change && rc.change.actions) || [];
+        const kind = (a.includes('create') && a.includes('delete')) ? 'replace' : a[0] === 'delete' ? 'destroy' : a[0] === 'update' ? 'update' : a[0] === 'create' ? 'create' : 'update';
+        c[kind]++;
+        const sf = STATEFUL.has(rc.type);
+        if (kind !== 'destroy') cost += COSTS[rc.type] || 10;
+        const danger = sf && (kind === 'replace' || kind === 'destroy');
+        if (danger) blockers.push(`Stateful resource ${rc.address} scheduled for ${kind.toUpperCase()} — backup/use moved{} before apply.`);
+        rows.push(`<tr><td>${esc(rc.address)}</td><td>${esc(rc.type)}</td><td><span class="pill ${kind}">${kind}</span></td><td>${danger ? '<span class="pill bad">BLOCKER</span>' : sf ? 'Stateful' : 'OK'}</td></tr>`);
+      }
+      $('kCreate').textContent = c.create; $('kUpdate').textContent = c.update; $('kReplace').textContent = c.replace; $('kDestroy').textContent = c.destroy;
+      $('estCost').textContent = `Est: ~$${cost}/mo`;
+      $('planBody').innerHTML = rows.join('');
+      $('planBlockers').innerHTML = blockers.length ? blockers.map((b) => `<div class="finding"><span class="pill bad">CRITICAL</span> ${esc(b)}</div>`).join('') : '<div class="finding"><span class="pill create">SAFE</span> No stateful destroy/replace blockers found.</div>';
+    }
+
+    function auditHcl() {
+      const h = $('hclInput').value;
+      const out = [];
+      if (/AKIA[0-9A-Z]{16}/.test(h)) out.push(['bad','Hardcoded AWS access key detected.']);
+      if (/0\.0\.0\.0\/0/.test(h) && /(?:22|3389|5432|3306|6379)/.test(h)) out.push(['bad','Sensitive port open to 0.0.0.0/0. Restrict CIDR to VPN/bastion.']);
+      if (/public-read/.test(h)) out.push(['bad','Public storage ACL detected.']);
+      if (/(storage_encrypted|encrypted)\s*=\s*false/.test(h)) out.push(['bad','Encryption explicitly disabled (= false).']);
+      if (/resource\s+"aws_db_instance"/.test(h) && !/prevent_destroy\s*=\s*true/.test(h)) out.push(['replace','Stateful DB missing lifecycle { prevent_destroy = true }.']);
+      if (/terraform\s*\{/.test(h) && !/required_version/.test(h)) out.push(['replace','Terraform block missing required_version constraint.']);
+      $('hclFindings').innerHTML = out.length ? out.map(([k,m]) => `<div class="finding"><span class="pill ${k}">${k==='bad'?'CRITICAL':'WARN'}</span> ${esc(m)}</div>`).join('') : '<div class="finding"><span class="pill create">PASS</span> Clean HCL check.</div>';
+    }
+
+    $('btnPresetRisk').onclick = () => { $('planInput').value = JSON.stringify(RISK_PLAN, null, 2); analyzePlan(); };
+    $('btnPresetSafe').onclick = () => { $('planInput').value = JSON.stringify(SAFE_PLAN, null, 2); analyzePlan(); };
+    $('btnAnalyzePlan').onclick = analyzePlan;
+    $('btnAuditHcl').onclick = auditHcl;
+    $('planInput').value = JSON.stringify(RISK_PLAN, null, 2);
+    $('hclInput').value = SAMPLE_HCL;
+    analyzePlan(); auditHcl();
+  </script>
 </body>
 </html>

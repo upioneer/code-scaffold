@@ -2,10 +2,16 @@
 
 Tracks remaining low-hanging-fruit hygiene, gatekeeper hardening, and thin-skill modernization opportunities identified during the 2026-12-19 audit across all 75 skills.
 
-## Completed (Bundles 1 & 2)
+## Completed (Bundles 1, 2 & 4 Partial)
 
 * **Node.js 24 GitHub Actions Sweep:** Upgraded `.github/workflows/release.yml`, `.github/workflows/publish-npm.yml`, `.github/workflows/issue-triage.yml`, plus `.skills/github` (v10), `.skills/playwright` (v7), `.skills/quarto` (v4), and `.skills/xcross` (v3) to Node.js 24-native action majors.
 * **Text Corruption & Orphaned Frontmatter Cleanup:** Fixed newline-corrupted `npm` commands and Node 20 guidance in `.skills/node` (v6), fixed control-character escapes (`resend.md`, `to`, `from`) in `.skills/resend` (v4), and stripped orphaned duplicate frontmatter headers from `.skills/clerk` (v5), `.skills/resend` (v4), `.skills/supabase` (v4), `.skills/upstash` (v5), `.skills/vercel` (v6), and `.skills/website-deploy-linux` (v9).
+* **Core Skill Modernization Wave (v7.58.0 Bundle):**
+  * `.skills/cad-tools` (`v20`): Replaced heuristic Alien Meter with real iterative Q4 SIMP topology optimization, rebuilt 5-station 3D Part Studio with real binary STL/3MF/OBJ exports, multi-format `cad_intake.py`, live `workbench_server.py`, 25 printer profiles, and mandatory Joint Retention, Fastening & Adhesion Gate + 3-step Fit Test Coupon STL.
+  * `.skills/supabase` (`v5`): Added `scripts/supabase_auditor.py` (RLS, `initPlan`, `SECURITY DEFINER`, unindexed FK, destructive SQL, client secret leak checks), `references/RLS_PATTERNS.md`, interactive Schema & RLS Policy Studio (`hasSandbox: true`), and `.env` hygiene.
+  * `.skills/terraform` (`v4`): Added `scripts/tf_auditor.py` (HCL security + `tfplan.json` blast-radius checker), `references/MODERN_IAC_PATTERNS.md`, and interactive Plan & Blast-Radius Studio (`hasSandbox: true`).
+  * `.skills/react-modernization` (`v3`): Removed deprecated `forwardRef` guidance, fixed `validatons` typo, added `scripts/react_audit.py`, `references/REACT19_MIGRATION.md`, and interactive React 19 Pattern Playground (`hasSandbox: true`).
+  * `.skills/marp` (`v4`): Added `scripts/marp_lint.py` (16:9 overflow linter + standalone HTML deck export), `references/THEMES.md`, and interactive 16:9 Live Slide Studio (`hasSandbox: true`).
 
 ## Track A: Skill Metadata & Contract Hygiene (Bundle 3)
 
