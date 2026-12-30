@@ -1,7 +1,7 @@
 ---
 name: CAD Tools
 description: Comprehensive CAD/CAM engineering skill for AI agents: iterative Q4 SIMP topology optimization with Factor of Safety verification, 5-station 3D Part Studio (section planes, exploded assemblies, 3D caliper measurement, spatial pin annotations, printer build plate nesting, real binary STL/3MF/OBJ exports), multi-format CAD intake, FreeCAD socket and headless automation, parametric 3D modeling, OpenSCAD CSG compilation, CadQuery and build123d Python script modeling, cadcraft precision 2D drafting with DXF interchange and sheet plotting, Pali Ijo headless BREP modeling, and PhysCAD MCP driven CAD/CAM.
-version: 20
+version: 21
 target: .skills/cad-tools
 keywords:
   - cad-tools
@@ -150,8 +150,8 @@ The skill bundles a unified browser-native 3D workbench at `.skills/cad-tools/te
 
 * **Station `01 Design & Inspect`:** `Shaded`, `FEA Stress`, `DfAM Overhangs`, `Blueprint`, `X-Ray`, and `Wireframe` modes; live `X / Y / Z` section clipping plane with invert; `0 to 100%` exploded assembly slider; 2-point 3D caliper measurement (`mm` + `ΔX/ΔY/ΔZ`); click-on-mesh spatial pin annotations exporting structured edit briefs (persisted to `cad/pin_feedback.json` in live mode); direct part dimension editing, quick primitive insertion, and snapshot rollback.
 * **Station `02 Topology & Stress`:** Full iterative Q4 SIMP topology optimization (matches `topo_engine.py`) with live convergence sparkline, `Auto-Solve Target FS`, FDM infill & orientation anisotropy controls, Structural Verification Report (`PASS`/`WARN`/`FAIL`), animated elastic deflection with force vector and anchor markers, gravity/CoM tipping stability check, and kinematic joint sliders.
-* **Station `03 Build Plate & Export`:** 25 pre-baked 3D printer profiles (`references/printer-profiles.json`) + custom bed wireframe, lockable workshop profile (`cad/workshop.json`), multi-plate 2D bin packing, filament/cost/time estimation, and **real** browser exports for binary `.STL`, valid multi-object ZIP `.3MF`, `.OBJ`, and parametric `build123d` `.PY`.
-* **Station `04 Assembly & BOM`:** Interactive step-by-step build player (`Prev / Next / Play`) plus editable multi-currency BOM table with CSV export.
+* **Station `03 Build Plate & Export`:** 25 pre-baked 3D printer profiles (`references/printer-profiles.json`) + custom bed wireframe, lockable workshop profile (`cad/workshop.json`), multi-plate 2D bin packing showing canonical unique files vs total prints, filament/cost/time estimation, and **real** browser exports for binary `.STL`, valid multi-object ZIP `.3MF`, `.OBJ`, and parametric `build123d` `.PY`.
+* **Station `04 Assembly & BOM`:** Interactive step-by-step build player (`Prev / Next / Play`), live **Cut Sheet / Print Manifest (`Qty to Make`)** deduplicating identical parts into canonical entries with CSV export, and editable multi-currency BOM table with CSV export.
 * **Station `05 Intake & Bridge`:** Drag-and-drop `.STL` / `.OBJ` / `.3MF` loader, CLI commands for `scripts/cad_intake.py` (`.STEP`, `.DXF`, `.SVG`), and detected local CAD kernel status badges.
 
 Launch locally with live persistence:
@@ -442,8 +442,10 @@ cad/
 │   ├── *.dxf            # 2D drawings for laser / CNC
 │   ├── *.fcstd          # Native FreeCAD document packages
 │   └── renders/         # Multi-angle PNG inspection snapshots
-├── bom/                 # Bill of Materials manifests
-│   └── bom.csv          # Quantities, materials, costs, supplier SKUs
+├── bom/                 # Bill of Materials & Cut Sheet manifests
+│   ├── bom.csv          # Quantities, materials, costs, supplier SKUs
+│   ├── cut_sheet.csv    # Canonical deduplicated cut/print sheet (Qty to Make)
+│   └── cut_sheet.md     # Human-readable cut sheet with positions and handedness
 └── docs/                # Engineering specifications
     └── manufacturing_notes.md
 ```
@@ -834,7 +836,7 @@ Every board, leg, rail, slat, and sheet good owns a dedicated volume. No two par
 * **Union volume check**: the boolean union of all parts must equal the sum of individual part volumes within tolerance. Any shortfall is overlap; find and fix it before release.
 * **Interference sweep**: run pairwise interference detection and disposition every hit as joint (coincident, allowed) or defect (crossing, forbidden).
 * **Travel check**: drawers, doors, lids, and leaves get open and closed positions verified against neighbors plus finger clearance.
-* **Cut list reconciliation**: every part in the model appears in the cut list with final dimensions including allowances, grain direction for solid wood, and edge banding notes for sheet goods.
+* **Cut list reconciliation**: every part in the model appears in the cut sheet with identical parts consolidated into ONE canonical entry carrying `Qty to Make` and explicit placement roles (never duplicated per position), final dimensions including allowances, grain direction for solid wood, and edge banding notes for sheet goods.
 
 ### 23.4 Joint Retention, Fastening & Adhesion Protocol
 Geometric contact alone NEVER secures manufactured parts. Faces meeting at `0.0 mm` or sliding into bare loose slots will rattle, creep, or fall apart after printing. Every multi-part assembly must enforce positive retention using `references/JOINT_RETENTION.md`:
@@ -850,6 +852,37 @@ Geometric contact alone NEVER secures manufactured parts. Faces meeting at `0.0 
   * **Required Pattern:** Build smooth `45 deg` bottom lead-in bevels (`0.60 to 0.80 mm x 45 deg`) using an exact inward 2D vertex-miter offset (`pts_in` at `Z = 0` -> `pts` at `Z = ef` -> `pts` at `Z = h`, triangulated cleanly via `manifold3d.triangulate` or exact B-Rep chamfer/loft). Always assert `bottom_bevel_clearance >= mid_body_clearance` at every station AND `ov_gt50_cm2 == 0.00`.
 * **NEVER evaluate chamfer shoulder width at full tip depth on tapered dovetails:** When adding a corner relief chamfer (`cham`) to a dovetail tip, compute the shoulder half-width strictly at `tenon_depth - cham`, NOT at `tenon_depth`. Placing full-depth width at `tenon_depth - cham` makes the tenon flank steeper than the socket and pinches clearance at the back of the pocket.
 * **NEVER use stair-stepped Z layers for `> 0.40 mm` chamfers:** Flat micro-steps register as horizontal `90 deg` undersides in overhang checks (`ov > 50 deg`). Always generate true `45 deg` sloped faces.
+
+### 23.6 Canonical Part Deduplication, Multi-Quantity Fabrication & Cut Sheets
+Never waste tokens, modeling compute, or shop-floor clarity duplicating identical geometry under positional names like `upper_left.stl`, `upper_right.stl`, `lower_left.stl`, and `lower_right.stl`. Follow **Model Once, Fabricate `Qty: N`** on every multi-part deliverable:
+
+* **Model Once, Export Once, Print/Cut `Qty: N`:** Define one canonical builder function and export **one canonical fabrication file** (`.stl`, `.step`, `.dxf`) for every set of rigidly congruent parts (identical up to 3D translation and rotation in `SO(3)`). Use role-neutral canonical filenames (e.g., `corner_bracket.stl`, `lid_slat.stl`, `standoff.stl`) and state `Qty to Make: N` inside the Cut Sheet.
+* **Rigid Congruence vs. Handed (Chiral) Mirror Pairs:** Reflection (`mirror()`) is **not** a rigid rotation. If a part is asymmetric/handed so no 3D rotation maps Left onto Right (for example, an offset cable slot or one-sided tab), keep distinct `*_lh` and `*_rh` canonical files (`Qty: 1` each) and document *why* they are handed in the Cut Sheet. Whenever practical, proactively ask the user whether making the feature symmetric/reversible (e.g., centered pocket or dual-sided bores) eliminates the handed pair.
+* **Assembly Instancing vs. Fabrication Exports:** In assembly previews, interference checks, and renders, instance the single canonical solid `N` times using rigid transforms:
+  * `build123d` / CadQuery: build one `part`, place with `Locations(...)` / `Location(...)`.
+  * OpenSCAD: define one `module corner_bracket()`, place with `translate(...) rotate(...)`.
+  * FreeCAD: create one source `PartDesign::Body`, instantiate with `App::Link`.
+  * `.3MF`: store one `<object id="1">` mesh and reference it via multiple `<item objectid="1" transform="..."/>` entries.
+  * `cad/output/`: emit **1 file per unique canonical part** (plus the full assembled preview only when requested).
+* **Mandatory Cut Sheet / Print Manifest (`cad/bom/cut_sheet.csv` & `cad/bom/cut_sheet.md`):** Every multi-part deliverable MUST include a deduplicated Cut Sheet with `Qty to Make`:
+
+  | Part ID | Canonical Part | File | Qty to Make | Dims (mm) | Material / Process | Symmetry / Handedness | Assembly Positions / Roles | Orientation / Notes |
+  | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+  | P01 | Corner Bracket | `corner_bracket.stl` | **4** | 40 x 40 x 12 | PETG (FDM) | Identical x4 | Upper Left, Upper Right, Lower Left, Lower Right | Print flat on back face |
+  | P02 | Side Rail LH | `side_rail_lh.stl` | **1** | 210 x 24 x 12 | PETG (FDM) | Handed Mirror Pair | Left Side | Mirror of P03 (offset cable channel) |
+  | P03 | Side Rail RH | `side_rail_rh.stl` | **1** | 210 x 24 x 12 | PETG (FDM) | Handed Mirror Pair | Right Side | Mirror of P02 (offset cable channel) |
+
+* **Automated Deduplication & STL Duplicate Audit (`scripts/cut_sheet.py`):**
+  ```bash
+  # Generate canonical Cut Sheet from JSON assembly (md, csv, or json)
+  python .skills/cad-tools/scripts/cut_sheet.py from-json cad/models/enclosure.json --format md --out cad/bom/cut_sheet.md
+
+  # Audit an output directory of STLs for redundant duplicate files vs. handed mirror pairs
+  python .skills/cad-tools/scripts/cut_sheet.py audit-stl cad/output/ --format md
+
+  # Run offline self-tests
+  python .skills/cad-tools/scripts/cut_sheet.py --self-test
+  ```
 
 ---
 
@@ -930,5 +963,6 @@ Open the sandbox, pick a model in the unified model bar, and orbit the auto-fram
   * Use **glTF/GLB** for Three.js web embedding and AR visualization.
 * **4-Part Dynamic Joint Audit & Concave Bevel Ban**: Never sign off multi-part joints on nominal `0.000 mm^3` collision checks alone. Run `scripts/joint_audit.py dynamic-audit` (station profile, `+/- 85 to 90%` wiggle envelope, insertion sweep, pullout bite, and `ov_gt50_cm2 == 0.00`), obey the Section 23.5 bans (`hull()` on concave profiles, wrong dovetail tip chamfer width, stair-stepped `> 0.40 mm` chamfers), and enforce `joint_audit.py hash-lock` / `hash-verify` whenever retrofitting already-printed parts.
 * **Joint Retention & Positive Securing Gate**: Never deliver multi-part assemblies that merely touch or slide together without engineered retention. Before modeling final connection features, follow Section 23.4 and `references/JOINT_RETENTION.md`: present tailored securing options with ONE Best Recommendation, explicit caveats/failure modes, material-matched adhesive compatibility, hardware BOM items, and offer a 12-minute Fit Test Coupon before multi-hour prints.
+* **Canonical Part Reuse & Cut Sheet Multiplicity**: Follow Section 23.6 on every multi-part design. NEVER generate duplicate geometry code or duplicate `.stl`/`.step`/`.dxf` files for rigidly identical parts (`upper_left`, `upper_right`, etc.). Model once, instance `N` times for assembly visualization, export **one canonical file per unique shape**, keep asymmetric chiral `LH/RH` mirror pairs separate only when reflection is not a rigid rotation, and always ship a deduplicated Cut Sheet (`cad/bom/cut_sheet.md` / `.csv`) listing exact `Qty to Make` and assembly positions. Run `scripts/cut_sheet.py audit-stl` to confirm zero redundant duplicate STL exports before release.
 * **Part Ownership**: Every board, leg, rail, slat, and sheet good holds a dedicated, non-overlapping spatial boundary per Section 23; mating faces coincide exactly, voids belong to their host part, and the union-volume check passes before release.
 * **Live Reload Discipline**: Prefer native watcher surfaces per Section 24 (FreeCAD observers, OpenSCAD auto reload, CQ-editor autoreload, AutoCAD reactors); use `scripts/file_watcher.py` everywhere else, and never leave a watcher running past its task.

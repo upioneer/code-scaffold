@@ -1,7 +1,7 @@
 {
   "label": "CAD Tools",
-  "description": "Comprehensive CAD/CAM engineering skill for AI agents: iterative Q4 SIMP topology optimization with structural Factor of Safety verification, 5-station 3D Part Studio (section views, exploded assemblies, 3D caliper measurement, spatial pin annotations, build plate nesting, real binary STL/3MF/OBJ exports), multi-format CAD intake, OpenSCAD, CadQuery, build123d, FreeCAD, cadcraft, Pali Ijo, and PhysCAD.",
-  "version": "20",
+  "description": "Comprehensive CAD/CAM engineering skill for AI agents: iterative Q4 SIMP topology optimization with structural Factor of Safety verification, 5-station 3D Part Studio (section views, exploded assemblies, 3D caliper measurement, spatial pin annotations, build plate nesting, canonical multi-quantity cut sheets, real binary STL/3MF/OBJ exports), multi-format CAD intake, OpenSCAD, CadQuery, build123d, FreeCAD, cadcraft, Pali Ijo, and PhysCAD.",
+  "version": "21",
   "target": ".skills/cad-tools",
   "hasSandbox": true,
   "logo": [

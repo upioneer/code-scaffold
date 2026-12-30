@@ -2,8 +2,8 @@
   "$schema": "https://code-scaffold.com/schemas/v1/skill-manifest.json",
   "specification": "https://code-scaffold.com/spec/v1",
   "name": "cad-tools",
-  "version": "20",
-  "description": "Comprehensive CAD/CAM engineering skill for AI agents: iterative Q4 SIMP topology optimization with Factor of Safety verification, 5-station 3D Part Studio (section planes, exploded assemblies, caliper measurement, spatial pins, printer build plate nesting, real binary STL/3MF/OBJ exports), multi-format CAD intake, OpenSCAD, CadQuery, build123d, FreeCAD, cadcraft, Pali Ijo, and PhysCAD.",
+  "version": "21",
+  "description": "Comprehensive CAD/CAM engineering skill for AI agents: iterative Q4 SIMP topology optimization with Factor of Safety verification, 5-station 3D Part Studio (section planes, exploded assemblies, caliper measurement, spatial pins, printer build plate nesting, canonical multi-quantity cut sheets, real binary STL/3MF/OBJ exports), multi-format CAD intake, OpenSCAD, CadQuery, build123d, FreeCAD, cadcraft, Pali Ijo, and PhysCAD.",
   "entryPoint": "./SKILL.md",
   "engines": {
     "python": ">=3.10",
@@ -49,5 +49,5 @@
     "physcad"
   ],
   "hasSandbox": true,
-  "integrity": "cs:sha256:e641bda6145f5054a1f143cfbc13f2a61b55cc7b59cd52009e96f279d880b4e9"
+  "integrity": "cs:sha256:0327130794fd561802d6e1b4b4a459eb694028d97d4d100b2c4b030aacaf805a"
 }

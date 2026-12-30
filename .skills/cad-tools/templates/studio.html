@@ -611,6 +611,12 @@
         </div>
 
         <div class="card">
+          <h2><span>Cut Sheet / Print Manifest (Qty to Make)</span><span class="row" style="gap:4px"><span id="cutSheetBadge" class="badge">0 unique</span><button id="btnExportCutSheetCsv" class="btn sm ghost" type="button">Export CSV</button></span></h2>
+          <div id="cutSheetWrap" style="max-height:200px;overflow-y:auto"></div>
+          <div class="muted" style="font-size:10px">Rigidly identical parts are deduplicated to 1 canonical file with <b>Qty to Make</b> and assembly positions (never separate left/right/upper/lower duplicates).</div>
+        </div>
+
+        <div class="card">
           <h2><span>Bill of Materials &amp; Cost</span><button id="btnExportCsv" class="btn sm ghost" type="button">Export CSV</button></h2>
           <div id="bomTableWrap" style="max-height:220px;overflow-y:auto"></div>
           <div class="row" style="border-top:1px solid var(--line);padding-top:6px">
@@ -1136,12 +1142,18 @@ python .skills/cad-tools/scripts/workbench_server.py --project . --port 0</pre>
 
     function registerPart(name, mesh, colorHex, rough, metal, volMm3, extra = {}) {
       mesh.userData.partIdx = state.partsMeta.length;
+      if (mesh.geometry && mesh.geometry.computeBoundingBox) mesh.geometry.computeBoundingBox();
+      const lb = (mesh.geometry && mesh.geometry.boundingBox) ? mesh.geometry.boundingBox.getSize(new THREE.Vector3()) : new THREE.Vector3(10, 10, 10);
+      const localDims = [lb.x * mesh.scale.x, lb.y * mesh.scale.y, lb.z * mesh.scale.z];
+      const geomKind = (mesh.geometry && mesh.geometry.type) ? mesh.geometry.type : 'BufferGeometry';
+      const vertCount = (mesh.geometry && mesh.geometry.attributes && mesh.geometry.attributes.position) ? mesh.geometry.attributes.position.count : 0;
       modelGroup.add(mesh);
       state.partsMeta.push({
         name, mesh, colorHex, rough, metal,
         basePos: mesh.position.clone(),
         baseScale: mesh.scale.clone(),
         volumeMm3: volMm3,
+        localDims, geomKind, vertCount,
         visible: true,
         ...extra,
       });
@@ -1651,7 +1663,9 @@ python .skills/cad-tools/scripts/workbench_server.py --project . --port 0</pre>
       const grams = cm3 * mat.density_g_cm3 * (mat.anisotropic ? (0.25 + 0.75 * state.infillPct / 100) : 1);
       const costUsd = (grams / 1000) * (mat.cost_per_kg_usd || 24);
       const hrs = cm3 / Math.max(1, printer.speed_cm3_hr || 20);
-      $('plateReport').innerHTML = `Plates needed: <b style="color:var(--cyan)">${plates.length}</b> · Vol: <b>${cm3.toFixed(1)} cm³</b> · Mass: <b>${grams.toFixed(0)} g</b> · Est. Cost: <b>${fmtMoney(costUsd)}</b> · Time: <b>${hrs.toFixed(1)} h</b>` + (oversize.length ? `<div class="alert bad" style="margin-top:5px">Oversized for ${bw+8}×${bd+8}×${state.bedZ}mm: ${oversize.slice(0,4).map(esc).join(', ')}</div>` : '');
+      const cs = computeCutSheet();
+      const uniqPrefix = cs.totalInstances > 0 ? `Unique parts: <b>${cs.uniqueCount}</b> (${cs.totalInstances} total prints) &middot; ` : '';
+      $('plateReport').innerHTML = `${uniqPrefix}Plates needed: <b style="color:var(--cyan)">${plates.length}</b> · Vol: <b>${cm3.toFixed(1)} cm³</b> · Mass: <b>${grams.toFixed(0)} g</b> · Est. Cost: <b>${fmtMoney(costUsd)}</b> · Time: <b>${hrs.toFixed(1)} h</b>` + (oversize.length ? `<div class="alert bad" style="margin-top:5px">Oversized for ${bw+8}×${bd+8}×${state.bedZ}mm: ${oversize.slice(0,4).map(esc).join(', ')}</div>` : '');
     }
 
     function collectTrianglesWorld(pm) {
@@ -1869,7 +1883,82 @@ part.part.export_stl("${state.modelKey}.stl")
       $('asmDesc').textContent = `Step ${clamped + 1}: Install ${steps[clamped].slice(0, 4).map((p) => p.name).join(', ')}${steps[clamped].length > 4 ? ` (+${steps[clamped].length - 4} more)` : ''}.`;
     }
 
+    const POS_TOKENS = new Set(['upper', 'lower', 'top', 'bottom', 'front', 'rear', 'back', 'left', 'right', 'inner', 'outer', 'middle', 'mid', 'center', 'lh', 'rh', 'cw', 'ccw', 'side']);
+
+    function canonicalizePartName(names) {
+      if (!names.length) return 'Part';
+      if (names.length === 1) return names[0];
+      const stripped = names.map((raw) => raw.replace(/#\s*\d+\b/g, '').match(/[A-Za-z0-9_-]+/g) || [] )
+        .map((toks) => toks.filter((t) => {
+          const l = t.toLowerCase().replace(/^[_-]+|[_-]+$/g, '');
+          return l && !/^\d+$/.test(l) && !/^p\d+$/.test(l) && !POS_TOKENS.has(l);
+        }));
+      if (stripped[0] && stripped[0].length) {
+        const common = stripped[0].filter((t) => stripped.slice(1).every((arr) => arr.some((x) => x.toLowerCase() === t.toLowerCase())));
+        if (common.length) return common.join(' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+        const firstNonEmpty = stripped.find((a) => a.length);
+        if (firstNonEmpty) return firstNonEmpty.join(' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+      }
+      const rawToks = names.map((n) => n.match(/[A-Za-z0-9_-]+/g) || []);
+      const prefix = [];
+      for (let i = 0; i < (rawToks[0] || []).length; i++) {
+        const tok = rawToks[0][i];
+        if (/^\d+$/.test(tok)) break;
+        if (rawToks.slice(1).every((r) => r[i] && r[i].toLowerCase() === tok.toLowerCase())) prefix.push(tok);
+        else break;
+      }
+      if (prefix.length) return prefix.join(' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+      return names[0];
+    }
+
+    function computeCutSheet() {
+      const buckets = new Map();
+      let totalInstances = 0;
+      for (const pm of state.partsMeta) {
+        if (!pm.visible || /^cell_\d+_\d+$/.test(pm.name)) continue;
+        totalInstances++;
+        const base = pm.localDims || [10, 10, 10];
+        const curDims = [
+          base[0] * (pm.mesh ? pm.mesh.scale.x : 1) / (pm.baseScale ? pm.baseScale.x : 1),
+          base[1] * (pm.mesh ? pm.mesh.scale.y : 1) / (pm.baseScale ? pm.baseScale.y : 1),
+          base[2] * (pm.mesh ? pm.mesh.scale.z : 1) / (pm.baseScale ? pm.baseScale.z : 1),
+        ].sort((a, b) => b - a);
+        const key = `${pm.geomKind || 'Mesh'}|${pm.vertCount || 0}|${pm.colorHex || 0}|${curDims.map((v) => v.toFixed(1)).join('x')}`;
+        if (!buckets.has(key)) buckets.set(key, { dims: curDims, names: [] });
+        buckets.get(key).names.push(pm.name);
+      }
+      const rows = Array.from(buckets.values())
+        .map((b) => ({
+          canonicalName: canonicalizePartName(b.names),
+          qty: b.names.length,
+          dimsArr: b.dims,
+          dimsStr: b.dims.map((v) => (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1))).join('×'),
+          positions: b.names.join(', '),
+        }))
+        .sort((a, b) => b.qty - a.qty || a.canonicalName.localeCompare(b.canonicalName))
+        .map((r, i) => ({ id: `P${String(i + 1).padStart(2, '0')}`, ...r }));
+      return { rows, totalInstances, uniqueCount: rows.length };
+    }
+
+    function renderCutSheet() {
+      const wrap = $('cutSheetWrap');
+      if (!wrap) return;
+      const cs = computeCutSheet();
+      $('cutSheetBadge').textContent = cs.totalInstances
+        ? `${cs.uniqueCount} unique / ${cs.totalInstances} total`
+        : '0 unique';
+      if (!cs.rows.length) {
+        wrap.innerHTML = `<div class="muted" style="font:10.5px var(--mono);padding:4px 0">Topology voxel field active (single continuous bracket export).</div>`;
+        return;
+      }
+      const trs = cs.rows.map((r) =>
+        `<tr><td>${r.id}</td><td>${esc(r.canonicalName)}</td><td style="text-align:center;color:${r.qty > 1 ? 'var(--cyan)' : 'inherit'};font-weight:${r.qty > 1 ? '700' : '400'}">&times;${r.qty}</td><td>${r.dimsStr}</td><td class="muted" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.positions)}">${esc(r.positions)}</td></tr>`
+      ).join('');
+      wrap.innerHTML = `<table class="bom"><thead><tr><th>ID</th><th>Canonical Part</th><th>Qty</th><th>Size (mm)</th><th>Positions</th></tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
     function renderBom() {
+      renderCutSheet();
       const mat = byId(state.profiles.materials, state.materialId);
       const totalMm3 = state.partsMeta.reduce((s, p) => s + p.volumeMm3, 0);
       const kg = (totalMm3 / 1000) * mat.density_g_cm3 / 1000 * (mat.anisotropic ? (0.25 + 0.75 * state.infillPct / 100) : 1);
@@ -2138,10 +2227,10 @@ part.part.export_stl("${state.modelKey}.stl")
       $('btnClearMeasure').addEventListener('click', () => { state.measurePts = []; clearGroup(measureGroup); $('measureReadout').textContent = 'Caliper cleared.'; });
       $('btnCopyPinBrief').addEventListener('click', () => navigator.clipboard.writeText(buildPinBrief()).catch(() => {}));
       $('btnClearPins').addEventListener('click', () => { state.pins = []; renderPins(); syncPinsToServer(); });
-      $('btnShowAllParts').addEventListener('click', () => { state.partsMeta.forEach((p) => { p.visible = true; p.mesh.visible = true; }); refreshPartsUI(); });
+      $('btnShowAllParts').addEventListener('click', () => { state.partsMeta.forEach((p) => { p.visible = true; p.mesh.visible = true; }); refreshPartsUI(); renderCutSheet(); });
       $('peToggleVis').addEventListener('click', () => {
         const pm = state.partsMeta[state.selectedPartIdx]; if (!pm) return;
-        pm.visible = !pm.visible; pm.mesh.visible = pm.visible; $('peToggleVis').textContent = pm.visible ? 'Hide' : 'Show'; refreshPartsUI();
+        pm.visible = !pm.visible; pm.mesh.visible = pm.visible; $('peToggleVis').textContent = pm.visible ? 'Hide' : 'Show'; refreshPartsUI(); renderCutSheet();
       });
       $('peApply').addEventListener('click', () => {
         const pm = state.partsMeta[state.selectedPartIdx]; if (!pm) return;
@@ -2149,6 +2238,7 @@ part.part.export_stl("${state.modelKey}.stl")
         pm.mesh.scale.x *= Math.max(0.1, Number($('peX').value) / Math.max(0.1, cur.x));
         pm.mesh.scale.y *= Math.max(0.1, Number($('peY').value) / Math.max(0.1, cur.y));
         pm.mesh.scale.z *= Math.max(0.1, Number($('peZ').value) / Math.max(0.1, cur.z));
+        renderCutSheet();
       });
       document.querySelectorAll('[data-addprim]').forEach((b) => b.addEventListener('click', () => {
         const k = b.dataset.addprim;
@@ -2213,6 +2303,14 @@ part.part.export_stl("${state.modelKey}.stl")
         }, 1200);
       });
       $('btnAddBomItem').addEventListener('click', () => { state.bomCustom.push({ label: 'M3 Heat-Set Inserts', qty: 4, unitUsd: 0.45 }); renderBom(); });
+      $('btnExportCutSheetCsv').addEventListener('click', () => {
+        const cs = computeCutSheet();
+        const csv = [
+          'PartID,CanonicalPart,QtyToMake,Length_mm,Width_mm,Height_mm,Positions',
+          ...cs.rows.map((r) => `${r.id},"${r.canonicalName.replace(/"/g, '""')}",${r.qty},${r.dimsArr[0].toFixed(2)},${r.dimsArr[1].toFixed(2)},${r.dimsArr[2].toFixed(2)},"${r.positions.replace(/"/g, '""')}"`),
+        ].join('\n');
+        triggerDownload(new Blob([csv], { type: 'text/csv' }), `${state.modelKey}_cut_sheet.csv`);
+      });
       $('btnExportCsv').addEventListener('click', () => {
         const csv = ['Item,Qty,UnitUSD', ...state.bomCustom.map((i) => `"${i.label}",${i.qty},${i.unitUsd}`)].join('\n');
         triggerDownload(new Blob([csv], { type: 'text/csv' }), `${state.modelKey}_bom.csv`);
